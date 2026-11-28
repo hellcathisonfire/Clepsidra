@@ -1,0 +1,356 @@
+import { Theme, Icons } from "theme.slint";
+
+export component Icon inherits Path {
+    in property <string> d;
+    in property <color> color: Theme.text;
+    in property <length> size: 14px;
+    in property <float> weight: 1.4;
+    width: size;
+    height: size;
+    viewbox-width: 14;
+    viewbox-height: 14;
+    commands: d;
+    stroke: color;
+    stroke-width: weight * 1px;
+    fill: transparent;
+}
+
+export component Cap inherits Text {
+    font-family: Theme.mono;
+    font-size: 10.5px;
+    letter-spacing: 0.9px;
+    color: Theme.mute;
+    vertical-alignment: center;
+}
+
+export component Mono inherits Text {
+    font-family: Theme.mono;
+    font-size: 12px;
+    vertical-alignment: center;
+}
+
+export component Dot inherits Rectangle {
+    in property <color> tint;
+    width: 6px;
+    height: 6px;
+    background: tint;
+}
+
+export component VRule inherits Rectangle {
+    width: 1px;
+    height: 18px;
+    background: Theme.line2;
+}
+
+// Primary / secondary / ghost text button.
+export component Btn inherits Rectangle {
+    in property <string> text;
+    in property <string> hint;
+    in property <string> icon;
+    in property <bool> primary;
+    in property <bool> ghost;
+    in property <bool> enabled: true;
+    in property <length> h: 30px;
+    in property <length> font-size: 12.5px;
+    callback clicked;
+    height: h;
+    min-width: lay.preferred-width;
+    horizontal-stretch: 0;
+    border-radius: Theme.radius;
+    background: primary ? (ta.has-hover ? Theme.text.transparentize(0.1) : Theme.text)
+        : (ta.has-hover && enabled ? Theme.hover : transparent);
+    border-width: primary || ghost ? 0 : 1px;
+    border-color: Theme.line2;
+    opacity: enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { if enabled { clicked(); } }
+    lay := HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        alignment: center;
+        if icon != "": Icon {
+            y: (parent.height - self.height) / 2;
+            d: icon;
+            size: 12px;
+            color: primary ? Theme.bg : Theme.text;
+            weight: 1.5;
+        }
+        Text {
+            text: root.text;
+            font-size: root.font-size;
+            font-weight: primary ? 500 : 400;
+            color: primary ? Theme.bg : Theme.text;
+            vertical-alignment: center;
+        }
+        if hint != "": Text {
+            text: hint;
+            font-family: Theme.mono;
+            font-size: 11px;
+            color: primary ? Theme.bg.transparentize(0.45) : Theme.mute;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: enabled ? pointer : default;
+        clicked => { if enabled { root.clicked(); } }
+    }
+}
+
+export component IconBtn inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <bool> filled;
+    in property <length> w: 32px;
+    in property <length> h: 28px;
+    in property <color> hover-bg: Theme.hover;
+    in property <color> fg: Theme.text;
+    callback clicked;
+    width: w;
+    height: h;
+    border-radius: Theme.radius;
+    background: ta.has-hover && enabled ? hover-bg : transparent;
+    opacity: enabled ? 1 : 0.4;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { if enabled { clicked(); } }
+    Path {
+        width: 12px;
+        height: 12px;
+        viewbox-width: 14;
+        viewbox-height: 14;
+        commands: icon;
+        stroke: filled ? transparent : (ta.has-hover && root.hover-bg == Theme.err ? #fff : root.fg);
+        stroke-width: 1.4px;
+        fill: filled ? root.fg : transparent;
+    }
+    ta := TouchArea {
+        clicked => { if enabled { root.clicked(); } }
+    }
+}
+
+export component Check inherits Rectangle {
+    in-out property <bool> checked;
+    in property <bool> partial;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback toggled(bool);
+    width: 14px;
+    height: 14px;
+    border-width: 1px;
+    border-radius: 1px;
+    border-color: checked || partial ? Theme.text : Theme.line2;
+    background: checked ? Theme.text : transparent;
+    opacity: enabled ? 1 : 0.45;
+    accessible-role: checkbox;
+    accessible-checked: checked;
+    accessible-label: label;
+    accessible-action-default => { if enabled { checked = !checked; toggled(checked); } }
+    if checked: Icon {
+        d: Icons.check;
+        size: 10px;
+        color: Theme.bg;
+        weight: 1.8;
+    }
+    if partial && !checked: Rectangle {
+        width: 6px;
+        height: 2px;
+        background: Theme.text;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            if enabled {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+        }
+    }
+}
+
+// Checkbox with a text label, the whole row clickable.
+export component CheckRow inherits HorizontalLayout {
+    in-out property <bool> checked;
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <color> color: Theme.text;
+    callback toggled(bool);
+    spacing: 9px;
+    alignment: start;
+    box := Check {
+        y: (parent.height - self.height) / 2;
+        checked <=> root.checked;
+        enabled: root.enabled;
+        label: root.text;
+        toggled(v) => { root.toggled(v); }
+    }
+    Text {
+        horizontal-stretch: 1;
+        text: root.text;
+        color: enabled ? root.color : Theme.mute;
+        font-size: 12.5px;
+        vertical-alignment: center;
+        wrap: word-wrap;
+        TouchArea {
+            mouse-cursor: enabled ? pointer : default;
+            clicked => {
+                if root.enabled {
+                    root.checked = !root.checked;
+                    root.toggled(root.checked);
+                }
+            }
+        }
+    }
+}
+
+export component Field inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <bool> mono;
+    in property <bool> password;
+    in property <bool> read-only;
+    in property <string> suffix;
+    in property <length> font-size: 12px;
+    in property <color> fill: Theme.panel;
+    in property <string> label;
+    callback edited(string);
+    callback accepted(string);
+    height: 30px;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.text.transparentize(0.4) : Theme.line2;
+    background: fill;
+    forward-focus: input;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        Rectangle {
+            horizontal-stretch: 1;
+            clip: true;
+            input := TextInput {
+                width: 100%;
+                height: 100%;
+                vertical-alignment: center;
+                text <=> root.text;
+                font-family: root.mono ? Theme.mono : Theme.ui;
+                font-size: root.font-size;
+                color: Theme.text;
+                selection-background-color: Theme.text.transparentize(0.7);
+                selection-foreground-color: Theme.text;
+                input-type: root.password ? InputType.password : InputType.text;
+                read-only: root.read-only;
+                single-line: true;
+                accessible-label: root.label != "" ? root.label : root.placeholder;
+                edited => { root.edited(self.text); }
+                accepted => { root.accepted(self.text); }
+            }
+            if root.text == "" && !input.has-focus: Text {
+                x: 0;
+                text: root.placeholder;
+                font-family: root.mono ? Theme.mono : Theme.ui;
+                font-size: root.font-size;
+                color: Theme.mute;
+                vertical-alignment: center;
+                height: 100%;
+            }
+        }
+        if suffix != "": Text {
+            text: suffix;
+            font-family: Theme.mono;
+            font-size: 11px;
+            color: Theme.mute;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Two-option segmented control.
+export component Segmented inherits Rectangle {
+    in property <string> a;
+    in property <string> b;
+    in-out property <bool> first: true;
+    in property <bool> enabled: true;
+    in property <length> w: 108px;
+    in property <length> h: 28px;
+    callback changed(bool);
+    width: w;
+    height: h;
+    border-width: 1px;
+    border-color: Theme.line2;
+    border-radius: Theme.radius;
+    opacity: enabled ? 1 : 0.45;
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        Rectangle {
+            border-radius: 1px;
+            background: root.first ? Theme.text : transparent;
+            accessible-role: button;
+            accessible-label: root.a;
+            Text {
+                text: root.a;
+                font-size: 12px;
+                color: root.first ? Theme.bg : Theme.mute;
+            }
+            TouchArea {
+                clicked => {
+                    if root.enabled && !root.first {
+                        root.first = true;
+                        root.changed(true);
+                    }
+                }
+            }
+        }
+        Rectangle {
+            border-radius: 1px;
+            background: !root.first ? Theme.text : transparent;
+            accessible-role: button;
+            accessible-label: root.b;
+            Text {
+                text: root.b;
+                font-size: 12px;
+                color: !root.first ? Theme.bg : Theme.mute;
+            }
+            TouchArea {
+                clicked => {
+                    if root.enabled && root.first {
+                        root.first = false;
+                        root.changed(false);
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Bar inherits Rectangle {
+    in property <float> value;
+    in property <color> tint: Theme.text;
+    height: 3px;
+    background: Theme.track;
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.value, 0, 1);
+        height: parent.height;
+        background: root.tint;
+    }
+}
+
+// Little "TORBOX" / "EXTRACT" tag.
+export component Tag inherits Rectangle {
+    in property <string> text;
+    border-width: 1px;
+    border-color: Theme.line2;
+    height: 15px;
+    width: t.preferred-width + 8px;
+    t := Text {
+        text: root.text;
+        font-family: Theme.mono;
+        font-size: 9.5px;
+        letter-spacing: 0.6px;
+        color: Theme.mute;
+    }
+}

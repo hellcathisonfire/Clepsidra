@@ -1,0 +1,73 @@
+export struct TorrentRow {
+    key: string,
+    name: string,
+    size: string,
+    progress: float,
+    pct: string,
+    status: string,
+    kind: string,
+    down: string,
+    up: string,
+    eta: string,
+    sp: string,
+    ratio: string,
+    torbox: bool,
+    extract: bool,
+    spark: string,
+    spark-live: bool,
+}
+
+export struct NavItem {
+    id: string,
+    label: string,
+    count: int,
+    kind: string,
+}
+
+export struct Place {
+    path: string,
+    count: int,
+}
+
+export struct Stat {
+    k: string,
+    v: string,
+}
+
+export struct FileRow {
+    index: int,
+    path: string,
+    size: string,
+    progress: float,
+    wanted: bool,
+}
+
+export struct PeerRow {
+    addr: string,
+    client: string,
+    kind: string,
+    fetched: string,
+    uploaded: string,
+}
+
+export struct TrackerRow {
+    url: string,
+    status: string,
+}
+
+export struct Segment {
+    weight: float,
+    fill: float,
+}
+
+export struct AddRow {
+    id: int,
+    name: string,
+    depth: int,
+    dir: bool,
+    size: string,
+    wanted: bool,
+    partial: bool,
+    archive: bool,
+    renamed: bool,
+}

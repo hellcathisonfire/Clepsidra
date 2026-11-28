@@ -1,0 +1,137 @@
+import { TorrentRow, NavItem, Place, Stat, FileRow, PeerRow, TrackerRow, Segment, AddRow } from "structs.slint";
+
+// All main-window state lives here; Rust reads and writes it through `App`.
+export global App {
+    // ---- list
+    in property <[TorrentRow]> rows;
+    in-out property <string> selected;
+    in property <[NavItem]> nav;
+    in-out property <string> nav-filter: "all";
+    in property <[Place]> places;
+    in-out property <string> place-filter;
+    in-out property <string> search;
+    in property <string> summary;
+    callback select(string);
+    callback filter-changed();
+
+    // ---- actions
+    callback add-file();
+    callback paste-magnet();
+    callback submit-magnet(string);
+    callback pause();
+    callback resume();
+    callback remove(bool);
+    callback open-folder();
+    callback toggle-alt();
+    callback set-theme(bool);
+
+    // ---- details panel
+    in-out property <int> tab;
+    in property <string> d-name;
+    in property <string> d-kind;
+    in property <string> d-pct;
+    in property <[Stat]> d-stats;
+    in property <[FileRow]> d-files;
+    in property <[PeerRow]> d-peers;
+    in property <[TrackerRow]> d-trackers;
+    in property <[Segment]> d-segments;
+    in property <string> d-graph-down: "M0 100 L440 100";
+    in property <string> d-graph-up: "M0 100 L440 100";
+    in property <string> d-graph-area: "M0 100 L440 100 L440 100 L0 100 Z";
+    in property <string> d-graph-max;
+    in property <string> d-cur-down;
+    in property <string> d-cur-up;
+    in property <bool> d-can-edit;
+    in property <bool> d-is-torbox;
+    in-out property <string> d-lim-down;
+    in-out property <string> d-lim-up;
+    callback toggle-file(int, bool);
+    callback apply-limit(string, string);
+
+    // ---- status bar
+    in property <bool> st-connected;
+    in property <string> st-conn;
+    in property <string> st-dht;
+    in property <string> st-free;
+    in property <bool> st-torbox-on;
+    in property <bool> st-torbox-ok;
+    in property <string> st-torbox;
+    in property <bool> alt-on;
+    in property <string> st-down;
+    in property <string> st-up;
+
+    // ---- views and overlays
+    in-out property <string> view: "list";
+    in-out property <bool> show-credits;
+    in-out property <bool> confirm-remove;
+    in-out property <bool> show-magnet;
+    in-out property <string> magnet-text;
+    in-out property <string> notice;
+    in property <string> version;
+
+    // ---- add dialog
+    in-out property <bool> add-open;
+    in property <string> add-source;
+    in-out property <string> add-name;
+    in property <string> add-meta;
+    in property <[AddRow]> add-rows;
+    in-out property <string> add-save;
+    in-out property <bool> add-tb;
+    in property <bool> add-tb-enabled;
+    in property <string> add-tb-title;
+    in property <string> add-tb-body;
+    in property <string> add-tb-kind;
+    in-out property <bool> add-cleanup: true;
+    in-out property <bool> add-start: true;
+    in-out property <bool> add-extract;
+    in-out property <bool> add-del-archive: true;
+    in property <string> add-sum;
+    in property <string> add-cta: "Add torrent";
+    in-out property <int> add-editing: -1;
+    in property <bool> add-resolving;
+    in property <string> add-note;
+    in property <bool> add-can-confirm: true;
+    in property <bool> add-has-archives;
+    callback add-toggle(int, bool);
+    callback add-select(string);
+    callback add-rename(int, string);
+    callback add-browse();
+    callback add-confirm();
+    callback add-cancel();
+    callback add-tb-changed(bool);
+
+    // ---- settings
+    in-out property <string> s-download-dir;
+    in-out property <string> s-watch-dir;
+    in-out property <string> s-lim-down;
+    in-out property <string> s-lim-up;
+    in-out property <string> s-alt-down;
+    in-out property <string> s-alt-up;
+    in-out property <string> s-ratio;
+    in-out property <string> s-tb-key;
+    in property <string> s-tb-status;
+    in property <bool> s-tb-ok;
+    in-out property <bool> s-tb-default-yes: true;
+    in-out property <string> s-countdown;
+    in-out property <string> s-streams;
+    in-out property <bool> s-cleanup: true;
+    in-out property <bool> s-magnets: true;
+    in-out property <bool> s-torrents: true;
+    in-out property <bool> s-close-tray: true;
+    in-out property <bool> s-tray-speed: true;
+    in-out property <bool> s-autostart;
+    in-out property <string> s-port;
+    in property <string> s-error;
+    callback s-save();
+    callback s-browse-download();
+    callback s-browse-watch();
+    callback s-clear-watch();
+    callback s-test-key();
+    callback s-restore();
+
+    // ---- window
+    callback win-min();
+    callback win-max();
+    callback win-close();
+    callback start-resize(int);
+}

@@ -1,0 +1,435 @@
+import { ListView } from "std-widgets.slint";
+import { Theme, Icons } from "theme.slint";
+import { Icon, Cap, Mono, Dot, Btn, IconBtn, Check, CheckRow, Field, Segmented, Tag } from "widgets.slint";
+import { App } from "state.slint";
+import { AddRow } from "structs.slint";
+
+component FileLine inherits Rectangle {
+    in property <AddRow> r;
+    property <bool> editing: App.add-editing == r.id;
+    height: 34px;
+    background: editing ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    ta := TouchArea {
+        double-clicked => {
+            if !root.r.dir || root.r.depth > 0 {
+                App.add-editing = root.r.id;
+                edit.focus();
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 14px + r.depth * 22px;
+        padding-right: 14px;
+        spacing: 9px;
+        Check {
+            y: (parent.height - self.height) / 2;
+            checked: r.wanted;
+            partial: r.partial;
+            label: "Download " + r.name;
+            toggled(v) => { App.add-toggle(root.r.id, v); }
+        }
+        if r.dir: Icon {
+            y: (parent.height - self.height) / 2;
+            d: Icons.folder;
+            size: 13px;
+            weight: 1.3;
+            color: Theme.mute;
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            edit := TextInput {
+                visible: root.editing;
+                width: 100%;
+                height: 100%;
+                vertical-alignment: center;
+                text: root.r.name;
+                changed has-focus => {
+                    if !self.has-focus && root.editing {
+                        App.add-rename(root.r.id, self.text);
+                    }
+                }
+                font-size: 13px;
+                color: Theme.text;
+                single-line: true;
+                accessible-label: "New name";
+                accepted => { App.add-rename(root.r.id, self.text); }
+                key-pressed(e) => {
+                    if e.text == Key.Escape {
+                        App.add-editing = -1;
+                        return accept;
+                    }
+                    reject
+                }
+            }
+            if root.editing: Rectangle {
+                x: -6px;
+                width: parent.width + 6px;
+                height: 24px;
+                border-width: 1px;
+                border-color: Theme.text;
+                border-radius: 1px;
+            }
+            if !root.editing: Text {
+                width: 100%;
+                text: root.r.depth == 0 && root.r.dir && root.r.name == "" ? App.add-name : root.r.name;
+                font-size: 13px;
+                color: root.r.wanted || root.r.partial ? Theme.text : Theme.mute;
+                font-italic: root.r.renamed;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+        }
+        if r.archive: Tag {
+            y: (parent.height - self.height) / 2;
+            text: "ARCHIVE";
+        }
+        Mono {
+            width: 84px;
+            text: r.size;
+            color: Theme.mute;
+            horizontal-alignment: right;
+        }
+        Text {
+            width: 64px;
+            text: r.dir ? "" : (r.wanted ? "Normal" : "Skip");
+            font-size: 12px;
+            color: Theme.mute;
+            vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+export component AddDialog inherits Rectangle {
+    background: Theme.scrim;
+    TouchArea { }
+    Rectangle {
+        width: min(980px, parent.width - 48px);
+        height: min(700px, parent.height - 48px);
+        background: Theme.bg;
+        border-width: 1px;
+        border-color: Theme.line2;
+        drop-shadow-blur: 30px;
+        drop-shadow-color: #00000066;
+        VerticalLayout {
+            // header bar
+            Rectangle {
+                height: 40px;
+                background: Theme.panel;
+                HorizontalLayout {
+                    padding-left: 18px;
+                    spacing: 14px;
+                    Cap { text: "ADD TORRENT"; }
+                    Mono {
+                        text: App.add-source;
+                        font-size: 11.5px;
+                        color: Theme.mute;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    IconBtn {
+                        w: 46px;
+                        h: 40px;
+                        icon: Icons.close;
+                        label: "Cancel";
+                        clicked => { App.add-cancel(); }
+                    }
+                }
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    background: Theme.line;
+                }
+            }
+            // name + meta
+            Rectangle {
+                vertical-stretch: 0;
+                VerticalLayout {
+                    padding-left: 22px;
+                    padding-right: 22px;
+                    padding-top: 18px;
+                    padding-bottom: 16px;
+                    spacing: 6px;
+                    Cap { text: "NAME · RENAME THE TOP FOLDER HERE"; }
+                    Rectangle {
+                        height: 42px;
+                        background: Theme.panel;
+                        border-width: 1px;
+                        border-color: name-in.has-focus ? Theme.text.transparentize(0.4) : Theme.line2;
+                        border-radius: Theme.radius;
+                        name-in := TextInput {
+                            x: 12px;
+                            width: parent.width - 24px;
+                            y: (parent.height - self.height) / 2;
+                            text <=> App.add-name;
+                            font-family: Theme.serif;
+                            font-weight: 600;
+                            font-size: 26px;
+                            color: Theme.text;
+                            single-line: true;
+                            accessible-label: "Torrent name";
+                        }
+                    }
+                    Rectangle { height: 4px; }
+                    HorizontalLayout {
+                        spacing: 22px;
+                        Mono {
+                            text: App.add-meta;
+                            font-size: 11.5px;
+                            color: Theme.mute;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    background: Theme.line;
+                }
+            }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                // file tree
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    Rectangle {
+                        height: 40px;
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            spacing: 6px;
+                            alignment: start;
+                            Btn {
+                                y: (parent.height - self.height) / 2;
+                                h: 26px;
+                                font-size: 12px;
+                                text: "Select all";
+                                clicked => { App.add-select("all"); }
+                            }
+                            Btn {
+                                y: (parent.height - self.height) / 2;
+                                h: 26px;
+                                font-size: 12px;
+                                text: "None";
+                                clicked => { App.add-select("none"); }
+                            }
+                            Btn {
+                                y: (parent.height - self.height) / 2;
+                                h: 26px;
+                                font-size: 12px;
+                                text: "Only video";
+                                clicked => { App.add-select("video"); }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text {
+                                text: "Double-click a name to rename";
+                                font-size: 12px;
+                                color: Theme.mute;
+                                vertical-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            background: Theme.line;
+                        }
+                    }
+                    Rectangle {
+                        height: 28px;
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            spacing: 9px;
+                            Cap { text: "FILE"; horizontal-stretch: 1; }
+                            Cap { text: "SIZE"; width: 84px; horizontal-alignment: right; }
+                            Cap { text: "PRIORITY"; width: 64px; }
+                        }
+                        Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            background: Theme.line;
+                        }
+                    }
+                    if App.add-rows.length > 0: ListView {
+                        vertical-stretch: 1;
+                        for r in App.add-rows: FileLine { r: r; }
+                    }
+                    if App.add-rows.length == 0: Rectangle {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 8px;
+                            padding: 30px;
+                            Text {
+                                text: App.add-resolving ? "Asking peers for the file list…" : "File list not available";
+                                font-family: Theme.serif;
+                                font-weight: 600;
+                                font-size: 22px;
+                                color: Theme.text;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: App.add-note;
+                                color: Theme.mute;
+                                horizontal-alignment: center;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 1px;
+                    background: Theme.line;
+                }
+                // options
+                Rectangle {
+                    width: 340px;
+                    background: Theme.panel;
+                    VerticalLayout {
+                        padding: 20px;
+                        padding-top: 18px;
+                        spacing: 18px;
+                        VerticalLayout {
+                            spacing: 6px;
+                            Cap { text: "SAVE TO"; }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Field {
+                                    horizontal-stretch: 1;
+                                    height: 32px;
+                                    mono: true;
+                                    fill: Theme.bg;
+                                    label: "Save to";
+                                    text <=> App.add-save;
+                                }
+                                Btn {
+                                    h: 32px;
+                                    font-size: 12px;
+                                    text: "Browse";
+                                    clicked => { App.add-browse(); }
+                                }
+                            }
+                        }
+                        // Torbox block
+                        Rectangle {
+                            border-width: 1px;
+                            border-color: Theme.line2;
+                            border-radius: Theme.radius;
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 12px;
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        wrap: word-wrap;
+                                        text: "Download this with Torbox?";
+                                        font-weight: 500;
+                                        color: App.add-tb-enabled ? Theme.text : Theme.mute;
+                                        vertical-alignment: center;
+                                    }
+                                    Segmented {
+                                        w: 96px;
+                                        a: "Yes";
+                                        b: "No";
+                                        enabled: App.add-tb-enabled;
+                                        first: App.add-tb;
+                                        changed(v) => { App.add-tb-changed(v); }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    Dot {
+                                        y: 6px;
+                                        tint: Theme.kind-color(App.add-tb-kind);
+                                    }
+                                    VerticalLayout {
+                                        spacing: 3px;
+                                        Text {
+                                            text: App.add-tb-title;
+                                            font-weight: 500;
+                                            font-size: 12.5px;
+                                            color: Theme.kind-color(App.add-tb-kind);
+                                            wrap: word-wrap;
+                                        }
+                                        Text {
+                                            text: App.add-tb-body;
+                                            font-size: 12.5px;
+                                            color: Theme.mute;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                                CheckRow {
+                                    text: "Remove from Torbox when the download finishes";
+                                    enabled: App.add-tb && App.add-tb-enabled;
+                                    checked <=> App.add-cleanup;
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            spacing: 11px;
+                            Cap { text: "WHEN ADDED"; }
+                            CheckRow {
+                                text: "Start right away";
+                                checked <=> App.add-start;
+                            }
+                            CheckRow {
+                                text: App.add-has-archives ? "Extract archives when done" : "Extract archives when done (none found)";
+                                checked <=> App.add-extract;
+                            }
+                            if App.add-extract: HorizontalLayout {
+                                padding-left: 23px;
+                                CheckRow {
+                                    text: "Delete the archive after extracting";
+                                    color: Theme.mute;
+                                    checked <=> App.add-del-archive;
+                                }
+                            }
+                        }
+                        Rectangle { vertical-stretch: 1; }
+                    }
+                }
+            }
+            // footer
+            Rectangle {
+                height: 60px;
+                background: Theme.panel;
+                Rectangle {
+                    y: 0;
+                    height: 1px;
+                    background: Theme.line;
+                }
+                HorizontalLayout {
+                    padding-left: 22px;
+                    padding-right: 22px;
+                    spacing: 10px;
+                    Mono {
+                        horizontal-stretch: 1;
+                        text: App.add-sum;
+                        color: Theme.mute;
+                        overflow: elide;
+                    }
+                    Btn {
+                        y: (parent.height - self.height) / 2;
+                        h: 34px;
+                        text: "Cancel";
+                        clicked => { App.add-cancel(); }
+                    }
+                    Btn {
+                        y: (parent.height - self.height) / 2;
+                        h: 34px;
+                        primary: true;
+                        text: App.add-cta;
+                        enabled: App.add-can-confirm;
+                        clicked => { App.add-confirm(); }
+                    }
+                }
+            }
+        }
+    }
+}

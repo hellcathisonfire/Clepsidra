@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test
+
+      - name: Build release
+        run: cargo build --release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/clepsidra.exe dist/Clepsidra.exe
+          Compress-Archive -Path dist/Clepsidra.exe, README.md, LICENSE -DestinationPath dist/Clepsidra-windows-x64.zip -Force
+          (Get-FileHash dist/Clepsidra.exe -Algorithm SHA256).Hash | Out-File dist/Clepsidra.exe.sha256 -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clepsidra-windows-x64
+          path: |
+            dist/Clepsidra.exe
+            dist/Clepsidra.exe.sha256
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Clepsidra ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/Clepsidra.exe
+            dist/Clepsidra-windows-x64.zip
+            dist/Clepsidra.exe.sha256

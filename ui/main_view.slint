@@ -1,0 +1,920 @@
+import { ListView } from "std-widgets.slint";
+import { Theme, Icons } from "theme.slint";
+import { Icon, Cap, Mono, Dot, VRule, Btn, IconBtn, Check, Field, Segmented, Bar, Tag } from "widgets.slint";
+import { App } from "state.slint";
+import { TorrentRow } from "structs.slint";
+
+// ------------------------------------------------------------------ title bar
+
+export component TitleBar inherits Rectangle {
+    height: 44px;
+    background: Theme.panel;
+    WindowMoveArea {
+        HorizontalLayout {
+            padding-left: 16px;
+            spacing: 0;
+            HorizontalLayout {
+                width: 192px;
+                spacing: 10px;
+                alignment: start;
+                Path {
+                    y: (parent.height - self.height) / 2;
+                    width: 16px;
+                    height: 18px;
+                    viewbox-width: 16;
+                    viewbox-height: 18;
+                    commands: Icons.mark;
+                    stroke: Theme.text;
+                    stroke-width: 1.3px;
+                    fill: transparent;
+                }
+                Text {
+                    text: "Clepsidra";
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 25px;
+                    color: Theme.text;
+                    vertical-alignment: center;
+                }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                padding-left: 16px;
+                alignment: start;
+                Btn {
+                    y: (parent.height - self.height) / 2;
+                    h: 28px;
+                    primary: true;
+                    icon: Icons.plus;
+                    text: "Add torrent";
+                    hint: "Ctrl O";
+                    clicked => { App.add-file(); }
+                }
+                Btn {
+                    y: (parent.height - self.height) / 2;
+                    h: 28px;
+                    icon: Icons.magnet;
+                    text: "Paste magnet";
+                    hint: "Ctrl V";
+                    clicked => { App.paste-magnet(); }
+                }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            IconBtn {
+                w: 46px;
+                h: 44px;
+                icon: Icons.min;
+                label: "Minimize";
+                clicked => { App.win-min(); }
+            }
+            IconBtn {
+                w: 46px;
+                h: 44px;
+                icon: Icons.max;
+                label: "Maximize";
+                clicked => { App.win-max(); }
+            }
+            IconBtn {
+                w: 46px;
+                h: 44px;
+                icon: Icons.close;
+                label: "Close";
+                hover-bg: Theme.err;
+                clicked => { App.win-close(); }
+            }
+        }
+    }
+    // Centered in the window, independent of the buttons on either side.
+    Field {
+        x: max((parent.width - self.width) / 2, 580px);
+        y: (parent.height - self.height) / 2;
+        width: min(380px, parent.width - 580px - 160px);
+        height: 28px;
+        fill: Theme.bg;
+        placeholder: "Filter by name or path";
+        label: "Filter torrents";
+        text <=> App.search;
+        edited => { App.filter-changed(); }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+// ------------------------------------------------------------------- sidebar
+
+component NavButton inherits Rectangle {
+    in property <string> label;
+    in property <string> count;
+    in property <color> dot;
+    in property <bool> active;
+    in property <bool> mono-label;
+    callback clicked;
+    height: 30px;
+    border-radius: Theme.radius;
+    background: active ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    accessible-role: button;
+    accessible-label: label;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 10px;
+        Dot {
+            y: (parent.height - self.height) / 2;
+            tint: root.dot;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            font-family: root.mono-label ? Theme.mono : Theme.ui;
+            font-size: root.mono-label ? 12px : 13px;
+            color: root.active ? Theme.text : (root.mono-label ? Theme.text : Theme.mute);
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Mono {
+            text: root.count;
+            font-size: 11.5px;
+            color: Theme.mute;
+        }
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Sidebar inherits Rectangle {
+    width: 208px;
+    background: Theme.panel;
+    VerticalLayout {
+        padding: 10px;
+        padding-top: 18px;
+        spacing: 1px;
+        HorizontalLayout {
+            padding-left: 8px;
+            height: 24px;
+            Cap { text: "TRANSFERS"; }
+        }
+        for n in App.nav: NavButton {
+            label: n.label;
+            count: n.count;
+            dot: n.kind == "all" ? Theme.text : Theme.kind-color(n.kind);
+            active: App.view == "list" && App.nav-filter == n.id && App.place-filter == "";
+            clicked => {
+                App.view = "list";
+                App.nav-filter = n.id;
+                App.place-filter = "";
+                App.filter-changed();
+            }
+        }
+        if App.places.length > 0: HorizontalLayout {
+            padding-left: 8px;
+            height: 40px;
+            Cap {
+                text: "SAVE LOCATIONS";
+                vertical-alignment: bottom;
+            }
+        }
+        if App.places.length > 0: Rectangle { height: 6px; }
+        for p in App.places: NavButton {
+            label: p.path;
+            count: p.count;
+            dot: Theme.idle;
+            mono-label: true;
+            active: App.view == "list" && App.place-filter == p.path;
+            clicked => {
+                App.view = "list";
+                App.place-filter = p.path;
+                App.filter-changed();
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+        Rectangle {
+            height: 1px;
+            background: Theme.line;
+        }
+        Rectangle { height: 8px; }
+        NavButton {
+            label: "Settings";
+            dot: transparent;
+            active: App.view == "settings";
+            clicked => { App.view = App.view == "settings" ? "list" : "settings"; }
+        }
+        NavButton {
+            label: "Credits";
+            dot: transparent;
+            clicked => { App.show-credits = true; }
+        }
+        Rectangle { height: 8px; }
+        Segmented {
+            w: 188px;
+            h: 28px;
+            a: "Dark";
+            b: "Light";
+            first: Theme.dark;
+            changed(v) => { App.set-theme(v); }
+        }
+    }
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        background: Theme.line;
+    }
+}
+
+// ------------------------------------------------------------------- toolbar
+
+export component Toolbar inherits Rectangle {
+    height: 40px;
+    property <bool> has-sel: App.selected != "";
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 16px;
+        spacing: 2px;
+        IconBtn {
+            y: (parent.height - self.height) / 2;
+            icon: Icons.play;
+            filled: true;
+            label: "Resume";
+            enabled: has-sel;
+            clicked => { App.resume(); }
+        }
+        IconBtn {
+            y: (parent.height - self.height) / 2;
+            icon: Icons.pause;
+            filled: true;
+            label: "Pause";
+            enabled: has-sel;
+            clicked => { App.pause(); }
+        }
+        IconBtn {
+            y: (parent.height - self.height) / 2;
+            icon: Icons.trash;
+            label: "Remove";
+            enabled: has-sel;
+            clicked => { App.confirm-remove = true; }
+        }
+        Rectangle {
+            width: 17px;
+            VRule {
+                x: 8px;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+        IconBtn {
+            y: (parent.height - self.height) / 2;
+            icon: Icons.folder;
+            label: "Open folder";
+            enabled: has-sel;
+            clicked => { App.open-folder(); }
+        }
+        Rectangle {
+            width: 17px;
+            VRule {
+                x: 8px;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+        Btn {
+            y: (parent.height - self.height) / 2;
+            h: 26px;
+            font-size: 12px;
+            icon: Icons.gauge;
+            text: "Limit this torrent";
+            enabled: has-sel;
+            clicked => { App.tab = 4; }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Mono {
+            text: App.summary;
+            font-size: 11.5px;
+            color: Theme.mute;
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+// --------------------------------------------------------------------- table
+
+component Cols inherits HorizontalLayout {
+    padding-left: 16px;
+    padding-right: 16px;
+    spacing: 14px;
+}
+
+export component TableHeader inherits Rectangle {
+    height: 30px;
+    Cols {
+        Cap { text: "NAME"; horizontal-stretch: 1; }
+        Cap { text: "SIZE"; width: 78px; horizontal-alignment: right; }
+        Cap { text: "PROGRESS"; width: 140px; }
+        Cap { text: "STATUS"; width: 190px; }
+        Cap { text: "DOWN"; width: 84px; horizontal-alignment: right; }
+        Cap { text: "UP"; width: 78px; horizontal-alignment: right; }
+        Cap { text: "ACTIVITY"; width: 84px; }
+        Cap { text: "ETA"; width: 52px; horizontal-alignment: right; }
+        Cap { text: "SEED/PEER"; width: 70px; horizontal-alignment: right; }
+        Cap { text: "RATIO"; width: 44px; horizontal-alignment: right; }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+export component TableRow inherits Rectangle {
+    in property <TorrentRow> item;
+    in property <bool> selected;
+    height: 34px;
+    background: selected ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    property <color> fg: item.kind == "paused" ? Theme.mute : Theme.text;
+    ta := TouchArea {
+        clicked => { App.select(root.item.key); }
+        double-clicked => {
+            App.select(root.item.key);
+            App.open-folder();
+        }
+    }
+    Cols {
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 10px;
+            Dot {
+                y: (parent.height - self.height) / 2;
+                tint: Theme.kind-color(item.kind);
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: item.name;
+                font-size: 12.5px;
+                color: fg;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            if item.torbox: Tag {
+                y: (parent.height - self.height) / 2;
+                text: "TORBOX";
+            }
+            if item.extract: Tag {
+                y: (parent.height - self.height) / 2;
+                text: "EXTRACT";
+            }
+        }
+        Mono {
+            width: 78px;
+            text: item.size;
+            color: Theme.mute;
+            horizontal-alignment: right;
+        }
+        HorizontalLayout {
+            width: 140px;
+            spacing: 8px;
+            Bar {
+                y: (parent.height - self.height) / 2;
+                horizontal-stretch: 1;
+                value: item.progress;
+                tint: Theme.bar-color(item.kind);
+            }
+            Mono {
+                width: 44px;
+                text: item.pct;
+                font-size: 11.5px;
+                horizontal-alignment: right;
+                color: fg;
+            }
+        }
+        Text {
+            width: 190px;
+            text: item.status;
+            font-size: 12.5px;
+            color: Theme.kind-color(item.kind);
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        Mono {
+            width: 84px;
+            text: item.down;
+            horizontal-alignment: right;
+            color: fg;
+        }
+        Mono {
+            width: 78px;
+            text: item.up;
+            color: Theme.mute;
+            horizontal-alignment: right;
+        }
+        Rectangle {
+            width: 84px;
+            Path {
+                width: 84px;
+                height: 18px;
+                viewbox-width: 84;
+                viewbox-height: 18;
+                commands: item.spark;
+                stroke: item.spark-live ? (item.kind == "seed" ? Theme.ok : Theme.text) : Theme.idle;
+                stroke-width: 1.2px;
+                fill: transparent;
+            }
+        }
+        Mono {
+            width: 52px;
+            text: item.eta;
+            horizontal-alignment: right;
+            color: fg;
+        }
+        Mono {
+            width: 70px;
+            text: item.sp;
+            color: Theme.mute;
+            horizontal-alignment: right;
+        }
+        Mono {
+            width: 44px;
+            text: item.ratio;
+            color: Theme.mute;
+            horizontal-alignment: right;
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+export component EmptyState inherits Rectangle {
+    VerticalLayout {
+        alignment: center;
+        spacing: 10px;
+        Text {
+            text: App.search != "" || App.nav-filter != "all" || App.place-filter != "" ? "Nothing matches this filter" : "No torrents yet";
+            font-family: Theme.serif;
+            font-weight: 600;
+            font-size: 26px;
+            color: Theme.text;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: App.search != "" || App.nav-filter != "all" || App.place-filter != "" ? "Clear the search or pick another filter on the left." : "Add a .torrent file, paste a magnet link, or click a magnet in your browser.";
+            color: Theme.mute;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+export component Table inherits Rectangle {
+    VerticalLayout {
+        TableHeader { }
+        if App.rows.length > 0: ListView {
+            vertical-stretch: 1;
+            for r in App.rows: TableRow {
+                item: r;
+                selected: r.key == App.selected;
+            }
+        }
+        if App.rows.length == 0: EmptyState { vertical-stretch: 1; }
+    }
+}
+
+// ------------------------------------------------------------------- details
+
+component Tab inherits Rectangle {
+    in property <string> label;
+    in property <int> index;
+    width: t.preferred-width + 24px;
+    accessible-role: tab;
+    accessible-label: label;
+    t := Text {
+        text: root.label;
+        font-size: 12.5px;
+        color: App.tab == root.index ? Theme.text : (ta.has-hover ? Theme.text : Theme.mute);
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: App.tab == root.index ? Theme.text : transparent;
+    }
+    ta := TouchArea {
+        clicked => { App.tab = root.index; }
+    }
+}
+
+component KV inherits HorizontalLayout {
+    in property <string> k;
+    in property <string> v;
+    spacing: 10px;
+    Text {
+        text: root.k;
+        color: Theme.mute;
+        font-size: 12px;
+        vertical-alignment: center;
+    }
+    Mono {
+        horizontal-stretch: 1;
+        text: root.v;
+        horizontal-alignment: right;
+        overflow: elide;
+    }
+}
+
+component GeneralTab inherits HorizontalLayout {
+    padding: 16px;
+    padding-bottom: 14px;
+    spacing: 28px;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 12px;
+            height: 14px;
+            Cap { text: "FILES"; width: 82px; }
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                spacing: 1px;
+                for s in App.d-segments: Rectangle {
+                    horizontal-stretch: max(s.weight, 0.003);
+                    min-width: 1px;
+                    height: 12px;
+                    y: 1px;
+                    background: s.fill < 0 ? Theme.track.transparentize(0.6) : Theme.track;
+                    Rectangle {
+                        x: 0;
+                        width: parent.width * max(s.fill, 0);
+                        background: Theme.text;
+                    }
+                }
+            }
+            Mono {
+                width: 54px;
+                text: App.d-pct;
+                horizontal-alignment: right;
+            }
+        }
+        Rectangle {
+            height: 1px;
+            background: Theme.line;
+        }
+        GridLayout {
+            spacing-horizontal: 24px;
+            spacing-vertical: 7px;
+            for s[i] in App.d-stats: KV {
+                col: mod(i, 3);
+                row: floor(i / 3);
+                k: s.k;
+                v: s.v;
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+    Rectangle {
+        width: 1px;
+        background: Theme.line;
+    }
+    VerticalLayout {
+        width: 440px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 18px;
+            Cap { text: "TRANSFER · LAST 5 MIN"; horizontal-stretch: 1; }
+            Mono {
+                text: "↓ " + App.d-cur-down;
+                font-size: 15px;
+            }
+            Mono {
+                text: "↑ " + App.d-cur-up;
+                font-size: 15px;
+                color: Theme.mute;
+            }
+        }
+        Rectangle {
+            width: 440px;
+            height: 196px;
+            for y in [0, 49, 98, 147, 195]: Rectangle {
+                y: y * 1px;
+                height: 1px;
+                background: Theme.line;
+            }
+            Path {
+                width: 440px;
+                height: 196px;
+                viewbox-width: 440;
+                viewbox-height: 196;
+                commands: App.d-graph-area;
+                fill: Theme.text.transparentize(0.93);
+                stroke: transparent;
+            }
+            Path {
+                width: 440px;
+                height: 196px;
+                viewbox-width: 440;
+                viewbox-height: 196;
+                commands: App.d-graph-down;
+                stroke: Theme.text;
+                stroke-width: 1.4px;
+                fill: transparent;
+            }
+            Path {
+                width: 440px;
+                height: 196px;
+                viewbox-width: 440;
+                viewbox-height: 196;
+                commands: App.d-graph-up;
+                stroke: Theme.mute;
+                stroke-width: 1.2px;
+                fill: transparent;
+            }
+            Mono {
+                x: parent.width - self.width - 4px;
+                y: 4px;
+                text: App.d-graph-max;
+                font-size: 10px;
+                color: Theme.mute;
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+}
+
+component FilesTab inherits ListView {
+    for f in App.d-files: Rectangle {
+        height: 32px;
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 14px;
+            Check {
+                y: (parent.height - self.height) / 2;
+                checked: f.wanted;
+                enabled: App.d-can-edit && !App.d-is-torbox;
+                label: "Download " + f.path;
+                toggled(v) => { App.toggle-file(f.index, v); }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: f.path;
+                font-size: 12.5px;
+                color: f.wanted ? Theme.text : Theme.mute;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            Mono {
+                width: 90px;
+                text: f.size;
+                color: Theme.mute;
+                horizontal-alignment: right;
+            }
+            Bar {
+                y: (parent.height - self.height) / 2;
+                width: 160px;
+                value: f.progress;
+            }
+            Mono {
+                width: 50px;
+                text: round(f.progress * 100) + "%";
+                horizontal-alignment: right;
+                color: Theme.mute;
+            }
+        }
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            x: 16px;
+            width: parent.width - 32px;
+            background: Theme.line;
+        }
+    }
+}
+
+component PeersTab inherits Rectangle {
+    if App.d-peers.length == 0: Text {
+        text: "No connected peers right now.";
+        color: Theme.mute;
+    }
+    if App.d-peers.length > 0: ListView {
+        for p in App.d-peers: Rectangle {
+            height: 30px;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 14px;
+                Mono { width: 220px; text: p.addr; overflow: elide; }
+                Text {
+                    horizontal-stretch: 1;
+                    text: p.client;
+                    color: Theme.mute;
+                    font-size: 12px;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+                Mono { width: 60px; text: p.kind; color: Theme.mute; }
+                Mono { width: 100px; text: "↓ " + p.fetched; horizontal-alignment: right; }
+                Mono { width: 100px; text: "↑ " + p.uploaded; horizontal-alignment: right; color: Theme.mute; }
+            }
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                x: 16px;
+                width: parent.width - 32px;
+                background: Theme.line;
+            }
+        }
+    }
+}
+
+component TrackersTab inherits ListView {
+    for t in App.d-trackers: Rectangle {
+        height: 32px;
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 14px;
+            Mono { horizontal-stretch: 1; text: t.url; overflow: elide; }
+            Text {
+                width: 160px;
+                text: t.status;
+                color: Theme.ok;
+                font-size: 12.5px;
+                vertical-alignment: center;
+            }
+        }
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            x: 16px;
+            width: parent.width - 32px;
+            background: Theme.line;
+        }
+    }
+}
+
+component LimitTab inherits VerticalLayout {
+    padding: 16px;
+    spacing: 12px;
+    alignment: center;
+    HorizontalLayout {
+        spacing: 20px;
+        alignment: start;
+        Rectangle { width: 150px; }
+        Cap { text: "DOWNLOAD"; width: 200px; }
+        if !App.d-is-torbox: Cap { text: "UPLOAD"; width: 200px; }
+    }
+    HorizontalLayout {
+        spacing: 20px;
+        alignment: start;
+        Text {
+            width: 150px;
+            text: "This torrent";
+            color: Theme.mute;
+            vertical-alignment: center;
+        }
+        Field {
+            width: 200px;
+            mono: true;
+            fill: Theme.bg;
+            suffix: "MB/s";
+            label: "Download limit";
+            text <=> App.d-lim-down;
+        }
+        if !App.d-is-torbox: Field {
+            width: 200px;
+            mono: true;
+            fill: Theme.bg;
+            suffix: "MB/s";
+            label: "Upload limit";
+            text <=> App.d-lim-up;
+        }
+        Btn {
+            text: "Apply";
+            clicked => { App.apply-limit(App.d-lim-down, App.d-lim-up); }
+        }
+    }
+    Text {
+        text: App.d-is-torbox ? "Applies to this Torbox download, under the global limit in Settings." : "Applies on top of the global and alt-speed limits in Settings. Changing it briefly restarts the torrent.";
+        color: Theme.mute;
+        font-size: 12.5px;
+    }
+}
+
+export component Details inherits Rectangle {
+    height: 330px;
+    background: Theme.panel;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.line2;
+    }
+    VerticalLayout {
+        padding-top: 1px;
+        Rectangle {
+            height: 36px;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                Tab { label: "General"; index: 0; }
+                Tab { label: "Files"; index: 1; }
+                Tab { label: "Peers"; index: 2; }
+                Tab { label: "Trackers"; index: 3; }
+                Tab { label: "Speed limit"; index: 4; }
+                Rectangle { horizontal-stretch: 1; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    max-width: 480px;
+                    if App.d-name != "": Dot {
+                        y: (parent.height - self.height) / 2;
+                        tint: Theme.kind-color(App.d-kind);
+                    }
+                    Text {
+                        text: App.d-name;
+                        font-weight: 500;
+                        overflow: elide;
+                        vertical-alignment: center;
+                        color: Theme.text;
+                    }
+                }
+            }
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: Theme.line;
+            }
+        }
+        if App.selected == "": Rectangle {
+            vertical-stretch: 1;
+            Text {
+                text: "Select a torrent to see its details.";
+                color: Theme.mute;
+            }
+        }
+        if App.selected != "" && App.tab == 0: GeneralTab { vertical-stretch: 1; }
+        if App.selected != "" && App.tab == 1: FilesTab { vertical-stretch: 1; }
+        if App.selected != "" && App.tab == 2: PeersTab { vertical-stretch: 1; }
+        if App.selected != "" && App.tab == 3: TrackersTab { vertical-stretch: 1; }
+        if App.selected != "" && App.tab == 4: LimitTab { vertical-stretch: 1; }
+    }
+}
+
+// ---------------------------------------------------------------- status bar
+
+export component StatusBar inherits Rectangle {
+    height: 28px;
+    background: Theme.panel;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 22px;
+        HorizontalLayout {
+            spacing: 7px;
+            Dot {
+                y: (parent.height - self.height) / 2;
+                tint: App.st-connected ? Theme.ok : Theme.warn;
+            }
+            Mono { text: App.st-conn; font-size: 11.5px; color: Theme.mute; }
+        }
+        Mono { text: App.st-dht; font-size: 11.5px; color: Theme.mute; }
+        Mono { text: App.st-free; font-size: 11.5px; color: Theme.mute; }
+        if App.st-torbox-on: HorizontalLayout {
+            spacing: 7px;
+            Dot {
+                y: (parent.height - self.height) / 2;
+                tint: App.st-torbox-ok ? Theme.ok : Theme.err;
+            }
+            Mono { text: App.st-torbox; font-size: 11.5px; color: Theme.mute; }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Rectangle {
+            y: (parent.height - self.height) / 2;
+            height: 20px;
+            width: alt-t.preferred-width + 16px;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: App.alt-on ? Theme.text : Theme.line2;
+            background: App.alt-on ? Theme.text : (alt-ta.has-hover ? Theme.hover : transparent);
+            accessible-role: button;
+            accessible-label: "Alt speed";
+            accessible-checked: App.alt-on;
+            alt-t := Text {
+                text: App.alt-on ? "ALT SPEED ON" : "ALT SPEED OFF";
+                font-family: Theme.mono;
+                font-size: 11px;
+                color: App.alt-on ? Theme.bg : Theme.mute;
+            }
+            alt-ta := TouchArea {
+                clicked => { App.toggle-alt(); }
+            }
+        }
+        Mono { text: "↓ " + App.st-down; font-size: 11.5px; color: Theme.text; }
+        Mono { text: "↑ " + App.st-up; font-size: 11.5px; color: Theme.mute; }
+    }
+}

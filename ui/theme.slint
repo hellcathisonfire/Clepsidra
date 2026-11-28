@@ -1,0 +1,64 @@
+// Clepsidra design tokens. Two themes only: warm ink (dark) and paper (light).
+
+export global Theme {
+    in-out property <bool> dark: true;
+
+    out property <color> bg: dark ? #0C0D0F : #F1EFEA;
+    out property <color> panel: dark ? #111215 : #F8F7F3;
+    out property <color> raised: dark ? #141518 : #FBFAF7;
+    out property <color> line: dark ? #1F2125 : #E0DDD5;
+    out property <color> line2: dark ? #2B2D33 : #CDC9C0;
+    out property <color> text: dark ? #E8E6E1 : #16171A;
+    out property <color> mute: dark ? #90929A : #62646A;
+    out property <color> track: dark ? #26282E : #DCD9D1;
+    out property <color> sel: dark ? #1B1D22 : #E7E4DC;
+    out property <color> hover: dark ? #16171B : #ECEAE4;
+    out property <color> ok: dark ? #86AE92 : #3C7650;
+    out property <color> warn: dark ? #D4A95F : #946410;
+    out property <color> err: dark ? #E0716B : #B23C37;
+    out property <color> info: dark ? #93B6DB : #2F6399;
+    out property <color> idle: dark ? #4A4D54 : #B5B3AD;
+    out property <color> scrim: dark ? #000000a6 : #16171a59;
+
+    out property <string> ui: "Geist";
+    out property <string> mono: "Geist Mono";
+    out property <string> serif: "Cormorant Garamond";
+
+    out property <length> radius: 2px;
+
+    public pure function kind-color(k: string) -> color {
+        if k == "dl" { return info; }
+        if k == "wait" || k == "ext" { return warn; }
+        if k == "seed" || k == "done" { return ok; }
+        if k == "err" { return err; }
+        return mute;
+    }
+
+    public pure function bar-color(k: string) -> color {
+        if k == "wait" || k == "ext" { return warn; }
+        if k == "paused" { return mute; }
+        if k == "err" { return err; }
+        return text;
+    }
+}
+
+// Stroke icons, 14×14 viewbox.
+export global Icons {
+    out property <string> plus: "M7 1.5 V12.5 M1.5 7 H12.5";
+    out property <string> magnet: "M3 2 V7 A4 4 0 0 0 11 7 V2 M3 2 H5.5 V7 A1.5 1.5 0 0 0 8.5 7 V2 H11";
+    out property <string> search: "M6 1.5 A4.5 4.5 0 1 0 6 10.5 A4.5 4.5 0 1 0 6 1.5 M9.5 9.5 L13 13";
+    out property <string> play: "M3.5 2 L11.5 7 L3.5 12 Z";
+    out property <string> pause: "M3.5 2 H6 V12 H3.5 Z M8 2 H10.5 V12 H8 Z";
+    out property <string> trash: "M2 3.5 H12 M5 3.5 V2 H9 V3.5 M3.5 3.5 L4.2 12 H9.8 L10.5 3.5";
+    out property <string> folder: "M1.5 3.5 H5.5 L7 5 H12.5 V11.5 H1.5 Z";
+    out property <string> gauge: "M1.5 10 A5.5 5.5 0 1 1 12.5 10 M7 10 L9.4 6.4";
+    out property <string> sliders: "M2 4 H8 M11 4 H12 M2 10 H3 M6 10 H12 M9.5 2.5 V5.5 M4.5 8.5 V11.5";
+    out property <string> info: "M7 1.5 A5.5 5.5 0 1 0 7 12.5 A5.5 5.5 0 1 0 7 1.5 M7 6.5 V10 M7 4.2 V4.4";
+    out property <string> close: "M2 2 L12 12 M12 2 L2 12";
+    out property <string> min: "M2 7 H12";
+    out property <string> max: "M2.5 2.5 H11.5 V11.5 H2.5 Z";
+    out property <string> chev-down: "M3 5 L7 9 L11 5";
+    out property <string> check: "M2.5 7.5 L5.5 10.5 L11.5 3.5";
+    // water clock mark, 16×18 viewbox
+    out property <string> mark: "M2 1 H14 M2 17 H14 M3 1 C3 6 8 7.2 8 9 C8 10.8 3 12 3 17 M13 1 C13 6 8 7.2 8 9 C8 10.8 13 12 13 17 M4.6 15.8 H11.4";
+}

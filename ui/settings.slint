@@ -1,0 +1,347 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "theme.slint";
+import { Cap, Mono, Dot, Btn, CheckRow, Field, Segmented } from "widgets.slint";
+import { App } from "state.slint";
+
+component Section inherits VerticalLayout {
+    in property <string> title;
+    padding: 20px;
+    padding-left: 24px;
+    padding-right: 24px;
+    spacing: 12px;
+    Cap { text: root.title; }
+    @children
+}
+
+component LabeledRow inherits HorizontalLayout {
+    in property <string> label;
+    spacing: 8px;
+    Text {
+        width: 150px;
+        text: root.label;
+        color: Theme.text;
+        vertical-alignment: center;
+    }
+    @children
+}
+
+component HRule inherits Rectangle {
+    height: 1px;
+    background: Theme.line;
+}
+
+export component SettingsView inherits Rectangle {
+    background: Theme.bg;
+    VerticalLayout {
+        Rectangle {
+            height: 64px;
+            background: Theme.panel;
+            HorizontalLayout {
+                padding-left: 24px;
+                padding-right: 24px;
+                spacing: 16px;
+                Text {
+                    text: "Settings";
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 32px;
+                    color: Theme.text;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: App.s-error != "" ? App.s-error : "Ready to use as installed. Change only what you need.";
+                    color: App.s-error != "" ? Theme.err : Theme.mute;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+                Btn {
+                    y: (parent.height - self.height) / 2;
+                    font-size: 12px;
+                    text: "Restore defaults";
+                    clicked => { App.s-restore(); }
+                }
+                Btn {
+                    y: (parent.height - self.height) / 2;
+                    primary: true;
+                    text: "Save";
+                    clicked => { App.s-save(); }
+                }
+            }
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: Theme.line;
+            }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                // left column
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: start;
+                    Section {
+                        title: "FOLDERS";
+                        LabeledRow {
+                            label: "Save downloads to";
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                label: "Save downloads to";
+                                text <=> App.s-download-dir;
+                            }
+                            Btn {
+                                font-size: 12px;
+                                text: "Browse";
+                                clicked => { App.s-browse-download(); }
+                            }
+                        }
+                        LabeledRow {
+                            label: "Watch folder";
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                read-only: true;
+                                placeholder: "Off";
+                                label: "Watch folder";
+                                text <=> App.s-watch-dir;
+                            }
+                            Btn {
+                                font-size: 12px;
+                                text: "Browse";
+                                clicked => { App.s-browse-watch(); }
+                            }
+                            if App.s-watch-dir != "": Btn {
+                                font-size: 12px;
+                                text: "Off";
+                                clicked => { App.s-clear-watch(); }
+                            }
+                        }
+                        Text {
+                            text: "New .torrent files dropped in the watch folder are added automatically.";
+                            color: Theme.mute;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+                    HRule { }
+                    Section {
+                        title: "SPEED LIMITS";
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Rectangle { width: 150px; }
+                            Cap { text: "DOWNLOAD"; horizontal-stretch: 1; }
+                            Cap { text: "UPLOAD"; horizontal-stretch: 1; }
+                        }
+                        LabeledRow {
+                            label: "Normal";
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                suffix: "MB/s";
+                                label: "Normal download limit";
+                                text <=> App.s-lim-down;
+                            }
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                suffix: "MB/s";
+                                label: "Normal upload limit";
+                                text <=> App.s-lim-up;
+                            }
+                        }
+                        LabeledRow {
+                            label: "Alt speed";
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                suffix: "MB/s";
+                                label: "Alt download limit";
+                                text <=> App.s-alt-down;
+                            }
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                suffix: "MB/s";
+                                label: "Alt upload limit";
+                                text <=> App.s-alt-up;
+                            }
+                        }
+                        Text {
+                            text: "Type Unlimited (or 0) for no limit. Alt speed is toggled from the status bar or the tray menu; each torrent can also have its own limit.";
+                            color: Theme.mute;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+                    HRule { }
+                    Section {
+                        title: "WHEN A TORRENT FINISHES";
+                        LabeledRow {
+                            label: "Keep seeding until";
+                            Field {
+                                width: 64px;
+                                mono: true;
+                                label: "Seed ratio";
+                                text <=> App.s-ratio;
+                            }
+                            Text {
+                                text: "ratio, then stop (0 = keep seeding)";
+                                color: Theme.mute;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    HRule { }
+                    Section {
+                        title: "CONNECTION";
+                        LabeledRow {
+                            label: "Listening port";
+                            Field {
+                                width: 90px;
+                                mono: true;
+                                label: "Listening port";
+                                text <=> App.s-port;
+                            }
+                            Text {
+                                text: "TCP and uTP · UPnP on · takes effect after restart";
+                                color: Theme.mute;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 1px;
+                    background: Theme.line;
+                }
+                // right column
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: start;
+                    Section {
+                        title: "TORBOX";
+                        HorizontalLayout {
+                            spacing: 7px;
+                            alignment: start;
+                            Dot {
+                                y: (parent.height - self.height) / 2;
+                                tint: App.s-tb-ok ? Theme.ok : (App.s-tb-key == "" ? Theme.idle : Theme.err);
+                            }
+                            Text {
+                                text: App.s-tb-status;
+                                font-size: 12px;
+                                color: App.s-tb-ok ? Theme.ok : Theme.mute;
+                                vertical-alignment: center;
+                            }
+                        }
+                        LabeledRow {
+                            label: "API key";
+                            Field {
+                                horizontal-stretch: 1;
+                                mono: true;
+                                password: true;
+                                placeholder: "Paste the key from torbox.app › Settings";
+                                label: "Torbox API key";
+                                text <=> App.s-tb-key;
+                            }
+                            Btn {
+                                font-size: 12px;
+                                text: "Connect";
+                                clicked => { App.s-test-key(); }
+                            }
+                        }
+                        LabeledRow {
+                            label: "Default answer";
+                            Segmented {
+                                a: "Yes";
+                                b: "No";
+                                first <=> App.s-tb-default-yes;
+                            }
+                            Text {
+                                text: "pre-selected in the add dialog";
+                                color: Theme.mute;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+                        }
+                        LabeledRow {
+                            label: "Auto-start after";
+                            Field {
+                                width: 64px;
+                                mono: true;
+                                label: "Countdown seconds";
+                                text <=> App.s-countdown;
+                            }
+                            Text {
+                                text: "seconds, when Torbox finishes";
+                                color: Theme.mute;
+                                vertical-alignment: center;
+                            }
+                        }
+                        LabeledRow {
+                            label: "Parallel streams";
+                            Field {
+                                width: 64px;
+                                mono: true;
+                                label: "Parallel streams";
+                                text <=> App.s-streams;
+                            }
+                            Text {
+                                text: "connections per file (1–64)";
+                                color: Theme.mute;
+                                vertical-alignment: center;
+                            }
+                        }
+                        CheckRow {
+                            text: "Remove from Torbox once it’s on this PC";
+                            checked <=> App.s-cleanup;
+                        }
+                        Text {
+                            text: "The key is kept in Windows Credential Manager, not in a file.";
+                            color: Theme.mute;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+                    HRule { }
+                    Section {
+                        title: "WINDOWS";
+                        CheckRow {
+                            text: "Open magnet links with Clepsidra";
+                            checked <=> App.s-magnets;
+                        }
+                        CheckRow {
+                            text: "Open .torrent files with Clepsidra";
+                            checked <=> App.s-torrents;
+                        }
+                        CheckRow {
+                            text: "Close button keeps it running in the tray";
+                            checked <=> App.s-close-tray;
+                        }
+                        CheckRow {
+                            text: "Show live speed in the tray tooltip";
+                            checked <=> App.s-tray-speed;
+                        }
+                        CheckRow {
+                            text: "Start with Windows";
+                            checked <=> App.s-autostart;
+                        }
+                    }
+                    HRule { }
+                    Section {
+                        title: "APPEARANCE";
+                        Segmented {
+                            w: 150px;
+                            a: "Dark";
+                            b: "Light";
+                            first: Theme.dark;
+                            changed(v) => { App.set-theme(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
