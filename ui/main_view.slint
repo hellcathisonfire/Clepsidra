@@ -37,7 +37,7 @@ export component TitleBar inherits Rectangle {
                     vertical-alignment: center;
                 }
             }
-            HorizontalLayout {
+            btns := HorizontalLayout {
                 spacing: 6px;
                 padding-left: 16px;
                 alignment: start;
@@ -46,7 +46,7 @@ export component TitleBar inherits Rectangle {
                     h: 28px;
                     primary: true;
                     icon: Icons.plus;
-                    text: "Add torrent";
+                    text: @tr("Add torrent");
                     hint: "Ctrl O";
                     clicked => { App.add-file(); }
                 }
@@ -54,7 +54,7 @@ export component TitleBar inherits Rectangle {
                     y: (parent.height - self.height) / 2;
                     h: 28px;
                     icon: Icons.magnet;
-                    text: "Paste magnet";
+                    text: @tr("Paste magnet");
                     hint: "Ctrl V";
                     clicked => { App.paste-magnet(); }
                 }
@@ -64,35 +64,36 @@ export component TitleBar inherits Rectangle {
                 w: 46px;
                 h: 44px;
                 icon: Icons.min;
-                label: "Minimize";
+                label: @tr("Minimize");
                 clicked => { App.win-min(); }
             }
             IconBtn {
                 w: 46px;
                 h: 44px;
                 icon: Icons.max;
-                label: "Maximize";
+                label: @tr("Maximize");
                 clicked => { App.win-max(); }
             }
             IconBtn {
                 w: 46px;
                 h: 44px;
                 icon: Icons.close;
-                label: "Close";
+                label: @tr("Close");
                 hover-bg: Theme.err;
                 clicked => { App.win-close(); }
             }
         }
     }
     // Centered in the window, independent of the buttons on either side.
+    property <length> search-min-x: 16px + 192px + btns.preferred-width + 24px;
     Field {
-        x: max((parent.width - self.width) / 2, 580px);
+        x: max((parent.width - self.width) / 2, root.search-min-x);
         y: (parent.height - self.height) / 2;
-        width: min(380px, parent.width - 580px - 160px);
+        width: min(380px, parent.width - root.search-min-x - 160px);
         height: 28px;
         fill: Theme.bg;
-        placeholder: "Filter by name or path";
-        label: "Filter torrents";
+        placeholder: @tr("Filter by name or path");
+        label: @tr("Filter torrents");
         text <=> App.search;
         edited => { App.filter-changed(); }
     }
@@ -155,7 +156,7 @@ export component Sidebar inherits Rectangle {
         HorizontalLayout {
             padding-left: 8px;
             height: 24px;
-            Cap { text: "TRANSFERS"; }
+            Cap { text: @tr("TRANSFERS"); }
         }
         for n in App.nav: NavButton {
             label: n.label;
@@ -173,7 +174,7 @@ export component Sidebar inherits Rectangle {
             padding-left: 8px;
             height: 40px;
             Cap {
-                text: "SAVE LOCATIONS";
+                text: @tr("SAVE LOCATIONS");
                 vertical-alignment: bottom;
             }
         }
@@ -197,13 +198,13 @@ export component Sidebar inherits Rectangle {
         }
         Rectangle { height: 8px; }
         NavButton {
-            label: "Settings";
+            label: @tr("Settings");
             dot: transparent;
             active: App.view == "settings";
             clicked => { App.view = App.view == "settings" ? "list" : "settings"; }
         }
         NavButton {
-            label: "Credits";
+            label: @tr("Credits");
             dot: transparent;
             clicked => { App.show-credits = true; }
         }
@@ -211,8 +212,8 @@ export component Sidebar inherits Rectangle {
         Segmented {
             w: 188px;
             h: 28px;
-            a: "Dark";
-            b: "Light";
+            a: @tr("Dark");
+            b: @tr("Light");
             first: Theme.dark;
             changed(v) => { App.set-theme(v); }
         }
@@ -237,7 +238,7 @@ export component Toolbar inherits Rectangle {
             y: (parent.height - self.height) / 2;
             icon: Icons.play;
             filled: true;
-            label: "Resume";
+            label: @tr("Resume");
             enabled: has-sel;
             clicked => { App.resume(); }
         }
@@ -245,14 +246,14 @@ export component Toolbar inherits Rectangle {
             y: (parent.height - self.height) / 2;
             icon: Icons.pause;
             filled: true;
-            label: "Pause";
+            label: @tr("Pause");
             enabled: has-sel;
             clicked => { App.pause(); }
         }
         IconBtn {
             y: (parent.height - self.height) / 2;
             icon: Icons.trash;
-            label: "Remove";
+            label: @tr("Remove");
             enabled: has-sel;
             clicked => { App.confirm-remove = true; }
         }
@@ -266,7 +267,7 @@ export component Toolbar inherits Rectangle {
         IconBtn {
             y: (parent.height - self.height) / 2;
             icon: Icons.folder;
-            label: "Open folder";
+            label: @tr("Open folder");
             enabled: has-sel;
             clicked => { App.open-folder(); }
         }
@@ -282,7 +283,7 @@ export component Toolbar inherits Rectangle {
             h: 26px;
             font-size: 12px;
             icon: Icons.gauge;
-            text: "Limit this torrent";
+            text: @tr("Limit this torrent");
             enabled: has-sel;
             clicked => { App.tab = 4; }
         }
@@ -311,16 +312,16 @@ component Cols inherits HorizontalLayout {
 export component TableHeader inherits Rectangle {
     height: 30px;
     Cols {
-        Cap { text: "NAME"; horizontal-stretch: 1; }
-        Cap { text: "SIZE"; width: 78px; horizontal-alignment: right; }
-        Cap { text: "PROGRESS"; width: 140px; }
-        Cap { text: "STATUS"; width: 190px; }
-        Cap { text: "DOWN"; width: 84px; horizontal-alignment: right; }
-        Cap { text: "UP"; width: 78px; horizontal-alignment: right; }
-        Cap { text: "ACTIVITY"; width: 84px; }
-        Cap { text: "ETA"; width: 52px; horizontal-alignment: right; }
-        Cap { text: "SEED/PEER"; width: 70px; horizontal-alignment: right; }
-        Cap { text: "RATIO"; width: 44px; horizontal-alignment: right; }
+        Cap { text: @tr("NAME"); horizontal-stretch: 1; }
+        Cap { text: @tr("SIZE"); width: 78px; horizontal-alignment: right; }
+        Cap { text: @tr("PROGRESS"); width: 140px; }
+        Cap { text: @tr("STATUS"); width: 190px; }
+        Cap { text: @tr("DOWN"); width: 84px; horizontal-alignment: right; }
+        Cap { text: @tr("UP"); width: 78px; horizontal-alignment: right; }
+        Cap { text: @tr("ACTIVITY"); width: 84px; }
+        Cap { text: @tr("ETA"); width: 52px; horizontal-alignment: right; }
+        Cap { text: @tr("SEED/PEER"); width: 70px; horizontal-alignment: right; }
+        Cap { text: @tr("RATIO"); width: 44px; horizontal-alignment: right; }
     }
     Rectangle {
         y: parent.height - 1px;
@@ -360,11 +361,11 @@ export component TableRow inherits Rectangle {
             }
             if item.torbox: Tag {
                 y: (parent.height - self.height) / 2;
-                text: "TORBOX";
+                text: @tr("TORBOX");
             }
             if item.extract: Tag {
                 y: (parent.height - self.height) / 2;
-                text: "EXTRACT";
+                text: @tr("EXTRACT");
             }
         }
         Mono {
@@ -454,7 +455,7 @@ export component EmptyState inherits Rectangle {
         alignment: center;
         spacing: 10px;
         Text {
-            text: App.search != "" || App.nav-filter != "all" || App.place-filter != "" ? "Nothing matches this filter" : "No torrents yet";
+            text: App.search != "" || App.nav-filter != "all" || App.place-filter != "" ? @tr("Nothing matches this filter") : @tr("No torrents yet");
             font-family: Theme.serif;
             font-weight: 600;
             font-size: 26px;
@@ -462,7 +463,7 @@ export component EmptyState inherits Rectangle {
             horizontal-alignment: center;
         }
         Text {
-            text: App.search != "" || App.nav-filter != "all" || App.place-filter != "" ? "Clear the search or pick another filter on the left." : "Add a .torrent file, paste a magnet link, or click a magnet in your browser.";
+            text: App.search != "" || App.nav-filter != "all" || App.place-filter != "" ? @tr("Clear the search or pick another filter on the left.") : @tr("Add a .torrent file, paste a magnet link, or click a magnet in your browser.");
             color: Theme.mute;
             horizontal-alignment: center;
         }
@@ -534,7 +535,7 @@ component GeneralTab inherits HorizontalLayout {
         HorizontalLayout {
             spacing: 12px;
             height: 14px;
-            Cap { text: "FILES"; width: 82px; }
+            Cap { text: @tr("FILES"); width: 82px; }
             HorizontalLayout {
                 horizontal-stretch: 1;
                 spacing: 1px;
@@ -582,7 +583,7 @@ component GeneralTab inherits HorizontalLayout {
         spacing: 8px;
         HorizontalLayout {
             spacing: 18px;
-            Cap { text: "TRANSFER · LAST 5 MIN"; horizontal-stretch: 1; }
+            Cap { text: @tr("TRANSFER · LAST 5 MIN"); horizontal-stretch: 1; }
             Mono {
                 text: "↓ " + App.d-cur-down;
                 font-size: 15px;
@@ -653,7 +654,7 @@ component FilesTab inherits ListView {
                 y: (parent.height - self.height) / 2;
                 checked: f.wanted;
                 enabled: App.d-can-edit && !App.d-is-torbox;
-                label: "Download " + f.path;
+                label: @tr("Download {}", f.path);
                 toggled(v) => { App.toggle-file(f.index, v); }
             }
             Text {
@@ -694,7 +695,7 @@ component FilesTab inherits ListView {
 
 component PeersTab inherits Rectangle {
     if App.d-peers.length == 0: Text {
-        text: "No connected peers right now.";
+        text: @tr("No connected peers right now.");
         color: Theme.mute;
     }
     if App.d-peers.length > 0: ListView {
@@ -762,15 +763,15 @@ component LimitTab inherits VerticalLayout {
         spacing: 20px;
         alignment: start;
         Rectangle { width: 150px; }
-        Cap { text: "DOWNLOAD"; width: 200px; }
-        if !App.d-is-torbox: Cap { text: "UPLOAD"; width: 200px; }
+        Cap { text: @tr("DOWNLOAD"); width: 200px; }
+        if !App.d-is-torbox: Cap { text: @tr("UPLOAD"); width: 200px; }
     }
     HorizontalLayout {
         spacing: 20px;
         alignment: start;
         Text {
             width: 150px;
-            text: "This torrent";
+            text: @tr("This torrent");
             color: Theme.mute;
             vertical-alignment: center;
         }
@@ -779,7 +780,7 @@ component LimitTab inherits VerticalLayout {
             mono: true;
             fill: Theme.bg;
             suffix: "MB/s";
-            label: "Download limit";
+            label: @tr("Download limit");
             text <=> App.d-lim-down;
         }
         if !App.d-is-torbox: Field {
@@ -787,16 +788,16 @@ component LimitTab inherits VerticalLayout {
             mono: true;
             fill: Theme.bg;
             suffix: "MB/s";
-            label: "Upload limit";
+            label: @tr("Upload limit");
             text <=> App.d-lim-up;
         }
         Btn {
-            text: "Apply";
+            text: @tr("Apply");
             clicked => { App.apply-limit(App.d-lim-down, App.d-lim-up); }
         }
     }
     Text {
-        text: App.d-is-torbox ? "Applies to this Torbox download, under the global limit in Settings." : "Applies on top of the global and alt-speed limits in Settings. Changing it briefly restarts the torrent.";
+        text: App.d-is-torbox ? @tr("Applies to this Torbox download, under the global limit in Settings.") : @tr("Applies on top of the global and alt-speed limits in Settings. Changing it briefly restarts the torrent.");
         color: Theme.mute;
         font-size: 12.5px;
     }
@@ -817,11 +818,11 @@ export component Details inherits Rectangle {
             HorizontalLayout {
                 padding-left: 16px;
                 padding-right: 16px;
-                Tab { label: "General"; index: 0; }
-                Tab { label: "Files"; index: 1; }
-                Tab { label: "Peers"; index: 2; }
-                Tab { label: "Trackers"; index: 3; }
-                Tab { label: "Speed limit"; index: 4; }
+                Tab { label: @tr("General"); index: 0; }
+                Tab { label: @tr("Files"); index: 1; }
+                Tab { label: @tr("Peers"); index: 2; }
+                Tab { label: @tr("Trackers"); index: 3; }
+                Tab { label: @tr("Speed limit"); index: 4; }
                 Rectangle { horizontal-stretch: 1; }
                 HorizontalLayout {
                     spacing: 10px;
@@ -848,7 +849,7 @@ export component Details inherits Rectangle {
         if App.selected == "": Rectangle {
             vertical-stretch: 1;
             Text {
-                text: "Select a torrent to see its details.";
+                text: @tr("Select a torrent to see its details.");
                 color: Theme.mute;
             }
         }
@@ -902,10 +903,10 @@ export component StatusBar inherits Rectangle {
             border-color: App.alt-on ? Theme.text : Theme.line2;
             background: App.alt-on ? Theme.text : (alt-ta.has-hover ? Theme.hover : transparent);
             accessible-role: button;
-            accessible-label: "Alt speed";
+            accessible-label: @tr("Alt speed");
             accessible-checked: App.alt-on;
             alt-t := Text {
-                text: App.alt-on ? "ALT SPEED ON" : "ALT SPEED OFF";
+                text: App.alt-on ? @tr("ALT SPEED ON") : @tr("ALT SPEED OFF");
                 font-family: Theme.mono;
                 font-size: 11px;
                 color: App.alt-on ? Theme.bg : Theme.mute;

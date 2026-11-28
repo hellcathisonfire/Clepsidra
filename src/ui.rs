@@ -12,6 +12,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use crate::config::Config;
 use crate::engine::Source;
 use crate::fmt;
+use crate::i18n::{t, tf};
 use crate::manager::{Manager, sanitize_name};
 use crate::model::*;
 use crate::{AddRow, App, AppWindow, FileRow, NavItem, PeerRow, Place, ReadyPrompt, Segment, Stat, Theme, TorrentRow, TrackerRow, Tray};
@@ -237,6 +238,8 @@ impl Ui {
         let cfg = m.config();
 
         win.global::<Theme>().set_dark(cfg.theme != "light");
+        let lang = crate::i18n::apply(&cfg.language);
+        win.global::<App>().set_language(ss(lang.code()));
         let app = win.global::<App>();
         app.set_version(ss(env!("CARGO_PKG_VERSION")));
         load_settings(&win, &cfg, &m);
@@ -556,7 +559,7 @@ fn refresh(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
         ("err", "Errored", "err"),
     ]
     .iter()
-    .map(|(id, label, kind)| NavItem { id: ss(id), label: ss(label), count: count(id), kind: ss(kind) })
+    .map(|(id, label, kind)| NavItem { id: ss(id), label: ss(t(label)), count: count(id), kind: ss(kind) })
     .collect::<Vec<_>>();
     let cur_nav = app.get_nav();
     if cur_nav.row_count() != nav_items.len() {
@@ -582,35 +585,34 @@ fn refresh(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
     }
 
     let total: u64 = snap.items.iter().map(|i| i.size).sum();
-    app.set_summary(ss(format!(
-        "{} torrent{} · {}",
-        snap.items.len(),
-        if snap.items.len() == 1 { "" } else { "s" },
-        fmt::bytes(total)
-    )));
+    app.set_summary(ss(if snap.items.len() == 1 {
+        tf("1 torrent · {}", &[&fmt::bytes(total)])
+    } else {
+        tf("{} torrents · {}", &[&snap.items.len(), &fmt::bytes(total)])
+    }));
 
     // status bar
     app.set_st_connected(snap.port.is_some());
     app.set_st_conn(ss(match (snap.port, &snap.engine_error) {
-        (Some(p), _) => format!("Connected · port {p}"),
-        (None, Some(_)) => "Peer-to-peer unavailable · see log".into(),
-        (None, None) => "Not listening for peers".into(),
+        (Some(p), _) => tf("Connected · port {}", &[&p]),
+        (None, Some(_)) => t("Peer-to-peer unavailable · see log"),
+        (None, None) => t("Not listening for peers"),
     }));
-    app.set_st_dht(ss(format!("DHT {} nodes", snap.dht_nodes)));
+    app.set_st_dht(ss(tf("DHT {} nodes", &[&snap.dht_nodes])));
     let cfg = m.config();
     let drive = cfg.download_dir.components().next().map(|c| c.as_os_str().to_string_lossy().into_owned()).unwrap_or_default();
     app.set_st_free(ss(match snap.free_space {
-        Some(f) => format!("Free on {drive} {}", fmt::bytes(f)),
+        Some(f) => tf("Free on {} {}", &[&drive, &fmt::bytes(f)]),
         None => String::new(),
     }));
     app.set_st_torbox_on(snap.torbox.configured);
     app.set_st_torbox_ok(snap.torbox.connected);
     app.set_st_torbox(ss(if snap.torbox.connected {
-        format!("Torbox · {} active", snap.torbox.active)
+        tf("Torbox · {} active", &[&snap.torbox.active])
     } else if snap.torbox.error.is_some() {
-        "Torbox · offline".into()
+        t("Torbox · offline")
     } else {
-        "Torbox · connecting".into()
+        t("Torbox · connecting")
     }));
     app.set_alt_on(snap.alt);
     app.set_st_down(ss(format!("{} [{}]", fmt::speed(snap.down), snap.limit_text.0)));
@@ -728,7 +730,7 @@ fn wire_main(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
     app.on_add_file(move || {
         let w = w.clone();
         let m3 = m2.clone();
-        let task = rfd::AsyncFileDialog::new().add_filter("Torrent files", &["torrent"]).set_title("Add torrent").pick_files();
+        let task = rfd::AsyncFileDialog::new().add_filter(t("Torrent files"), &["torrent"]).set_title(t("Add torrent")).pick_files();
         m2.rt.spawn(async move {
             let Some(files) = task.await else { return };
             let mut sources = Vec::new();
@@ -767,7 +769,7 @@ fn wire_main(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
                 win.global::<App>().set_show_magnet(false);
                 m2.begin_add(Source::Magnet(t));
             } else {
-                notice(&win, "That doesn't look like a magnet link.".into());
+                notice(&win, crate::i18n::t("That doesn't look like a magnet link."));
             }
         }
     });
@@ -802,7 +804,7 @@ fn wire_main(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
             if let Some(dir) = m2.save_dir_of(&win.global::<App>().get_selected()) {
                 let target = if dir.exists() { dir } else { dir.parent().map(PathBuf::from).unwrap_or(dir) };
                 if let Err(e) = open::that_detached(&target) {
-                    notice(&win, format!("Could not open the folder: {e}"));
+                    notice(&win, tf("Could not open the folder: {}", &[&e]));
                 }
             }
         }
@@ -827,6 +829,22 @@ fn wire_main(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
     });
     let w = win.as_weak();
     let m2 = m.clone();
+    let st2 = st.clone();
+    app.on_set_language(move |code| {
+        if let Some(win) = w.upgrade() {
+            let lang = crate::i18n::apply(&code);
+            win.global::<App>().set_language(ss(lang.code()));
+            let mut c = m2.config();
+            c.language = lang.code().into();
+            m2.apply_config(c.clone());
+            load_settings(&win, &c, &m2);
+            render_add(&win, &m2, &st2);
+            refresh(&win, &m2, &st2);
+            refresh_details(&win, &m2, true);
+        }
+    });
+    let w = win.as_weak();
+    let m2 = m.clone();
     app.on_toggle_file(move |index, wanted| {
         if let Some(win) = w.upgrade() {
             m2.set_wanted(&win.global::<App>().get_selected(), index as usize, wanted);
@@ -839,9 +857,9 @@ fn wire_main(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
             match (fmt::parse_mbs(&down), fmt::parse_mbs(&up)) {
                 (Some(d), Some(u)) => {
                     m2.set_item_limit(&win.global::<App>().get_selected(), d, u);
-                    notice(&win, "Limit applied.".into());
+                    notice(&win, t("Limit applied."));
                 }
-                _ => notice(&win, "Type a number in MB/s, or Unlimited.".into()),
+                _ => notice(&win, t("Type a number in MB/s, or Unlimited.")),
             }
         }
     });
@@ -870,27 +888,27 @@ fn render_add(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
         app.set_add_name(ss(&p.name));
         a.name_touched_from = p.name.clone();
     }
-    app.set_add_source(ss(if p.from_magnet { "from magnet link".to_string() } else { "from .torrent file".to_string() }));
+    app.set_add_source(ss(if p.from_magnet { t("from magnet link") } else { t("from .torrent file") }));
 
     let total: u64 = p.files.iter().map(|f| f.size).sum();
     let mut meta = Vec::new();
     if !p.files.is_empty() {
-        meta.push(format!("{} file{}", p.files.len(), if p.files.len() == 1 { "" } else { "s" }));
-        meta.push(format!("{} total", fmt::bytes(total)));
+        meta.push(if p.files.len() == 1 { t("1 file") } else { tf("{} files", &[&p.files.len()]) });
+        meta.push(tf("{} total", &[&fmt::bytes(total)]));
     }
     if let Some(h) = &p.info_hash {
-        meta.push(format!("Hash {}…{}", &h[..8.min(h.len())], &h[h.len().saturating_sub(8)..]));
+        meta.push(tf("Hash {}…{}", &[& &h[..8.min(h.len())], &&h[h.len().saturating_sub(8)..]]));
     }
     if p.resolving {
-        meta.push("fetching file list from peers…".into());
+        meta.push(t("fetching file list from peers…"));
     } else if !p.has_metadata && !p.files.is_empty() {
-        meta.push("file list from Torbox".into());
+        meta.push(t("file list from Torbox"));
     }
     app.set_add_meta(ss(meta.join("   ·   ")));
     app.set_add_resolving(p.resolving);
     app.set_add_note(ss(match (&p.meta_error, p.resolving) {
-        (_, true) => "You can add it now: every file will be downloaded, and you can untick files later in the Files tab.".to_string(),
-        (Some(e), _) => format!("{e} You can still add it; the file list appears once peers answer."),
+        (_, true) => t("You can add it now: every file will be downloaded, and you can untick files later in the Files tab."),
+        (Some(e), _) => format!("{e} {}", t("You can still add it; the file list appears once peers answer.")),
         _ => String::new(),
     }));
     app.set_add_rows(model(a.rows()));
@@ -904,49 +922,51 @@ fn render_add(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
     let tb = app.get_add_tb() && has_key;
     app.set_add_tb_enabled(has_key);
     let (kind, title, body) = if !has_key {
-        ("paused", "Torbox not connected".to_string(), "Add your API key in Settings to use Torbox.".to_string())
+        ("paused", t("Torbox not connected"), t("Add your API key in Settings to use Torbox."))
     } else if !tb {
-        ("paused", "Peer-to-peer download".into(), "Downloads straight from the swarm, like any torrent.".into())
+        ("paused", t("Peer-to-peer download"), t("Downloads straight from the swarm, like any torrent."))
     } else {
         match &p.cache {
             CacheState::Cached => (
                 "seed",
-                "Cached on Torbox".into(),
-                format!("Starts right away over HTTP with up to {} parallel streams.", cfg.torbox_streams),
+                t("Cached on Torbox"),
+                tf("Starts right away over HTTP with up to {} parallel streams.", &[&cfg.torbox_streams]),
             ),
             CacheState::NotCached => (
                 "wait",
-                "Not cached on Torbox yet".into(),
-                format!(
+                t("Not cached on Torbox yet"),
+                tf(
                     "Torbox fetches it first and the torrent waits here. When Torbox is done you get a prompt, and it starts on its own after {} seconds.",
-                    cfg.torbox_countdown_secs
+                    &[&cfg.torbox_countdown_secs],
                 ),
             ),
-            CacheState::Error(e) => ("err", "Couldn't check Torbox".into(), e.clone()),
-            _ => ("paused", "Checking Torbox…".into(), "Looking up whether Torbox already has it.".into()),
+            CacheState::Error(e) => ("err", t("Couldn't check Torbox"), e.clone()),
+            _ => ("paused", t("Checking Torbox…"), t("Looking up whether Torbox already has it.")),
         }
     };
     app.set_add_tb_kind(ss(kind));
     app.set_add_tb_title(ss(title));
     app.set_add_tb_body(ss(body));
-    app.set_add_cta(ss(if !tb {
+    app.set_add_cta(ss(t(if !tb {
         "Add torrent"
     } else if p.cache == CacheState::Cached {
         "Add · download from Torbox"
     } else {
         "Add · send to Torbox"
-    }));
+    })));
 
     let sel: u64 = p.files.iter().zip(&a.wanted).filter(|(_, w)| **w).map(|(f, _)| f.size).sum();
     let n = a.wanted.iter().filter(|w| **w).count();
     let free = fs4::available_space(PathBuf::from(app.get_add_save().as_str())).ok();
     let mut sum = if p.files.is_empty() {
-        "All files".to_string()
+        t("All files")
+    } else if n == 1 {
+        tf("Selected {} of {} · 1 file", &[&fmt::bytes(sel), &fmt::bytes(total)])
     } else {
-        format!("Selected {} of {} · {} file{}", fmt::bytes(sel), fmt::bytes(total), n, if n == 1 { "" } else { "s" })
+        tf("Selected {} of {} · {} files", &[&fmt::bytes(sel), &fmt::bytes(total), &n])
     };
     if let Some(f) = free {
-        sum.push_str(&format!(" · {} free", fmt::bytes(f)));
+        sum.push_str(&format!(" · {}", tf("{} free", &[&fmt::bytes(f)])));
     }
     app.set_add_sum(ss(sum));
     app.set_add_can_confirm(p.files.is_empty() || n > 0);
@@ -1031,7 +1051,7 @@ fn wire_add(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
     let m2 = m.clone();
     app.on_add_browse(move || {
         let w = w.clone();
-        let task = rfd::AsyncFileDialog::new().set_title("Save to").pick_folder();
+        let task = rfd::AsyncFileDialog::new().set_title(t("Save to")).pick_folder();
         m2.rt.spawn(async move {
             if let Some(folder) = task.await {
                 let path = folder.path().display().to_string();
@@ -1122,7 +1142,7 @@ fn load_settings(win: &AppWindow, c: &Config, m: &Arc<Manager>) {
     app.set_s_alt_up(ss(fmt::mbs_text(c.alt_up_mbs)));
     app.set_s_ratio(ss(format!("{:.1}", c.seed_ratio)));
     app.set_s_tb_key(ss(m.torbox_key()));
-    app.set_s_tb_status(ss(if m.torbox_key().is_empty() { "Not connected" } else { "Key saved" }));
+    app.set_s_tb_status(ss(t(if m.torbox_key().is_empty() { "Not connected" } else { "Key saved" })));
     app.set_s_tb_ok(!m.torbox_key().is_empty());
     app.set_s_tb_default_yes(c.torbox_default_yes);
     app.set_s_countdown(ss(c.torbox_countdown_secs.to_string()));
@@ -1146,7 +1166,7 @@ fn wire_settings(win: &AppWindow, m: &Arc<Manager>) {
         let Some(win) = w.upgrade() else { return };
         let app = win.global::<App>();
         let mut c = m2.config();
-        let bad = |what: &str| format!("Check “{what}”: it should be a number.");
+        let bad = |what: &str| tf("Check “{}”: it should be a number.", &[&t(what)]);
         let parse = |s: SharedString| fmt::parse_mbs(&s);
         let res: Result<(), String> = (|| {
             c.download_dir = PathBuf::from(app.get_s_download_dir().trim());
@@ -1172,12 +1192,12 @@ fn wire_settings(win: &AppWindow, m: &Arc<Manager>) {
         match res {
             Ok(()) => {
                 if let Err(e) = std::fs::create_dir_all(&c.download_dir) {
-                    app.set_s_error(ss(format!("Can't use that download folder: {e}")));
+                    app.set_s_error(ss(tf("Can't use that download folder: {}", &[&e])));
                     return;
                 }
                 m2.apply_config(c.clone());
                 load_settings(&win, &c, &m2);
-                notice(&win, "Settings saved.".into());
+                notice(&win, t("Settings saved."));
             }
             Err(e) => app.set_s_error(ss(e)),
         }
@@ -1189,6 +1209,7 @@ fn wire_settings(win: &AppWindow, m: &Arc<Manager>) {
         if let Some(win) = w.upgrade() {
             let mut c = Config::default();
             c.theme = m2.config().theme;
+            c.language = m2.config().language;
             load_settings(&win, &c, &m2);
         }
     });
@@ -1227,7 +1248,7 @@ fn wire_settings(win: &AppWindow, m: &Arc<Manager>) {
         let Some(win) = w.upgrade() else { return };
         let app = win.global::<App>();
         let key = app.get_s_tb_key().to_string();
-        app.set_s_tb_status(ss("Checking…"));
+        app.set_s_tb_status(ss(t("Checking…")));
         app.set_s_tb_ok(false);
         let w = w.clone();
         let m3 = m2.clone();

@@ -43,6 +43,8 @@ pub struct Config {
 
     /// "dark" or "light".
     pub theme: String,
+    /// "auto" (follow Windows), "en", "pt" or "es".
+    pub language: String,
 
     /// TCP/uTP listen port for incoming peers.
     pub listen_port: u16,
@@ -70,6 +72,7 @@ impl Default for Config {
             tray_speed: true,
             start_with_windows: false,
             theme: "dark".into(),
+            language: "auto".into(),
             listen_port: 51413,
             upnp: true,
         }

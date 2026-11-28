@@ -8,6 +8,7 @@ mod extract;
 mod fmt;
 #[allow(dead_code)]
 mod httpdl;
+mod i18n;
 mod manager;
 #[allow(dead_code)]
 mod model;

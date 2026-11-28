@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "theme.slint";
-import { Cap, Mono, Dot, Btn, CheckRow, Field, Segmented } from "widgets.slint";
+import { Cap, Mono, Dot, Btn, CheckRow, Field, Segmented, Choice3 } from "widgets.slint";
 import { App } from "state.slint";
 
 component Section inherits VerticalLayout {
@@ -41,7 +41,7 @@ export component SettingsView inherits Rectangle {
                 padding-right: 24px;
                 spacing: 16px;
                 Text {
-                    text: "Settings";
+                    text: @tr("Settings");
                     font-family: Theme.serif;
                     font-weight: 600;
                     font-size: 32px;
@@ -49,7 +49,7 @@ export component SettingsView inherits Rectangle {
                     vertical-alignment: center;
                 }
                 Text {
-                    text: App.s-error != "" ? App.s-error : "Ready to use as installed. Change only what you need.";
+                    text: App.s-error != "" ? App.s-error : @tr("Ready to use as installed. Change only what you need.");
                     color: App.s-error != "" ? Theme.err : Theme.mute;
                     vertical-alignment: center;
                     horizontal-stretch: 1;
@@ -58,13 +58,13 @@ export component SettingsView inherits Rectangle {
                 Btn {
                     y: (parent.height - self.height) / 2;
                     font-size: 12px;
-                    text: "Restore defaults";
+                    text: @tr("Restore defaults");
                     clicked => { App.s-restore(); }
                 }
                 Btn {
                     y: (parent.height - self.height) / 2;
                     primary: true;
-                    text: "Save";
+                    text: @tr("Save");
                     clicked => { App.s-save(); }
                 }
             }
@@ -82,44 +82,44 @@ export component SettingsView inherits Rectangle {
                     horizontal-stretch: 1;
                     alignment: start;
                     Section {
-                        title: "FOLDERS";
+                        title: @tr("FOLDERS");
                         LabeledRow {
-                            label: "Save downloads to";
+                            label: @tr("Save downloads to");
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
-                                label: "Save downloads to";
+                                label: @tr("Save downloads to");
                                 text <=> App.s-download-dir;
                             }
                             Btn {
                                 font-size: 12px;
-                                text: "Browse";
+                                text: @tr("Browse");
                                 clicked => { App.s-browse-download(); }
                             }
                         }
                         LabeledRow {
-                            label: "Watch folder";
+                            label: @tr("Watch folder");
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
                                 read-only: true;
-                                placeholder: "Off";
-                                label: "Watch folder";
+                                placeholder: @tr("Off");
+                                label: @tr("Watch folder");
                                 text <=> App.s-watch-dir;
                             }
                             Btn {
                                 font-size: 12px;
-                                text: "Browse";
+                                text: @tr("Browse");
                                 clicked => { App.s-browse-watch(); }
                             }
                             if App.s-watch-dir != "": Btn {
                                 font-size: 12px;
-                                text: "Off";
+                                text: @tr("Off");
                                 clicked => { App.s-clear-watch(); }
                             }
                         }
                         Text {
-                            text: "New .torrent files dropped in the watch folder are added automatically.";
+                            text: @tr("New .torrent files dropped in the watch folder are added automatically.");
                             color: Theme.mute;
                             font-size: 12px;
                             wrap: word-wrap;
@@ -127,49 +127,49 @@ export component SettingsView inherits Rectangle {
                     }
                     HRule { }
                     Section {
-                        title: "SPEED LIMITS";
+                        title: @tr("SPEED LIMITS");
                         HorizontalLayout {
                             spacing: 8px;
                             Rectangle { width: 150px; }
-                            Cap { text: "DOWNLOAD"; horizontal-stretch: 1; }
-                            Cap { text: "UPLOAD"; horizontal-stretch: 1; }
+                            Cap { text: @tr("DOWNLOAD"); horizontal-stretch: 1; }
+                            Cap { text: @tr("UPLOAD"); horizontal-stretch: 1; }
                         }
                         LabeledRow {
-                            label: "Normal";
+                            label: @tr("Normal");
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
                                 suffix: "MB/s";
-                                label: "Normal download limit";
+                                label: @tr("Normal download limit");
                                 text <=> App.s-lim-down;
                             }
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
                                 suffix: "MB/s";
-                                label: "Normal upload limit";
+                                label: @tr("Normal upload limit");
                                 text <=> App.s-lim-up;
                             }
                         }
                         LabeledRow {
-                            label: "Alt speed";
+                            label: @tr("Alt speed");
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
                                 suffix: "MB/s";
-                                label: "Alt download limit";
+                                label: @tr("Alt download limit");
                                 text <=> App.s-alt-down;
                             }
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
                                 suffix: "MB/s";
-                                label: "Alt upload limit";
+                                label: @tr("Alt upload limit");
                                 text <=> App.s-alt-up;
                             }
                         }
                         Text {
-                            text: "Type Unlimited (or 0) for no limit. Alt speed is toggled from the status bar or the tray menu; each torrent can also have its own limit.";
+                            text: @tr("Type Unlimited (or 0) for no limit. Alt speed is toggled from the status bar or the tray menu; each torrent can also have its own limit.");
                             color: Theme.mute;
                             font-size: 12px;
                             wrap: word-wrap;
@@ -177,17 +177,17 @@ export component SettingsView inherits Rectangle {
                     }
                     HRule { }
                     Section {
-                        title: "WHEN A TORRENT FINISHES";
+                        title: @tr("WHEN A TORRENT FINISHES");
                         LabeledRow {
-                            label: "Keep seeding until";
+                            label: @tr("Keep seeding until");
                             Field {
                                 width: 64px;
                                 mono: true;
-                                label: "Seed ratio";
+                                label: @tr("Seed ratio");
                                 text <=> App.s-ratio;
                             }
                             Text {
-                                text: "ratio, then stop (0 = keep seeding)";
+                                text: @tr("ratio, then stop (0 = keep seeding)");
                                 color: Theme.mute;
                                 vertical-alignment: center;
                             }
@@ -195,17 +195,17 @@ export component SettingsView inherits Rectangle {
                     }
                     HRule { }
                     Section {
-                        title: "CONNECTION";
+                        title: @tr("CONNECTION");
                         LabeledRow {
-                            label: "Listening port";
+                            label: @tr("Listening port");
                             Field {
                                 width: 90px;
                                 mono: true;
-                                label: "Listening port";
+                                label: @tr("Listening port");
                                 text <=> App.s-port;
                             }
                             Text {
-                                text: "TCP and uTP · UPnP on · takes effect after restart";
+                                text: @tr("TCP and uTP · UPnP on · takes effect after restart");
                                 color: Theme.mute;
                                 vertical-alignment: center;
                             }
@@ -221,7 +221,7 @@ export component SettingsView inherits Rectangle {
                     horizontal-stretch: 1;
                     alignment: start;
                     Section {
-                        title: "TORBOX";
+                        title: @tr("TORBOX");
                         HorizontalLayout {
                             spacing: 7px;
                             alignment: start;
@@ -237,69 +237,69 @@ export component SettingsView inherits Rectangle {
                             }
                         }
                         LabeledRow {
-                            label: "API key";
+                            label: @tr("API key");
                             Field {
                                 horizontal-stretch: 1;
                                 mono: true;
                                 password: true;
-                                placeholder: "Paste the key from torbox.app › Settings";
-                                label: "Torbox API key";
+                                placeholder: @tr("Paste the key from torbox.app › Settings");
+                                label: @tr("Torbox API key");
                                 text <=> App.s-tb-key;
                             }
                             Btn {
                                 font-size: 12px;
-                                text: "Connect";
+                                text: @tr("Connect");
                                 clicked => { App.s-test-key(); }
                             }
                         }
                         LabeledRow {
-                            label: "Default answer";
+                            label: @tr("Default answer");
                             Segmented {
-                                a: "Yes";
-                                b: "No";
+                                a: @tr("Yes");
+                                b: @tr("No");
                                 first <=> App.s-tb-default-yes;
                             }
                             Text {
-                                text: "pre-selected in the add dialog";
+                                text: @tr("pre-selected in the add dialog");
                                 color: Theme.mute;
                                 font-size: 12px;
                                 vertical-alignment: center;
                             }
                         }
                         LabeledRow {
-                            label: "Auto-start after";
+                            label: @tr("Auto-start after");
                             Field {
                                 width: 64px;
                                 mono: true;
-                                label: "Countdown seconds";
+                                label: @tr("Countdown seconds");
                                 text <=> App.s-countdown;
                             }
                             Text {
-                                text: "seconds, when Torbox finishes";
+                                text: @tr("seconds, when Torbox finishes");
                                 color: Theme.mute;
                                 vertical-alignment: center;
                             }
                         }
                         LabeledRow {
-                            label: "Parallel streams";
+                            label: @tr("Parallel streams");
                             Field {
                                 width: 64px;
                                 mono: true;
-                                label: "Parallel streams";
+                                label: @tr("Parallel streams");
                                 text <=> App.s-streams;
                             }
                             Text {
-                                text: "connections per file (1–64)";
+                                text: @tr("connections per file (1–64)");
                                 color: Theme.mute;
                                 vertical-alignment: center;
                             }
                         }
                         CheckRow {
-                            text: "Remove from Torbox once it’s on this PC";
+                            text: @tr("Remove from Torbox once it’s on this PC");
                             checked <=> App.s-cleanup;
                         }
                         Text {
-                            text: "The key is kept in Windows Credential Manager, not in a file.";
+                            text: @tr("The key is kept in Windows Credential Manager, not in a file.");
                             color: Theme.mute;
                             font-size: 12px;
                             wrap: word-wrap;
@@ -307,37 +307,46 @@ export component SettingsView inherits Rectangle {
                     }
                     HRule { }
                     Section {
-                        title: "WINDOWS";
+                        title: @tr("WINDOWS");
                         CheckRow {
-                            text: "Open magnet links with Clepsidra";
+                            text: @tr("Open magnet links with Clepsidra");
                             checked <=> App.s-magnets;
                         }
                         CheckRow {
-                            text: "Open .torrent files with Clepsidra";
+                            text: @tr("Open .torrent files with Clepsidra");
                             checked <=> App.s-torrents;
                         }
                         CheckRow {
-                            text: "Close button keeps it running in the tray";
+                            text: @tr("Close button keeps it running in the tray");
                             checked <=> App.s-close-tray;
                         }
                         CheckRow {
-                            text: "Show live speed in the tray tooltip";
+                            text: @tr("Show live speed in the tray tooltip");
                             checked <=> App.s-tray-speed;
                         }
                         CheckRow {
-                            text: "Start with Windows";
+                            text: @tr("Start with Windows");
                             checked <=> App.s-autostart;
                         }
                     }
                     HRule { }
                     Section {
-                        title: "APPEARANCE";
+                        title: @tr("APPEARANCE");
                         Segmented {
                             w: 150px;
-                            a: "Dark";
-                            b: "Light";
+                            a: @tr("Dark");
+                            b: @tr("Light");
                             first: Theme.dark;
                             changed(v) => { App.set-theme(v); }
+                        }
+                        Cap { text: @tr("LANGUAGE"); }
+                        Choice3 {
+                            // Language names stay in their own language on purpose.
+                            a: "English";
+                            b: "Português";
+                            c: "Español";
+                            selected: App.language == "pt" ? 1 : (App.language == "es" ? 2 : 0);
+                            picked(i) => { App.set-language(i == 1 ? "pt" : (i == 2 ? "es" : "en")); }
                         }
                     }
                 }

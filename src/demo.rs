@@ -28,7 +28,7 @@ fn item(
         progress,
         progress_label: label.map(Into::into),
         kind,
-        status: status.into(),
+        status: crate::i18n::t(status),
         down,
         up,
         eta,
@@ -80,7 +80,7 @@ pub fn details(key: &str, t: u64) -> Details {
         ("Info hash", "1e23ed64…4d0991da"), ("Limit", "↓ ∞ · ↑ ∞"), ("Source", "Peer-to-peer"),
     ]
     .iter()
-    .map(|(k, v)| (k.to_string(), v.to_string()))
+    .map(|(k, v)| (crate::i18n::t(k), v.to_string()))
     .collect();
     let files = vec![
         FileView { index: 0, path: "archlinux-2026.11.01-x86_64.iso".into(), size: 1_310_000_000, progress: 0.57, wanted: true },

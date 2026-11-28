@@ -18,6 +18,7 @@ use crate::engine::{self, Engine, Listing, Source};
 use crate::extract;
 use crate::httpdl::{self, DlError, Limiter};
 use crate::model::*;
+use crate::i18n::{t, tf};
 use crate::torbox::{self, Torbox};
 
 const SPARK_LEN: usize = 22;
@@ -222,7 +223,7 @@ impl Manager {
 
     pub fn spawn_background(self: &Arc<Self>) {
         if let Some(e) = self.engine.error.as_ref().filter(|_| !crate::demo::enabled()) {
-            self.emit(UiEvent::Notice(format!("Peer-to-peer couldn't start ({e}). Torbox still works.")));
+            self.emit(UiEvent::Notice(tf("Peer-to-peer couldn't start ({}). Torbox still works.", &[e])));
         }
         if crate::demo::enabled() {
             let m = self.clone();
@@ -324,33 +325,33 @@ impl Manager {
             let post = self.post.lock().get(&hash).cloned();
             let (kind, status) = if let Some(p) = &post {
                 let (d, t) = (p.done.load(Ordering::Relaxed), p.total.load(Ordering::Relaxed));
-                (Kind::Extracting, if t > 0 { format!("Extracting · {d} of {t}") } else { "Finishing up".into() })
+                (Kind::Extracting, if t > 0 { tf("Extracting · {} of {}", &[&d, &t]) } else { crate::i18n::t("Finishing up") })
             } else if let Some(err) = &stats.error {
-                (Kind::Error, format!("Error · {err}"))
+                (Kind::Error, tf("Error · {}", &[err]))
             } else {
                 match stats.state {
                     TorrentStatsState::Initializing { .. } => {
                         if h.with_metadata(|_| ()).is_err() {
-                            (Kind::Downloading, "Fetching metadata".into())
+                            (Kind::Downloading, t("Fetching metadata"))
                         } else {
-                            (Kind::Downloading, "Checking files".into())
+                            (Kind::Downloading, t("Checking files"))
                         }
                     }
                     TorrentStatsState::Paused => {
                         if stats.finished {
-                            (Kind::Done, if extra.ratio_stopped { "Completed · ratio reached".into() } else { "Completed".into() })
+                            (Kind::Done, t(if extra.ratio_stopped { "Completed · ratio reached" } else { "Completed" }))
                         } else {
-                            (Kind::Paused, "Paused".into())
+                            (Kind::Paused, t("Paused"))
                         }
                     }
-                    TorrentStatsState::Error => (Kind::Error, "Error".into()),
+                    TorrentStatsState::Error => (Kind::Error, t("Error")),
                     TorrentStatsState::Live => {
                         if stats.finished {
-                            (Kind::Seeding, "Seeding".into())
+                            (Kind::Seeding, t("Seeding"))
                         } else if peers == Some(0) {
-                            (Kind::Downloading, "Looking for peers".into())
+                            (Kind::Downloading, t("Looking for peers"))
                         } else {
-                            (Kind::Downloading, "Downloading".into())
+                            (Kind::Downloading, t("Downloading"))
                         }
                     }
                 }
@@ -382,7 +383,7 @@ impl Manager {
             };
             items.push(ItemView {
                 key,
-                name: h.name().unwrap_or_else(|| "Fetching metadata…".into()),
+                name: h.name().unwrap_or_else(|| t("Fetching metadata…")),
                 size: stats.total_bytes,
                 progress,
                 progress_label: None,
@@ -426,32 +427,32 @@ impl Manager {
             let (tbp, _tbs, tbeta) = *rt.tb.lock();
             let streams = rt.streams.load(Ordering::Relaxed);
             let (kind, status, progress, label, eta) = match j.phase {
-                JobPhase::Submitting => (Kind::Waiting, "Sending to Torbox".to_string(), 0.0, None, None),
+                JobPhase::Submitting => (Kind::Waiting, t("Sending to Torbox"), 0.0, None, None),
                 JobPhase::Caching => (
                     Kind::Waiting,
-                    "Waiting on Torbox · caching".into(),
+                    t("Waiting on Torbox · caching"),
                     tbp as f32,
                     Some(format!("TB {}%", (tbp * 100.0).round() as i64)),
                     (tbeta > 0).then_some(tbeta as u64),
                 ),
-                JobPhase::Ready => (Kind::Waiting, "Ready on Torbox".into(), 1.0, Some("TB 100%".into()), None),
-                JobPhase::Held => (Kind::Waiting, "Ready on Torbox · held".into(), 1.0, Some("TB 100%".into()), None),
+                JobPhase::Ready => (Kind::Waiting, t("Ready on Torbox"), 1.0, Some("TB 100%".into()), None),
+                JobPhase::Held => (Kind::Waiting, t("Ready on Torbox · held"), 1.0, Some("TB 100%".into()), None),
                 JobPhase::Downloading => (
                     Kind::Downloading,
-                    if streams > 1 { format!("Torbox · HTTP × {streams} streams") } else { "Torbox · HTTP".into() },
+                    if streams > 1 { tf("Torbox · HTTP × {} streams", &[&streams]) } else { "Torbox · HTTP".into() },
                     (done as f64 / total as f64) as f32,
                     None,
                     (speed > 0).then(|| total.saturating_sub(done) / speed.max(1)),
                 ),
-                JobPhase::Paused => (Kind::Paused, "Paused".into(), (j.done_bytes as f64 / total as f64) as f32, None, None),
+                JobPhase::Paused => (Kind::Paused, t("Paused"), (j.done_bytes as f64 / total as f64) as f32, None, None),
                 JobPhase::Extracting => {
                     let (d, t) = (rt.extract.done.load(Ordering::Relaxed), rt.extract.total.load(Ordering::Relaxed));
-                    (Kind::Extracting, if t > 0 { format!("Extracting · {d} of {t}") } else { "Extracting".into() }, 1.0, None, None)
+                    (Kind::Extracting, if t > 0 { tf("Extracting · {} of {}", &[&d, &t]) } else { crate::i18n::t("Extracting") }, 1.0, None, None)
                 }
-                JobPhase::Done => (Kind::Done, "Completed".into(), 1.0, None, None),
+                JobPhase::Done => (Kind::Done, t("Completed"), 1.0, None, None),
                 JobPhase::Failed => (
                     Kind::Error,
-                    format!("Error · {}", j.error.clone().unwrap_or_else(|| "unknown".into())),
+                    tf("Error · {}", &[&j.error.clone().unwrap_or_else(|| t("unknown"))]),
                     (j.done_bytes as f64 / total as f64) as f32,
                     None,
                     None,
@@ -534,7 +535,7 @@ impl Manager {
             self.rt.spawn(async move {
                 if let Err(e) = m.post_process(&hash).await {
                     tracing::warn!("post-processing {hash} failed: {e:#}");
-                    m.emit(UiEvent::Notice(format!("Could not finish {}: {e:#}", short(&hash))));
+                    m.emit(UiEvent::Notice(tf("Could not finish {}: {}", &[&short(&hash), &format!("{e:#}")])));
                 }
             });
         }
@@ -745,31 +746,31 @@ impl Manager {
                 d.peers = peers;
             }
             let mut tr: Vec<(String, String)> = vec![
-                ("DHT".into(), format!("{} nodes", self.engine.dht_nodes())),
-                ("Peer exchange".into(), "Enabled".into()),
+                ("DHT".into(), tf("{} nodes", &[&self.engine.dht_nodes()])),
+                (t("Peer exchange"), t("Enabled")),
             ];
-            tr.extend(h.shared().trackers.iter().map(|u| (u.to_string(), "Announcing".into())));
+            tr.extend(h.shared().trackers.iter().map(|u| (u.to_string(), t("Announcing"))));
             d.trackers = tr;
             let live_peers = stats.live.as_ref().map(|l| &l.snapshot.peer_stats);
             d.stats = vec![
-                ("Downloaded".into(), fb(stats.progress_bytes)),
-                ("Uploaded".into(), fb(stats.uploaded_bytes)),
-                ("Ratio".into(), item.ratio.map(|r| format!("{r:.2}")).unwrap_or_else(|| "—".into())),
-                ("Down speed".into(), speed(item.down)),
-                ("Up speed".into(), speed(item.up)),
+                (t("Downloaded"), fb(stats.progress_bytes)),
+                (t("Uploaded"), fb(stats.uploaded_bytes)),
+                (t("Ratio"), item.ratio.map(|r| format!("{r:.2}")).unwrap_or_else(|| "—".into())),
+                (t("Down speed"), speed(item.down)),
+                (t("Up speed"), speed(item.up)),
                 (
-                    "Connections".into(),
-                    live_peers.map(|p| format!("{} live · {} queued", p.live, p.queued)).unwrap_or_else(|| "—".into()),
+                    t("Connections"),
+                    live_peers.map(|p| tf("{} live · {} queued", &[&p.live, &p.queued])).unwrap_or_else(|| "—".into()),
                 ),
-                ("Seeds".into(), live_peers.map(|p| p.live_seeders.to_string()).unwrap_or_else(|| "—".into())),
-                ("Peers seen".into(), live_peers.map(|p| p.seen.to_string()).unwrap_or_else(|| "—".into())),
-                ("Total size".into(), fb(stats.total_bytes)),
-                ("Save path".into(), h.output_folder().display().to_string()),
-                ("Pieces".into(), if pieces > 0 { format!("{pieces} × {}", fb(piece_len as u64)) } else { "—".into() }),
-                ("Added".into(), date(extra.added_at)),
-                ("Info hash".into(), hash.to_string()),
-                ("Limit".into(), format!("↓ {} · ↑ {}", lim(extra.limit_down), lim(extra.limit_up))),
-                ("Source".into(), "Peer-to-peer".into()),
+                (t("Seeds"), live_peers.map(|p| p.live_seeders.to_string()).unwrap_or_else(|| "—".into())),
+                (t("Peers seen"), live_peers.map(|p| p.seen.to_string()).unwrap_or_else(|| "—".into())),
+                (t("Total size"), fb(stats.total_bytes)),
+                (t("Save path"), h.output_folder().display().to_string()),
+                (t("Pieces"), if pieces > 0 { format!("{pieces} × {}", fb(piece_len as u64)) } else { "—".into() }),
+                (t("Added"), date(extra.added_at)),
+                (t("Info hash"), hash.to_string()),
+                (t("Limit"), format!("↓ {} · ↑ {}", lim(extra.limit_down), lim(extra.limit_up))),
+                (t("Source"), t("Peer-to-peer")),
             ];
         } else if let Some(uid) = key.strip_prefix("t:").and_then(|s| s.parse::<u64>().ok()) {
             let Some(j) = self.job(uid) else { return d };
@@ -791,21 +792,21 @@ impl Manager {
                     wanted: true,
                 })
                 .collect();
-            d.trackers = vec![("Torbox".into(), j.torbox_id.map(|i| format!("torrent #{i}")).unwrap_or_else(|| "—".into()))];
+            d.trackers = vec![("Torbox".into(), j.torbox_id.map(|i| tf("torrent #{}", &[&i])).unwrap_or_else(|| "—".into()))];
             d.stats = vec![
-                ("Downloaded".into(), fb(item.downloaded)),
-                ("Total size".into(), fb(j.total_bytes)),
-                ("Down speed".into(), speed(item.down)),
-                ("Streams".into(), rt.streams.load(Ordering::Relaxed).to_string()),
-                ("Torbox progress".into(), format!("{:.0}%", tbp * 100.0)),
-                ("Torbox speed".into(), speed(tbs)),
-                ("Save path".into(), j.save_dir.display().to_string()),
-                ("Added".into(), date(j.added_at)),
-                ("Info hash".into(), j.info_hash.clone()),
-                ("Remove from Torbox".into(), if j.cleanup { "When finished".into() } else { "No".into() }),
-                ("Extract".into(), if j.extract { "Yes".into() } else { "No".into() }),
-                ("Limit".into(), format!("↓ {}", lim(j.limit_down))),
-                ("Source".into(), "Torbox".into()),
+                (t("Downloaded"), fb(item.downloaded)),
+                (t("Total size"), fb(j.total_bytes)),
+                (t("Down speed"), speed(item.down)),
+                (t("Streams"), rt.streams.load(Ordering::Relaxed).to_string()),
+                (t("Torbox progress"), format!("{:.0}%", tbp * 100.0)),
+                (t("Torbox speed"), speed(tbs)),
+                (t("Save path"), j.save_dir.display().to_string()),
+                (t("Added"), date(j.added_at)),
+                (t("Info hash"), j.info_hash.clone()),
+                (t("Remove from Torbox"), t(if j.cleanup { "When finished" } else { "No" })),
+                (t("Extract"), t(if j.extract { "Yes" } else { "No" })),
+                (t("Limit"), format!("↓ {}", lim(j.limit_down))),
+                (t("Source"), "Torbox".into()),
             ];
         }
         d
@@ -818,7 +819,7 @@ impl Manager {
         let (hash, name, trackers, from_magnet) = match &source {
             Source::Magnet(m) => {
                 let (h, n, t) = engine::magnet_hash(m).map(|(h, n, t)| (Some(h), n, t)).unwrap_or((None, None, vec![]));
-                (h, n.unwrap_or_else(|| "Magnet link".into()), t, true)
+                (h, n.unwrap_or_else(|| crate::i18n::t("Magnet link")), t, true)
             }
             Source::File { name, .. } => (None, name.trim_end_matches(".torrent").to_string(), vec![], false),
         };
@@ -869,7 +870,7 @@ impl Manager {
                     }
                     Ok(Err(e)) => ctx.preview.meta_error = Some(format!("{e:#}")),
                     Err(_) => {
-                        ctx.preview.meta_error = Some("No peers answered with the file list yet.".into())
+                        ctx.preview.meta_error = Some(t("No peers answered with the file list yet."))
                     }
                 }
                 ctx.preview.clone()
@@ -924,7 +925,7 @@ impl Manager {
             let name = req.name.clone();
             if let Err(e) = m.commit_add_inner(req).await {
                 tracing::error!("add failed: {e:#}");
-                m.emit(UiEvent::Notice(format!("Could not add {name}: {e:#}")));
+                m.emit(UiEvent::Notice(tf("Could not add {}: {}", &[&name, &format!("{e:#}")])));
             }
         });
     }
@@ -1099,7 +1100,7 @@ impl Manager {
             match job.phase {
                 JobPhase::Submitting => {
                     // Interrupted before Torbox confirmed; resubmit if we can.
-                    let Some(tb) = self.torbox.read().clone() else { return self.fail(uid, "Torbox key missing") };
+                    let Some(tb) = self.torbox.read().clone() else { return self.fail(uid, &t("Torbox key missing")) };
                     match &job.magnet {
                         Some(m) => match tb.create(torbox::Source::Magnet(m), Some(&job.name)).await {
                             Ok(c) => {
@@ -1116,7 +1117,7 @@ impl Manager {
                     }
                 }
                 JobPhase::Caching => {
-                    let Some(tb) = self.torbox.read().clone() else { return self.fail(uid, "Torbox key missing") };
+                    let Some(tb) = self.torbox.read().clone() else { return self.fail(uid, &crate::i18n::t("Torbox key missing")) };
                     let t = match job.torbox_id {
                         Some(id) => tb.torrent(id).await,
                         None => tb
@@ -1145,7 +1146,7 @@ impl Manager {
                                 return;
                             }
                             if t.is_failed() {
-                                return self.fail(uid, &format!("Torbox reports: {}", t.state));
+                                return self.fail(uid, &tf("Torbox reports: {}", &[&t.state]));
                             }
                         }
                         Err(e) => tracing::debug!("job {uid}: {e:#}"),
@@ -1391,7 +1392,7 @@ impl Manager {
             if let Some(hash) = key.strip_prefix("p:") {
                 if let Some(h) = m.engine.by_hash(hash) {
                     if let Err(e) = m.engine.remove(&h, delete_files).await {
-                        m.emit(UiEvent::Notice(format!("Could not remove: {e:#}")));
+                        m.emit(UiEvent::Notice(tf("Could not remove: {}", &[&format!("{e:#}")])));
                     }
                 }
                 m.state.lock().extras.remove(hash);
@@ -1471,11 +1472,11 @@ impl Manager {
                 set.remove(&index);
             }
             if set.is_empty() {
-                m.emit(UiEvent::Notice("At least one file has to stay selected.".into()));
+                m.emit(UiEvent::Notice(t("At least one file has to stay selected.")));
                 return;
             }
             if let Err(e) = m.engine.set_wanted(&h, &set).await {
-                m.emit(UiEvent::Notice(format!("Could not change files: {e:#}")));
+                m.emit(UiEvent::Notice(tf("Could not change files: {}", &[&format!("{e:#}")])));
             }
         });
     }
@@ -1496,7 +1497,7 @@ impl Manager {
                         }
                         m.save_state();
                     }
-                    Err(e) => m.emit(UiEvent::Notice(format!("Could not set the limit: {e:#}"))),
+                    Err(e) => m.emit(UiEvent::Notice(tf("Could not set the limit: {}", &[&format!("{e:#}")]))),
                 }
             } else if let Some(uid) = parse_uid(&key) {
                 m.job_rt(uid).limiter.set(down);
@@ -1532,18 +1533,18 @@ impl Manager {
 
     /// Save the key and verify it. Returns a short status line for Settings.
     pub async fn set_torbox_key(self: &Arc<Self>, key: String) -> Result<String, String> {
-        crate::secrets::store_torbox_key(&key).map_err(|e| format!("Could not save the key: {e:#}"))?;
+        crate::secrets::store_torbox_key(&key).map_err(|e| tf("Could not save the key: {}", &[&format!("{e:#}")]))?;
         if key.trim().is_empty() {
             *self.torbox.write() = None;
             *self.tb_status.write() = TorboxStatus::default();
-            return Ok("Torbox disconnected".into());
+            return Ok(t("Torbox disconnected"));
         }
         let tb = Torbox::new(key.trim()).map_err(|e| e.to_string())?;
         let res = tb.account().await;
         *self.torbox.write() = Some(tb);
         self.refresh_torbox_status().await;
         match res {
-            Ok(a) => Ok(if a.email.is_empty() { "Connected".into() } else { format!("Connected as {}", a.email) }),
+            Ok(a) => Ok(if a.email.is_empty() { t("Connected") } else { tf("Connected as {}", &[&a.email]) }),
             Err(e) => Err(format!("{e:#}")),
         }
     }
@@ -1561,7 +1562,7 @@ impl Manager {
                     self.begin_add(Source::File { name, bytes: Bytes::from(bytes) });
                     self.emit(UiEvent::ShowWindow);
                 }
-                Err(e) => self.emit(UiEvent::Notice(format!("Could not open {arg}: {e}"))),
+                Err(e) => self.emit(UiEvent::Notice(tf("Could not open {}: {}", &[&arg, &e]))),
             }
         } else if arg == "--show" || arg.is_empty() {
             self.emit(UiEvent::ShowWindow);

@@ -194,7 +194,7 @@ export component ReadyPrompt inherits Window {
                         spacing: 6px;
                         alignment: start;
                         Cap {
-                            text: "TORBOX · READY";
+                            text: @tr("TORBOX · READY");
                             color: Theme.ok;
                         }
                         Text {
@@ -206,8 +206,8 @@ export component ReadyPrompt inherits Window {
                             overflow: elide;
                         }
                         Text {
-                            text: root.mode == "count" ? "Finished on Torbox. Starts downloading on its own in " + root.left + "s unless you choose Later."
-                                : (root.mode == "held" ? "Held. Start it from the list or the tray menu whenever you like." : "Downloading now.");
+                            text: root.mode == "count" ? @tr("Finished on Torbox. Starts downloading on its own in {}s unless you choose Later.", root.left)
+                                : (root.mode == "held" ? @tr("Held. Start it from the list or the tray menu whenever you like.") : @tr("Downloading now."));
                             color: Theme.mute;
                             wrap: word-wrap;
                         }
@@ -229,7 +229,7 @@ export component ReadyPrompt inherits Window {
                 }
                 if root.mode == "count": Btn {
                     h: 34px;
-                    text: "Later";
+                    text: @tr("Later");
                     clicked => {
                         root.mode = "held";
                         root.later();
@@ -238,7 +238,7 @@ export component ReadyPrompt inherits Window {
                 if root.mode == "count": Btn {
                     h: 34px;
                     primary: true;
-                    text: "Start now";
+                    text: @tr("Start now");
                     clicked => {
                         root.mode = "started";
                         root.start-now();
@@ -246,7 +246,7 @@ export component ReadyPrompt inherits Window {
                 }
                 if root.mode != "count": Btn {
                     h: 34px;
-                    text: "Close";
+                    text: @tr("Close");
                     clicked => { root.dismiss(); }
                 }
             }
@@ -267,25 +267,25 @@ export component Tray inherits SystemTrayIcon {
     clicked => { show-app(); }
     Menu {
         MenuItem {
-            title: "Open Clepsidra";
+            title: @tr("Open Clepsidra");
             activated => { show-app(); }
         }
         MenuSeparator { }
         MenuItem {
-            title: alt ? "Alt speed: on" : "Alt speed: off";
+            title: alt ? @tr("Alt speed: on") : @tr("Alt speed: off");
             activated => { toggle-alt(); }
         }
         MenuItem {
-            title: "Pause all";
+            title: @tr("Pause all");
             activated => { pause-all(); }
         }
         MenuItem {
-            title: "Resume all";
+            title: @tr("Resume all");
             activated => { resume-all(); }
         }
         MenuSeparator { }
         MenuItem {
-            title: "Quit";
+            title: @tr("Quit");
             activated => { quit(); }
         }
     }

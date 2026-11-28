@@ -1,0 +1,1090 @@
+{
+"Download {}": [
+"Baixar {}",
+"Descargar {}"
+],
+"New name": [
+"Novo nome",
+"Nuevo nombre"
+],
+"ARCHIVE": [
+"ARQUIVO",
+"ARCHIVO"
+],
+"Normal": [
+"Normal",
+"Normal"
+],
+"Skip": [
+"Pular",
+"Omitir"
+],
+"ADD TORRENT": [
+"ADICIONAR TORRENT",
+"AÑADIR TORRENT"
+],
+"Cancel": [
+"Cancelar",
+"Cancelar"
+],
+"NAME · RENAME THE TOP FOLDER HERE": [
+"NOME · RENOMEIE A PASTA PRINCIPAL AQUI",
+"NOMBRE · CAMBIA EL NOMBRE DE LA CARPETA PRINCIPAL AQUÍ"
+],
+"Torrent name": [
+"Nome do torrent",
+"Nombre del torrent"
+],
+"Select all": [
+"Selecionar tudo",
+"Seleccionar todo"
+],
+"None": [
+"Nenhum",
+"Ninguno"
+],
+"Only video": [
+"Só vídeo",
+"Solo vídeo"
+],
+"Double-click a name to rename": [
+"Clique duas vezes num nome para renomear",
+"Haz doble clic en un nombre para cambiarlo"
+],
+"FILE": [
+"ARQUIVO",
+"ARCHIVO"
+],
+"SIZE": [
+"TAMANHO",
+"TAMAÑO"
+],
+"PRIORITY": [
+"PRIORIDADE",
+"PRIORIDAD"
+],
+"Asking peers for the file list…": [
+"Pedindo a lista de arquivos aos peers…",
+"Pidiendo la lista de archivos a los peers…"
+],
+"File list not available": [
+"Lista de arquivos indisponível",
+"Lista de archivos no disponible"
+],
+"SAVE TO": [
+"SALVAR EM",
+"GUARDAR EN"
+],
+"Save to": [
+"Salvar em",
+"Guardar en"
+],
+"Browse": [
+"Procurar",
+"Examinar"
+],
+"Download this with Torbox?": [
+"Baixar isso com o Torbox?",
+"¿Descargar esto con Torbox?"
+],
+"Yes": [
+"Sim",
+"Sí"
+],
+"No": [
+"Não",
+"No"
+],
+"Remove from Torbox when the download finishes": [
+"Remover do Torbox quando o download terminar",
+"Quitar de Torbox cuando termine la descarga"
+],
+"WHEN ADDED": [
+"AO ADICIONAR",
+"AL AÑADIR"
+],
+"Start right away": [
+"Começar imediatamente",
+"Empezar de inmediato"
+],
+"Extract archives when done": [
+"Extrair arquivos compactados ao terminar",
+"Extraer archivos comprimidos al terminar"
+],
+"Extract archives when done (none found)": [
+"Extrair arquivos compactados ao terminar (nenhum encontrado)",
+"Extraer archivos comprimidos al terminar (no hay ninguno)"
+],
+"Delete the archive after extracting": [
+"Apagar o arquivo compactado depois de extrair",
+"Borrar el archivo comprimido después de extraer"
+],
+"TORBOX · READY": [
+"TORBOX · PRONTO",
+"TORBOX · LISTO"
+],
+"Finished on Torbox. Starts downloading on its own in {}s unless you choose Later.": [
+"Pronto no Torbox. O download começa sozinho em {}s, a não ser que você escolha Depois.",
+"Listo en Torbox. La descarga empieza sola en {}s, salvo que elijas Más tarde."
+],
+"Held. Start it from the list or the tray menu whenever you like.": [
+"Em espera. Inicie pela lista ou pelo menu da bandeja quando quiser.",
+"En espera. Inícialo desde la lista o el menú de la bandeja cuando quieras."
+],
+"Downloading now.": [
+"Baixando agora.",
+"Descargando ahora."
+],
+"Later": [
+"Depois",
+"Más tarde"
+],
+"Start now": [
+"Começar agora",
+"Empezar ahora"
+],
+"Close": [
+"Fechar",
+"Cerrar"
+],
+"Open Clepsidra": [
+"Abrir o Clepsidra",
+"Abrir Clepsidra"
+],
+"Alt speed: on": [
+"Velocidade alternativa: ligada",
+"Velocidad alternativa: activada"
+],
+"Alt speed: off": [
+"Velocidade alternativa: desligada",
+"Velocidad alternativa: desactivada"
+],
+"Pause all": [
+"Pausar tudo",
+"Pausar todo"
+],
+"Resume all": [
+"Retomar tudo",
+"Reanudar todo"
+],
+"Quit": [
+"Sair",
+"Salir"
+],
+"Add torrent": [
+"Adicionar torrent",
+"Añadir torrent"
+],
+"Paste magnet": [
+"Colar magnet",
+"Pegar magnet"
+],
+"Minimize": [
+"Minimizar",
+"Minimizar"
+],
+"Maximize": [
+"Maximizar",
+"Maximizar"
+],
+"Filter by name or path": [
+"Filtrar por nome ou pasta",
+"Filtrar por nombre o carpeta"
+],
+"Filter torrents": [
+"Filtrar torrents",
+"Filtrar torrents"
+],
+"TRANSFERS": [
+"TRANSFERÊNCIAS",
+"TRANSFERENCIAS"
+],
+"SAVE LOCATIONS": [
+"PASTAS",
+"CARPETAS"
+],
+"Settings": [
+"Configurações",
+"Ajustes"
+],
+"Credits": [
+"Créditos",
+"Créditos"
+],
+"Dark": [
+"Escuro",
+"Oscuro"
+],
+"Light": [
+"Claro",
+"Claro"
+],
+"Resume": [
+"Retomar",
+"Reanudar"
+],
+"Pause": [
+"Pausar",
+"Pausar"
+],
+"Remove": [
+"Remover",
+"Quitar"
+],
+"Open folder": [
+"Abrir pasta",
+"Abrir carpeta"
+],
+"Limit this torrent": [
+"Limitar este torrent",
+"Limitar este torrent"
+],
+"NAME": [
+"NOME",
+"NOMBRE"
+],
+"PROGRESS": [
+"PROGRESSO",
+"PROGRESO"
+],
+"STATUS": [
+"STATUS",
+"ESTADO"
+],
+"DOWN": [
+"DOWN",
+"BAJADA"
+],
+"UP": [
+"UP",
+"SUBIDA"
+],
+"ACTIVITY": [
+"ATIVIDADE",
+"ACTIVIDAD"
+],
+"ETA": [
+"FALTA",
+"FALTA"
+],
+"SEED/PEER": [
+"SEED/PEER",
+"SEED/PEER"
+],
+"RATIO": [
+"RATIO",
+"RATIO"
+],
+"TORBOX": [
+"TORBOX",
+"TORBOX"
+],
+"EXTRACT": [
+"EXTRAIR",
+"EXTRAER"
+],
+"Nothing matches this filter": [
+"Nada corresponde a este filtro",
+"Nada coincide con este filtro"
+],
+"No torrents yet": [
+"Nenhum torrent ainda",
+"Todavía no hay torrents"
+],
+"Clear the search or pick another filter on the left.": [
+"Limpe a busca ou escolha outro filtro à esquerda.",
+"Borra la búsqueda o elige otro filtro a la izquierda."
+],
+"Add a .torrent file, paste a magnet link, or click a magnet in your browser.": [
+"Adicione um arquivo .torrent, cole um link magnet ou clique num magnet no navegador.",
+"Añade un archivo .torrent, pega un enlace magnet o haz clic en un magnet en el navegador."
+],
+"FILES": [
+"ARQUIVOS",
+"ARCHIVOS"
+],
+"TRANSFER · LAST 5 MIN": [
+"TRANSFERÊNCIA · ÚLTIMOS 5 MIN",
+"TRANSFERENCIA · ÚLTIMOS 5 MIN"
+],
+"No connected peers right now.": [
+"Nenhum peer conectado agora.",
+"No hay peers conectados ahora."
+],
+"DOWNLOAD": [
+"DOWNLOAD",
+"DESCARGA"
+],
+"UPLOAD": [
+"UPLOAD",
+"SUBIDA"
+],
+"This torrent": [
+"Este torrent",
+"Este torrent"
+],
+"Download limit": [
+"Limite de download",
+"Límite de descarga"
+],
+"Upload limit": [
+"Limite de upload",
+"Límite de subida"
+],
+"Apply": [
+"Aplicar",
+"Aplicar"
+],
+"Applies to this Torbox download, under the global limit in Settings.": [
+"Vale para este download do Torbox, dentro do limite global das Configurações.",
+"Se aplica a esta descarga de Torbox, dentro del límite global de Ajustes."
+],
+"Applies on top of the global and alt-speed limits in Settings. Changing it briefly restarts the torrent.": [
+"Vale junto com os limites global e alternativo das Configurações. Mudar isso reinicia o torrent por um instante.",
+"Se suma a los límites global y alternativo de Ajustes. Cambiarlo reinicia el torrent un momento."
+],
+"General": [
+"Geral",
+"General"
+],
+"Files": [
+"Arquivos",
+"Archivos"
+],
+"Peers": [
+"Peers",
+"Peers"
+],
+"Trackers": [
+"Trackers",
+"Trackers"
+],
+"Speed limit": [
+"Limite de velocidade",
+"Límite de velocidad"
+],
+"Select a torrent to see its details.": [
+"Selecione um torrent para ver os detalhes.",
+"Selecciona un torrent para ver sus detalles."
+],
+"Alt speed": [
+"Velocidade alternativa",
+"Velocidad alternativa"
+],
+"ALT SPEED ON": [
+"VEL. ALTERNATIVA LIGADA",
+"VEL. ALTERNATIVA ACTIVADA"
+],
+"ALT SPEED OFF": [
+"VEL. ALTERNATIVA DESLIGADA",
+"VEL. ALTERNATIVA DESACTIVADA"
+],
+"version {} · Windows": [
+"versão {} · Windows",
+"versión {} · Windows"
+],
+"MADE BY": [
+"FEITO POR",
+"HECHO POR"
+],
+"Named after the clepsydra, the ancient water clock that measured time by a steady, exact flow.": [
+"O nome vem da clepsidra, o antigo relógio de água que media o tempo por um fluxo constante e exato.",
+"El nombre viene de la clepsidra, el antiguo reloj de agua que medía el tiempo con un flujo constante y exacto."
+],
+"Built in Rust · librqbit · Slint": [
+"Feito em Rust · librqbit · Slint",
+"Hecho en Rust · librqbit · Slint"
+],
+"Remove this torrent?": [
+"Remover este torrent?",
+"¿Quitar este torrent?"
+],
+"Remove and delete files": [
+"Remover e apagar os arquivos",
+"Quitar y borrar los archivos"
+],
+"Remove, keep files": [
+"Remover, manter os arquivos",
+"Quitar, conservar los archivos"
+],
+"Paste a magnet link": [
+"Cole um link magnet",
+"Pega un enlace magnet"
+],
+"magnet:?xt=urn:btih:…": [
+"magnet:?xt=urn:btih:…",
+"magnet:?xt=urn:btih:…"
+],
+"Magnet link": [
+"Link magnet",
+"Enlace magnet"
+],
+"Continue": [
+"Continuar",
+"Continuar"
+],
+"Dismiss": [
+"Dispensar",
+"Descartar"
+],
+"Ready to use as installed. Change only what you need.": [
+"Pronto para usar como veio. Mude só o que precisar.",
+"Listo para usar tal cual. Cambia solo lo que necesites."
+],
+"Restore defaults": [
+"Restaurar padrões",
+"Restaurar valores"
+],
+"Save": [
+"Salvar",
+"Guardar"
+],
+"FOLDERS": [
+"PASTAS",
+"CARPETAS"
+],
+"Save downloads to": [
+"Salvar downloads em",
+"Guardar descargas en"
+],
+"Watch folder": [
+"Pasta monitorada",
+"Carpeta vigilada"
+],
+"Off": [
+"Desligada",
+"Desactivada"
+],
+"New .torrent files dropped in the watch folder are added automatically.": [
+"Arquivos .torrent colocados na pasta monitorada são adicionados automaticamente.",
+"Los archivos .torrent que pongas en la carpeta vigilada se añaden solos."
+],
+"SPEED LIMITS": [
+"LIMITES DE VELOCIDADE",
+"LÍMITES DE VELOCIDAD"
+],
+"Normal download limit": [
+"Limite normal de download",
+"Límite normal de descarga"
+],
+"Normal upload limit": [
+"Limite normal de upload",
+"Límite normal de subida"
+],
+"Alt download limit": [
+"Limite alternativo de download",
+"Límite alternativo de descarga"
+],
+"Alt upload limit": [
+"Limite alternativo de upload",
+"Límite alternativo de subida"
+],
+"Type Unlimited (or 0) for no limit. Alt speed is toggled from the status bar or the tray menu; each torrent can also have its own limit.": [
+"Digite Ilimitado (ou 0) para não limitar. A velocidade alternativa liga pela barra de status ou pelo menu da bandeja; cada torrent também pode ter seu próprio limite.",
+"Escribe Sin límite (o 0) para no limitar. La velocidad alternativa se activa desde la barra de estado o el menú de la bandeja; cada torrent también puede tener su propio límite."
+],
+"WHEN A TORRENT FINISHES": [
+"QUANDO UM TORRENT TERMINAR",
+"CUANDO TERMINE UN TORRENT"
+],
+"Keep seeding until": [
+"Continuar semeando até",
+"Seguir compartiendo hasta"
+],
+"Seed ratio": [
+"Ratio de seed",
+"Ratio de seed"
+],
+"ratio, then stop (0 = keep seeding)": [
+"de ratio, depois parar (0 = semear sempre)",
+"de ratio, luego parar (0 = compartir siempre)"
+],
+"CONNECTION": [
+"CONEXÃO",
+"CONEXIÓN"
+],
+"Listening port": [
+"Porta de escuta",
+"Puerto de escucha"
+],
+"TCP and uTP · UPnP on · takes effect after restart": [
+"TCP e uTP · UPnP ligado · vale depois de reiniciar",
+"TCP y uTP · UPnP activado · se aplica al reiniciar"
+],
+"API key": [
+"Chave da API",
+"Clave de la API"
+],
+"Paste the key from torbox.app › Settings": [
+"Cole a chave de torbox.app › Settings",
+"Pega la clave de torbox.app › Settings"
+],
+"Torbox API key": [
+"Chave da API do Torbox",
+"Clave de la API de Torbox"
+],
+"Connect": [
+"Conectar",
+"Conectar"
+],
+"Default answer": [
+"Resposta padrão",
+"Respuesta por defecto"
+],
+"pre-selected in the add dialog": [
+"já marcada na janela de adicionar",
+"ya marcada en la ventana de añadir"
+],
+"Auto-start after": [
+"Começar sozinho após",
+"Empezar solo tras"
+],
+"Countdown seconds": [
+"Segundos da contagem",
+"Segundos de la cuenta atrás"
+],
+"seconds, when Torbox finishes": [
+"segundos, quando o Torbox terminar",
+"segundos, cuando Torbox termine"
+],
+"Parallel streams": [
+"Conexões paralelas",
+"Conexiones paralelas"
+],
+"connections per file (1–64)": [
+"conexões por arquivo (1–64)",
+"conexiones por archivo (1–64)"
+],
+"Remove from Torbox once it’s on this PC": [
+"Remover do Torbox quando estiver neste PC",
+"Quitar de Torbox cuando ya esté en este PC"
+],
+"The key is kept in Windows Credential Manager, not in a file.": [
+"A chave fica no Gerenciador de Credenciais do Windows, não num arquivo.",
+"La clave se guarda en el Administrador de credenciales de Windows, no en un archivo."
+],
+"WINDOWS": [
+"WINDOWS",
+"WINDOWS"
+],
+"Open magnet links with Clepsidra": [
+"Abrir links magnet com o Clepsidra",
+"Abrir enlaces magnet con Clepsidra"
+],
+"Open .torrent files with Clepsidra": [
+"Abrir arquivos .torrent com o Clepsidra",
+"Abrir archivos .torrent con Clepsidra"
+],
+"Close button keeps it running in the tray": [
+"Botão de fechar mantém rodando na bandeja",
+"El botón cerrar lo mantiene en la bandeja"
+],
+"Show live speed in the tray tooltip": [
+"Mostrar a velocidade na dica da bandeja",
+"Mostrar la velocidad en la bandeja"
+],
+"Start with Windows": [
+"Iniciar com o Windows",
+"Iniciar con Windows"
+],
+"APPEARANCE": [
+"APARÊNCIA",
+"APARIENCIA"
+],
+"LANGUAGE": [
+"IDIOMA",
+"IDIOMA"
+],
+"Unlimited": [
+"Ilimitado",
+"Sin límite"
+],
+"{} of {}": [
+"{} de {}",
+"{} de {}"
+],
+"Peer-to-peer couldn't start ({}). Torbox still works.": [
+"O peer-to-peer não iniciou ({}). O Torbox continua funcionando.",
+"El peer-to-peer no pudo iniciar ({}). Torbox sigue funcionando."
+],
+"Extracting · {} of {}": [
+"Extraindo · {} de {}",
+"Extrayendo · {} de {}"
+],
+"Finishing up": [
+"Finalizando",
+"Terminando"
+],
+"Error · {}": [
+"Erro · {}",
+"Error · {}"
+],
+"Fetching metadata": [
+"Buscando metadados",
+"Obteniendo metadatos"
+],
+"Checking files": [
+"Verificando arquivos",
+"Comprobando archivos"
+],
+"Paused": [
+"Pausado",
+"En pausa"
+],
+"Error": [
+"Erro",
+"Error"
+],
+"Seeding": [
+"Semeando",
+"Compartiendo"
+],
+"Looking for peers": [
+"Procurando peers",
+"Buscando peers"
+],
+"Downloading": [
+"Baixando",
+"Descargando"
+],
+"Fetching metadata…": [
+"Buscando metadados…",
+"Obteniendo metadatos…"
+],
+"Sending to Torbox": [
+"Enviando ao Torbox",
+"Enviando a Torbox"
+],
+"Waiting on Torbox · caching": [
+"Aguardando o Torbox · em cache",
+"Esperando a Torbox · en caché"
+],
+"Ready on Torbox": [
+"Pronto no Torbox",
+"Listo en Torbox"
+],
+"Ready on Torbox · held": [
+"Pronto no Torbox · em espera",
+"Listo en Torbox · en espera"
+],
+"Torbox · HTTP × {} streams": [
+"Torbox · HTTP × {} conexões",
+"Torbox · HTTP × {} conexiones"
+],
+"Extracting": [
+"Extraindo",
+"Extrayendo"
+],
+"Completed": [
+"Concluído",
+"Completado"
+],
+"unknown": [
+"desconhecido",
+"desconocido"
+],
+"Could not finish {}: {}": [
+"Não foi possível finalizar {}: {}",
+"No se pudo terminar {}: {}"
+],
+"{} nodes": [
+"{} nós",
+"{} nodos"
+],
+"Peer exchange": [
+"Troca de peers",
+"Intercambio de peers"
+],
+"Enabled": [
+"Ativado",
+"Activado"
+],
+"Announcing": [
+"Anunciando",
+"Anunciando"
+],
+"Downloaded": [
+"Baixado",
+"Descargado"
+],
+"Uploaded": [
+"Enviado",
+"Subido"
+],
+"Ratio": [
+"Ratio",
+"Ratio"
+],
+"Down speed": [
+"Vel. de download",
+"Vel. de descarga"
+],
+"Up speed": [
+"Vel. de upload",
+"Vel. de subida"
+],
+"Connections": [
+"Conexões",
+"Conexiones"
+],
+"{} live · {} queued": [
+"{} ativas · {} na fila",
+"{} activas · {} en cola"
+],
+"Seeds": [
+"Seeds",
+"Seeds"
+],
+"Peers seen": [
+"Peers vistos",
+"Peers vistos"
+],
+"Total size": [
+"Tamanho total",
+"Tamaño total"
+],
+"Save path": [
+"Pasta",
+"Carpeta"
+],
+"Pieces": [
+"Pedaços",
+"Piezas"
+],
+"Added": [
+"Adicionado",
+"Añadido"
+],
+"Info hash": [
+"Hash",
+"Hash"
+],
+"Limit": [
+"Limite",
+"Límite"
+],
+"Source": [
+"Origem",
+"Origen"
+],
+"Peer-to-peer": [
+"Peer-to-peer",
+"Peer-to-peer"
+],
+"torrent #{}": [
+"torrent nº {}",
+"torrent n.º {}"
+],
+"Streams": [
+"Conexões",
+"Conexiones"
+],
+"Torbox progress": [
+"Progresso no Torbox",
+"Progreso en Torbox"
+],
+"Torbox speed": [
+"Velocidade no Torbox",
+"Velocidad en Torbox"
+],
+"Remove from Torbox": [
+"Remover do Torbox",
+"Quitar de Torbox"
+],
+"Extract": [
+"Extrair",
+"Extraer"
+],
+"No peers answered with the file list yet.": [
+"Nenhum peer respondeu com a lista de arquivos ainda.",
+"Ningún peer ha respondido con la lista de archivos todavía."
+],
+"Could not add {}: {}": [
+"Não foi possível adicionar {}: {}",
+"No se pudo añadir {}: {}"
+],
+"Torbox key missing": [
+"Falta a chave do Torbox",
+"Falta la clave de Torbox"
+],
+"Torbox reports: {}": [
+"O Torbox informa: {}",
+"Torbox informa: {}"
+],
+"Could not remove: {}": [
+"Não foi possível remover: {}",
+"No se pudo quitar: {}"
+],
+"At least one file has to stay selected.": [
+"Pelo menos um arquivo precisa continuar selecionado.",
+"Al menos un archivo tiene que seguir seleccionado."
+],
+"Could not change files: {}": [
+"Não foi possível mudar os arquivos: {}",
+"No se pudieron cambiar los archivos: {}"
+],
+"Could not set the limit: {}": [
+"Não foi possível definir o limite: {}",
+"No se pudo fijar el límite: {}"
+],
+"Could not save the key: {}": [
+"Não foi possível salvar a chave: {}",
+"No se pudo guardar la clave: {}"
+],
+"Torbox disconnected": [
+"Torbox desconectado",
+"Torbox desconectado"
+],
+"Connected": [
+"Conectado",
+"Conectado"
+],
+"Connected as {}": [
+"Conectado como {}",
+"Conectado como {}"
+],
+"Could not open {}: {}": [
+"Não foi possível abrir {}: {}",
+"No se pudo abrir {}: {}"
+],
+"Completed · ratio reached": [
+"Concluído · ratio atingido",
+"Completado · ratio alcanzado"
+],
+"When finished": [
+"Ao terminar",
+"Al terminar"
+],
+"1 torrent · {}": [
+"1 torrent · {}",
+"1 torrent · {}"
+],
+"{} torrents · {}": [
+"{} torrents · {}",
+"{} torrents · {}"
+],
+"Connected · port {}": [
+"Conectado · porta {}",
+"Conectado · puerto {}"
+],
+"Peer-to-peer unavailable · see log": [
+"Peer-to-peer indisponível · veja o log",
+"Peer-to-peer no disponible · mira el registro"
+],
+"Not listening for peers": [
+"Sem escutar peers",
+"Sin escuchar peers"
+],
+"Free on {} {}": [
+"Livre em {} {}",
+"Libre en {} {}"
+],
+"Torbox · {} active": [
+"Torbox · {} ativos",
+"Torbox · {} activos"
+],
+"Torbox · offline": [
+"Torbox · offline",
+"Torbox · sin conexión"
+],
+"Torbox · connecting": [
+"Torbox · conectando",
+"Torbox · conectando"
+],
+"Torrent files": [
+"Arquivos torrent",
+"Archivos torrent"
+],
+"That doesn't look like a magnet link.": [
+"Isso não parece um link magnet.",
+"Eso no parece un enlace magnet."
+],
+"Could not open the folder: {}": [
+"Não foi possível abrir a pasta: {}",
+"No se pudo abrir la carpeta: {}"
+],
+"Limit applied.": [
+"Limite aplicado.",
+"Límite aplicado."
+],
+"Type a number in MB/s, or Unlimited.": [
+"Digite um número em MB/s, ou Ilimitado.",
+"Escribe un número en MB/s, o Sin límite."
+],
+"from magnet link": [
+"de um link magnet",
+"desde un enlace magnet"
+],
+"from .torrent file": [
+"de um arquivo .torrent",
+"desde un archivo .torrent"
+],
+"1 file": [
+"1 arquivo",
+"1 archivo"
+],
+"{} files": [
+"{} arquivos",
+"{} archivos"
+],
+"{} total": [
+"{} no total",
+"{} en total"
+],
+"Hash {}…{}": [
+"Hash {}…{}",
+"Hash {}…{}"
+],
+"fetching file list from peers…": [
+"buscando a lista de arquivos nos peers…",
+"obteniendo la lista de archivos de los peers…"
+],
+"file list from Torbox": [
+"lista de arquivos do Torbox",
+"lista de archivos de Torbox"
+],
+"You can add it now: every file will be downloaded, and you can untick files later in the Files tab.": [
+"Você pode adicionar agora: todos os arquivos serão baixados, e dá para desmarcar depois na aba Arquivos.",
+"Puedes añadirlo ya: se descargarán todos los archivos y luego puedes desmarcar en la pestaña Archivos."
+],
+"You can still add it; the file list appears once peers answer.": [
+"Você ainda pode adicionar; a lista aparece quando os peers responderem.",
+"Aún puedes añadirlo; la lista aparece cuando respondan los peers."
+],
+"Torbox not connected": [
+"Torbox não conectado",
+"Torbox no conectado"
+],
+"Add your API key in Settings to use Torbox.": [
+"Adicione sua chave da API nas Configurações para usar o Torbox.",
+"Añade tu clave de la API en Ajustes para usar Torbox."
+],
+"Peer-to-peer download": [
+"Download peer-to-peer",
+"Descarga peer-to-peer"
+],
+"Downloads straight from the swarm, like any torrent.": [
+"Baixa direto do swarm, como qualquer torrent.",
+"Descarga directamente del swarm, como cualquier torrent."
+],
+"Cached on Torbox": [
+"Já está no cache do Torbox",
+"Ya está en la caché de Torbox"
+],
+"Starts right away over HTTP with up to {} parallel streams.": [
+"Começa na hora via HTTP com até {} conexões paralelas.",
+"Empieza al momento por HTTP con hasta {} conexiones paralelas."
+],
+"Not cached on Torbox yet": [
+"Ainda não está no cache do Torbox",
+"Todavía no está en la caché de Torbox"
+],
+"Torbox fetches it first and the torrent waits here. When Torbox is done you get a prompt, and it starts on its own after {} seconds.": [
+"O Torbox baixa primeiro e o torrent espera aqui. Quando o Torbox terminar, aparece um aviso, e o download começa sozinho depois de {} segundos.",
+"Torbox lo descarga primero y el torrent espera aquí. Cuando Torbox termine, verás un aviso y la descarga empezará sola tras {} segundos."
+],
+"Couldn't check Torbox": [
+"Não foi possível consultar o Torbox",
+"No se pudo consultar Torbox"
+],
+"Checking Torbox…": [
+"Consultando o Torbox…",
+"Consultando Torbox…"
+],
+"Looking up whether Torbox already has it.": [
+"Verificando se o Torbox já tem.",
+"Comprobando si Torbox ya lo tiene."
+],
+"All files": [
+"Todos os arquivos",
+"Todos los archivos"
+],
+"Selected {} of {} · 1 file": [
+"Selecionado {} de {} · 1 arquivo",
+"Seleccionado {} de {} · 1 archivo"
+],
+"Selected {} of {} · {} files": [
+"Selecionado {} de {} · {} arquivos",
+"Seleccionado {} de {} · {} archivos"
+],
+"{} free": [
+"{} livres",
+"{} libres"
+],
+"Check “{}”: it should be a number.": [
+"Confira “{}”: precisa ser um número.",
+"Revisa “{}”: tiene que ser un número."
+],
+"Can't use that download folder: {}": [
+"Não dá para usar essa pasta de download: {}",
+"No se puede usar esa carpeta de descarga: {}"
+],
+"Settings saved.": [
+"Configurações salvas.",
+"Ajustes guardados."
+],
+"Checking…": [
+"Verificando…",
+"Comprobando…"
+],
+"Add · download from Torbox": [
+"Adicionar · baixar do Torbox",
+"Añadir · descargar de Torbox"
+],
+"Add · send to Torbox": [
+"Adicionar · enviar ao Torbox",
+"Añadir · enviar a Torbox"
+],
+"Not connected": [
+"Não conectado",
+"No conectado"
+],
+"Key saved": [
+"Chave salva",
+"Clave guardada"
+],
+"All": [
+"Todos",
+"Todos"
+],
+"Torbox": [
+"Torbox",
+"Torbox"
+],
+"Errored": [
+"Com erro",
+"Con error"
+],
+"Normal download": [
+"Download normal",
+"Descarga normal"
+],
+"Normal upload": [
+"Upload normal",
+"Subida normal"
+],
+"Alt download": [
+"Download alternativo",
+"Descarga alternativa"
+],
+"Alt upload": [
+"Upload alternativo",
+"Subida alternativa"
+],
+"Torbox · HTTP × 16 streams": [
+"Torbox · HTTP × 16 conexões",
+"Torbox · HTTP × 16 conexiones"
+],
+"Extracting · 1 of 2": [
+"Extraindo · 1 de 2",
+"Extrayendo · 1 de 2"
+],
+"Error · file moved or missing": [
+"Erro · arquivo movido ou ausente",
+"Error · archivo movido o ausente"
+],
+"DHT {} nodes": [
+"DHT {} nós",
+"DHT {} nodos"
+]
+}

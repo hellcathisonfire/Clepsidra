@@ -1,3 +1,7 @@
+<p align="right">
+  <b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a>
+</p>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.png">
@@ -81,6 +85,7 @@ and uncached ones wait on Torbox and start themselves the moment they're ready.
 - Global limits, **alt-speed** toggle, per-torrent limits
 - Tray icon with live speed, close-to-tray, start with Windows
 - Watch folder · dark and light themes
+- **English, Português and Español**, switched instantly in Settings
 
 </td>
 </tr>
@@ -152,6 +157,13 @@ Or just double-click **`build.bat`**: it checks for Rust and drops `Clepsidra.ex
 
 Every push to `main` is built by [GitHub Actions](.github/workflows/build.yml); pushing a `v*` tag publishes a release.
 
+### Translations
+
+The app follows your Windows language (English, Portuguese or Spanish) and can be switched in
+**Settings → Appearance → Language**. All strings live in one file,
+[`translations/strings.json`](translations/strings.json): add or fix a translation there and run
+`python tools/gen_i18n.py`. Want another language? Open an issue or a pull request.
+
 <details>
 <summary><b>Project layout</b></summary>
 
@@ -166,6 +178,8 @@ src/
   ui.rs              Slint ↔ manager glue
   platform.rs        Windows registry: magnet & .torrent handlers, autostart
   config.rs          settings (TOML)   ·   secrets.rs   API key in Credential Manager
+  i18n.rs            interface language (EN / PT / ES)
+translations/        strings.json → .po files for Slint + Rust table (tools/gen_i18n.py)
 ui/
   app.slint          window, Torbox prompt, tray
   main_view.slint    title bar, sidebar, table, details, status bar

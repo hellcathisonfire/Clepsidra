@@ -24,6 +24,8 @@ export global App {
     callback open-folder();
     callback toggle-alt();
     callback set-theme(bool);
+    in property <string> language: "en";
+    callback set-language(string);
 
     // ---- details panel
     in-out property <int> tab;

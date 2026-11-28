@@ -25,7 +25,7 @@ component FileLine inherits Rectangle {
             y: (parent.height - self.height) / 2;
             checked: r.wanted;
             partial: r.partial;
-            label: "Download " + r.name;
+            label: @tr("Download {}", r.name);
             toggled(v) => { App.add-toggle(root.r.id, v); }
         }
         if r.dir: Icon {
@@ -51,7 +51,7 @@ component FileLine inherits Rectangle {
                 font-size: 13px;
                 color: Theme.text;
                 single-line: true;
-                accessible-label: "New name";
+                accessible-label: @tr("New name");
                 accepted => { App.add-rename(root.r.id, self.text); }
                 key-pressed(e) => {
                     if e.text == Key.Escape {
@@ -81,7 +81,7 @@ component FileLine inherits Rectangle {
         }
         if r.archive: Tag {
             y: (parent.height - self.height) / 2;
-            text: "ARCHIVE";
+            text: @tr("ARCHIVE");
         }
         Mono {
             width: 84px;
@@ -91,7 +91,7 @@ component FileLine inherits Rectangle {
         }
         Text {
             width: 64px;
-            text: r.dir ? "" : (r.wanted ? "Normal" : "Skip");
+            text: r.dir ? "" : (r.wanted ? @tr("Normal") : @tr("Skip"));
             font-size: 12px;
             color: Theme.mute;
             vertical-alignment: center;
@@ -123,7 +123,7 @@ export component AddDialog inherits Rectangle {
                 HorizontalLayout {
                     padding-left: 18px;
                     spacing: 14px;
-                    Cap { text: "ADD TORRENT"; }
+                    Cap { text: @tr("ADD TORRENT"); }
                     Mono {
                         text: App.add-source;
                         font-size: 11.5px;
@@ -134,7 +134,7 @@ export component AddDialog inherits Rectangle {
                         w: 46px;
                         h: 40px;
                         icon: Icons.close;
-                        label: "Cancel";
+                        label: @tr("Cancel");
                         clicked => { App.add-cancel(); }
                     }
                 }
@@ -153,7 +153,7 @@ export component AddDialog inherits Rectangle {
                     padding-top: 18px;
                     padding-bottom: 16px;
                     spacing: 6px;
-                    Cap { text: "NAME · RENAME THE TOP FOLDER HERE"; }
+                    Cap { text: @tr("NAME · RENAME THE TOP FOLDER HERE"); }
                     Rectangle {
                         height: 42px;
                         background: Theme.panel;
@@ -170,7 +170,7 @@ export component AddDialog inherits Rectangle {
                             font-size: 26px;
                             color: Theme.text;
                             single-line: true;
-                            accessible-label: "Torrent name";
+                            accessible-label: @tr("Torrent name");
                         }
                     }
                     Rectangle { height: 4px; }
@@ -207,26 +207,26 @@ export component AddDialog inherits Rectangle {
                                 y: (parent.height - self.height) / 2;
                                 h: 26px;
                                 font-size: 12px;
-                                text: "Select all";
+                                text: @tr("Select all");
                                 clicked => { App.add-select("all"); }
                             }
                             Btn {
                                 y: (parent.height - self.height) / 2;
                                 h: 26px;
                                 font-size: 12px;
-                                text: "None";
+                                text: @tr("None");
                                 clicked => { App.add-select("none"); }
                             }
                             Btn {
                                 y: (parent.height - self.height) / 2;
                                 h: 26px;
                                 font-size: 12px;
-                                text: "Only video";
+                                text: @tr("Only video");
                                 clicked => { App.add-select("video"); }
                             }
                             Rectangle { horizontal-stretch: 1; }
                             Text {
-                                text: "Double-click a name to rename";
+                                text: @tr("Double-click a name to rename");
                                 font-size: 12px;
                                 color: Theme.mute;
                                 vertical-alignment: center;
@@ -244,9 +244,9 @@ export component AddDialog inherits Rectangle {
                             padding-left: 14px;
                             padding-right: 14px;
                             spacing: 9px;
-                            Cap { text: "FILE"; horizontal-stretch: 1; }
-                            Cap { text: "SIZE"; width: 84px; horizontal-alignment: right; }
-                            Cap { text: "PRIORITY"; width: 64px; }
+                            Cap { text: @tr("FILE"); horizontal-stretch: 1; }
+                            Cap { text: @tr("SIZE"); width: 84px; horizontal-alignment: right; }
+                            Cap { text: @tr("PRIORITY"); width: 64px; }
                         }
                         Rectangle {
                             y: parent.height - 1px;
@@ -265,7 +265,7 @@ export component AddDialog inherits Rectangle {
                             spacing: 8px;
                             padding: 30px;
                             Text {
-                                text: App.add-resolving ? "Asking peers for the file list…" : "File list not available";
+                                text: App.add-resolving ? @tr("Asking peers for the file list…") : @tr("File list not available");
                                 font-family: Theme.serif;
                                 font-weight: 600;
                                 font-size: 22px;
@@ -295,7 +295,7 @@ export component AddDialog inherits Rectangle {
                         spacing: 18px;
                         VerticalLayout {
                             spacing: 6px;
-                            Cap { text: "SAVE TO"; }
+                            Cap { text: @tr("SAVE TO"); }
                             HorizontalLayout {
                                 spacing: 6px;
                                 Field {
@@ -303,13 +303,13 @@ export component AddDialog inherits Rectangle {
                                     height: 32px;
                                     mono: true;
                                     fill: Theme.bg;
-                                    label: "Save to";
+                                    label: @tr("Save to");
                                     text <=> App.add-save;
                                 }
                                 Btn {
                                     h: 32px;
                                     font-size: 12px;
-                                    text: "Browse";
+                                    text: @tr("Browse");
                                     clicked => { App.add-browse(); }
                                 }
                             }
@@ -327,15 +327,15 @@ export component AddDialog inherits Rectangle {
                                     Text {
                                         horizontal-stretch: 1;
                                         wrap: word-wrap;
-                                        text: "Download this with Torbox?";
+                                        text: @tr("Download this with Torbox?");
                                         font-weight: 500;
                                         color: App.add-tb-enabled ? Theme.text : Theme.mute;
                                         vertical-alignment: center;
                                     }
                                     Segmented {
                                         w: 96px;
-                                        a: "Yes";
-                                        b: "No";
+                                        a: @tr("Yes");
+                                        b: @tr("No");
                                         enabled: App.add-tb-enabled;
                                         first: App.add-tb;
                                         changed(v) => { App.add-tb-changed(v); }
@@ -365,7 +365,7 @@ export component AddDialog inherits Rectangle {
                                     }
                                 }
                                 CheckRow {
-                                    text: "Remove from Torbox when the download finishes";
+                                    text: @tr("Remove from Torbox when the download finishes");
                                     enabled: App.add-tb && App.add-tb-enabled;
                                     checked <=> App.add-cleanup;
                                 }
@@ -373,19 +373,19 @@ export component AddDialog inherits Rectangle {
                         }
                         VerticalLayout {
                             spacing: 11px;
-                            Cap { text: "WHEN ADDED"; }
+                            Cap { text: @tr("WHEN ADDED"); }
                             CheckRow {
-                                text: "Start right away";
+                                text: @tr("Start right away");
                                 checked <=> App.add-start;
                             }
                             CheckRow {
-                                text: App.add-has-archives ? "Extract archives when done" : "Extract archives when done (none found)";
+                                text: App.add-has-archives ? @tr("Extract archives when done") : @tr("Extract archives when done (none found)");
                                 checked <=> App.add-extract;
                             }
                             if App.add-extract: HorizontalLayout {
                                 padding-left: 23px;
                                 CheckRow {
-                                    text: "Delete the archive after extracting";
+                                    text: @tr("Delete the archive after extracting");
                                     color: Theme.mute;
                                     checked <=> App.add-del-archive;
                                 }
@@ -417,7 +417,7 @@ export component AddDialog inherits Rectangle {
                     Btn {
                         y: (parent.height - self.height) / 2;
                         h: 34px;
-                        text: "Cancel";
+                        text: @tr("Cancel");
                         clicked => { App.add-cancel(); }
                     }
                     Btn {

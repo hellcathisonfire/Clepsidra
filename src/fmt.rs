@@ -64,8 +64,7 @@ pub fn date(ts: i64) -> String {
     let days = t.div_euclid(86_400);
     let secs = t.rem_euclid(86_400);
     let (y, m, d) = civil_from_days(days);
-    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    format!("{d} {} {y} {:02}:{:02}", MONTHS[(m - 1) as usize], secs / 3600, (secs % 3600) / 60)
+    format!("{d} {} {y} {:02}:{:02}", crate::i18n::month(m), secs / 3600, (secs % 3600) / 60)
 }
 
 fn civil_from_days(z: i64) -> (i64, u32, u32) {
@@ -94,7 +93,7 @@ fn local_offset_secs() -> i64 {
 /// Parse a limit typed in Settings: "Unlimited", "", "0" -> 0; "8", "8.5 MB/s" -> MB/s.
 pub fn parse_mbs(s: &str) -> Option<f64> {
     let t = s.trim().to_ascii_lowercase();
-    if t.is_empty() || t.starts_with("unl") || t == "∞" {
+    if t.is_empty() || t.starts_with("unl") || t.starts_with("ilim") || t == "∞" || t.starts_with("sin") {
         return Some(0.0);
     }
     let num: String = t.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
@@ -104,7 +103,7 @@ pub fn parse_mbs(s: &str) -> Option<f64> {
 }
 
 pub fn mbs_text(v: f64) -> String {
-    if v <= 0.0 { "Unlimited".into() } else { format!("{v:.1}") }
+    if v <= 0.0 { crate::i18n::t("Unlimited") } else { format!("{v:.1}") }
 }
 
 #[cfg(test)]

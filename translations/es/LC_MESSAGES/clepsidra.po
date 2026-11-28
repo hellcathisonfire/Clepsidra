@@ -1,0 +1,821 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Download {}"
+msgstr "Descargar {}"
+
+msgid "New name"
+msgstr "Nuevo nombre"
+
+msgid "ARCHIVE"
+msgstr "ARCHIVO"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Skip"
+msgstr "Omitir"
+
+msgid "ADD TORRENT"
+msgstr "AÑADIR TORRENT"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "NAME · RENAME THE TOP FOLDER HERE"
+msgstr "NOMBRE · CAMBIA EL NOMBRE DE LA CARPETA PRINCIPAL AQUÍ"
+
+msgid "Torrent name"
+msgstr "Nombre del torrent"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Only video"
+msgstr "Solo vídeo"
+
+msgid "Double-click a name to rename"
+msgstr "Haz doble clic en un nombre para cambiarlo"
+
+msgid "FILE"
+msgstr "ARCHIVO"
+
+msgid "SIZE"
+msgstr "TAMAÑO"
+
+msgid "PRIORITY"
+msgstr "PRIORIDAD"
+
+msgid "Asking peers for the file list…"
+msgstr "Pidiendo la lista de archivos a los peers…"
+
+msgid "File list not available"
+msgstr "Lista de archivos no disponible"
+
+msgid "SAVE TO"
+msgstr "GUARDAR EN"
+
+msgid "Save to"
+msgstr "Guardar en"
+
+msgid "Browse"
+msgstr "Examinar"
+
+msgid "Download this with Torbox?"
+msgstr "¿Descargar esto con Torbox?"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "No"
+msgstr "No"
+
+msgid "Remove from Torbox when the download finishes"
+msgstr "Quitar de Torbox cuando termine la descarga"
+
+msgid "WHEN ADDED"
+msgstr "AL AÑADIR"
+
+msgid "Start right away"
+msgstr "Empezar de inmediato"
+
+msgid "Extract archives when done"
+msgstr "Extraer archivos comprimidos al terminar"
+
+msgid "Extract archives when done (none found)"
+msgstr "Extraer archivos comprimidos al terminar (no hay ninguno)"
+
+msgid "Delete the archive after extracting"
+msgstr "Borrar el archivo comprimido después de extraer"
+
+msgid "TORBOX · READY"
+msgstr "TORBOX · LISTO"
+
+msgid "Finished on Torbox. Starts downloading on its own in {}s unless you choose Later."
+msgstr "Listo en Torbox. La descarga empieza sola en {}s, salvo que elijas Más tarde."
+
+msgid "Held. Start it from the list or the tray menu whenever you like."
+msgstr "En espera. Inícialo desde la lista o el menú de la bandeja cuando quieras."
+
+msgid "Downloading now."
+msgstr "Descargando ahora."
+
+msgid "Later"
+msgstr "Más tarde"
+
+msgid "Start now"
+msgstr "Empezar ahora"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Open Clepsidra"
+msgstr "Abrir Clepsidra"
+
+msgid "Alt speed: on"
+msgstr "Velocidad alternativa: activada"
+
+msgid "Alt speed: off"
+msgstr "Velocidad alternativa: desactivada"
+
+msgid "Pause all"
+msgstr "Pausar todo"
+
+msgid "Resume all"
+msgstr "Reanudar todo"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Add torrent"
+msgstr "Añadir torrent"
+
+msgid "Paste magnet"
+msgstr "Pegar magnet"
+
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgid "Maximize"
+msgstr "Maximizar"
+
+msgid "Filter by name or path"
+msgstr "Filtrar por nombre o carpeta"
+
+msgid "Filter torrents"
+msgstr "Filtrar torrents"
+
+msgid "TRANSFERS"
+msgstr "TRANSFERENCIAS"
+
+msgid "SAVE LOCATIONS"
+msgstr "CARPETAS"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Credits"
+msgstr "Créditos"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+msgid "Limit this torrent"
+msgstr "Limitar este torrent"
+
+msgid "NAME"
+msgstr "NOMBRE"
+
+msgid "PROGRESS"
+msgstr "PROGRESO"
+
+msgid "STATUS"
+msgstr "ESTADO"
+
+msgid "DOWN"
+msgstr "BAJADA"
+
+msgid "UP"
+msgstr "SUBIDA"
+
+msgid "ACTIVITY"
+msgstr "ACTIVIDAD"
+
+msgid "ETA"
+msgstr "FALTA"
+
+msgid "SEED/PEER"
+msgstr "SEED/PEER"
+
+msgid "RATIO"
+msgstr "RATIO"
+
+msgid "TORBOX"
+msgstr "TORBOX"
+
+msgid "EXTRACT"
+msgstr "EXTRAER"
+
+msgid "Nothing matches this filter"
+msgstr "Nada coincide con este filtro"
+
+msgid "No torrents yet"
+msgstr "Todavía no hay torrents"
+
+msgid "Clear the search or pick another filter on the left."
+msgstr "Borra la búsqueda o elige otro filtro a la izquierda."
+
+msgid "Add a .torrent file, paste a magnet link, or click a magnet in your browser."
+msgstr "Añade un archivo .torrent, pega un enlace magnet o haz clic en un magnet en el navegador."
+
+msgid "FILES"
+msgstr "ARCHIVOS"
+
+msgid "TRANSFER · LAST 5 MIN"
+msgstr "TRANSFERENCIA · ÚLTIMOS 5 MIN"
+
+msgid "No connected peers right now."
+msgstr "No hay peers conectados ahora."
+
+msgid "DOWNLOAD"
+msgstr "DESCARGA"
+
+msgid "UPLOAD"
+msgstr "SUBIDA"
+
+msgid "This torrent"
+msgstr "Este torrent"
+
+msgid "Download limit"
+msgstr "Límite de descarga"
+
+msgid "Upload limit"
+msgstr "Límite de subida"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Applies to this Torbox download, under the global limit in Settings."
+msgstr "Se aplica a esta descarga de Torbox, dentro del límite global de Ajustes."
+
+msgid "Applies on top of the global and alt-speed limits in Settings. Changing it briefly restarts the torrent."
+msgstr "Se suma a los límites global y alternativo de Ajustes. Cambiarlo reinicia el torrent un momento."
+
+msgid "General"
+msgstr "General"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "Peers"
+msgstr "Peers"
+
+msgid "Trackers"
+msgstr "Trackers"
+
+msgid "Speed limit"
+msgstr "Límite de velocidad"
+
+msgid "Select a torrent to see its details."
+msgstr "Selecciona un torrent para ver sus detalles."
+
+msgid "Alt speed"
+msgstr "Velocidad alternativa"
+
+msgid "ALT SPEED ON"
+msgstr "VEL. ALTERNATIVA ACTIVADA"
+
+msgid "ALT SPEED OFF"
+msgstr "VEL. ALTERNATIVA DESACTIVADA"
+
+msgid "version {} · Windows"
+msgstr "versión {} · Windows"
+
+msgid "MADE BY"
+msgstr "HECHO POR"
+
+msgid "Named after the clepsydra, the ancient water clock that measured time by a steady, exact flow."
+msgstr "El nombre viene de la clepsidra, el antiguo reloj de agua que medía el tiempo con un flujo constante y exacto."
+
+msgid "Built in Rust · librqbit · Slint"
+msgstr "Hecho en Rust · librqbit · Slint"
+
+msgid "Remove this torrent?"
+msgstr "¿Quitar este torrent?"
+
+msgid "Remove and delete files"
+msgstr "Quitar y borrar los archivos"
+
+msgid "Remove, keep files"
+msgstr "Quitar, conservar los archivos"
+
+msgid "Paste a magnet link"
+msgstr "Pega un enlace magnet"
+
+msgid "magnet:?xt=urn:btih:…"
+msgstr "magnet:?xt=urn:btih:…"
+
+msgid "Magnet link"
+msgstr "Enlace magnet"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Dismiss"
+msgstr "Descartar"
+
+msgid "Ready to use as installed. Change only what you need."
+msgstr "Listo para usar tal cual. Cambia solo lo que necesites."
+
+msgid "Restore defaults"
+msgstr "Restaurar valores"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "FOLDERS"
+msgstr "CARPETAS"
+
+msgid "Save downloads to"
+msgstr "Guardar descargas en"
+
+msgid "Watch folder"
+msgstr "Carpeta vigilada"
+
+msgid "Off"
+msgstr "Desactivada"
+
+msgid "New .torrent files dropped in the watch folder are added automatically."
+msgstr "Los archivos .torrent que pongas en la carpeta vigilada se añaden solos."
+
+msgid "SPEED LIMITS"
+msgstr "LÍMITES DE VELOCIDAD"
+
+msgid "Normal download limit"
+msgstr "Límite normal de descarga"
+
+msgid "Normal upload limit"
+msgstr "Límite normal de subida"
+
+msgid "Alt download limit"
+msgstr "Límite alternativo de descarga"
+
+msgid "Alt upload limit"
+msgstr "Límite alternativo de subida"
+
+msgid "Type Unlimited (or 0) for no limit. Alt speed is toggled from the status bar or the tray menu; each torrent can also have its own limit."
+msgstr "Escribe Sin límite (o 0) para no limitar. La velocidad alternativa se activa desde la barra de estado o el menú de la bandeja; cada torrent también puede tener su propio límite."
+
+msgid "WHEN A TORRENT FINISHES"
+msgstr "CUANDO TERMINE UN TORRENT"
+
+msgid "Keep seeding until"
+msgstr "Seguir compartiendo hasta"
+
+msgid "Seed ratio"
+msgstr "Ratio de seed"
+
+msgid "ratio, then stop (0 = keep seeding)"
+msgstr "de ratio, luego parar (0 = compartir siempre)"
+
+msgid "CONNECTION"
+msgstr "CONEXIÓN"
+
+msgid "Listening port"
+msgstr "Puerto de escucha"
+
+msgid "TCP and uTP · UPnP on · takes effect after restart"
+msgstr "TCP y uTP · UPnP activado · se aplica al reiniciar"
+
+msgid "API key"
+msgstr "Clave de la API"
+
+msgid "Paste the key from torbox.app › Settings"
+msgstr "Pega la clave de torbox.app › Settings"
+
+msgid "Torbox API key"
+msgstr "Clave de la API de Torbox"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Default answer"
+msgstr "Respuesta por defecto"
+
+msgid "pre-selected in the add dialog"
+msgstr "ya marcada en la ventana de añadir"
+
+msgid "Auto-start after"
+msgstr "Empezar solo tras"
+
+msgid "Countdown seconds"
+msgstr "Segundos de la cuenta atrás"
+
+msgid "seconds, when Torbox finishes"
+msgstr "segundos, cuando Torbox termine"
+
+msgid "Parallel streams"
+msgstr "Conexiones paralelas"
+
+msgid "connections per file (1–64)"
+msgstr "conexiones por archivo (1–64)"
+
+msgid "Remove from Torbox once it’s on this PC"
+msgstr "Quitar de Torbox cuando ya esté en este PC"
+
+msgid "The key is kept in Windows Credential Manager, not in a file."
+msgstr "La clave se guarda en el Administrador de credenciales de Windows, no en un archivo."
+
+msgid "WINDOWS"
+msgstr "WINDOWS"
+
+msgid "Open magnet links with Clepsidra"
+msgstr "Abrir enlaces magnet con Clepsidra"
+
+msgid "Open .torrent files with Clepsidra"
+msgstr "Abrir archivos .torrent con Clepsidra"
+
+msgid "Close button keeps it running in the tray"
+msgstr "El botón cerrar lo mantiene en la bandeja"
+
+msgid "Show live speed in the tray tooltip"
+msgstr "Mostrar la velocidad en la bandeja"
+
+msgid "Start with Windows"
+msgstr "Iniciar con Windows"
+
+msgid "APPEARANCE"
+msgstr "APARIENCIA"
+
+msgid "LANGUAGE"
+msgstr "IDIOMA"
+
+msgid "Unlimited"
+msgstr "Sin límite"
+
+msgid "{} of {}"
+msgstr "{} de {}"
+
+msgid "Peer-to-peer couldn't start ({}). Torbox still works."
+msgstr "El peer-to-peer no pudo iniciar ({}). Torbox sigue funcionando."
+
+msgid "Extracting · {} of {}"
+msgstr "Extrayendo · {} de {}"
+
+msgid "Finishing up"
+msgstr "Terminando"
+
+msgid "Error · {}"
+msgstr "Error · {}"
+
+msgid "Fetching metadata"
+msgstr "Obteniendo metadatos"
+
+msgid "Checking files"
+msgstr "Comprobando archivos"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Seeding"
+msgstr "Compartiendo"
+
+msgid "Looking for peers"
+msgstr "Buscando peers"
+
+msgid "Downloading"
+msgstr "Descargando"
+
+msgid "Fetching metadata…"
+msgstr "Obteniendo metadatos…"
+
+msgid "Sending to Torbox"
+msgstr "Enviando a Torbox"
+
+msgid "Waiting on Torbox · caching"
+msgstr "Esperando a Torbox · en caché"
+
+msgid "Ready on Torbox"
+msgstr "Listo en Torbox"
+
+msgid "Ready on Torbox · held"
+msgstr "Listo en Torbox · en espera"
+
+msgid "Torbox · HTTP × {} streams"
+msgstr "Torbox · HTTP × {} conexiones"
+
+msgid "Extracting"
+msgstr "Extrayendo"
+
+msgid "Completed"
+msgstr "Completado"
+
+msgid "unknown"
+msgstr "desconocido"
+
+msgid "Could not finish {}: {}"
+msgstr "No se pudo terminar {}: {}"
+
+msgid "{} nodes"
+msgstr "{} nodos"
+
+msgid "Peer exchange"
+msgstr "Intercambio de peers"
+
+msgid "Enabled"
+msgstr "Activado"
+
+msgid "Announcing"
+msgstr "Anunciando"
+
+msgid "Downloaded"
+msgstr "Descargado"
+
+msgid "Uploaded"
+msgstr "Subido"
+
+msgid "Ratio"
+msgstr "Ratio"
+
+msgid "Down speed"
+msgstr "Vel. de descarga"
+
+msgid "Up speed"
+msgstr "Vel. de subida"
+
+msgid "Connections"
+msgstr "Conexiones"
+
+msgid "{} live · {} queued"
+msgstr "{} activas · {} en cola"
+
+msgid "Seeds"
+msgstr "Seeds"
+
+msgid "Peers seen"
+msgstr "Peers vistos"
+
+msgid "Total size"
+msgstr "Tamaño total"
+
+msgid "Save path"
+msgstr "Carpeta"
+
+msgid "Pieces"
+msgstr "Piezas"
+
+msgid "Added"
+msgstr "Añadido"
+
+msgid "Info hash"
+msgstr "Hash"
+
+msgid "Limit"
+msgstr "Límite"
+
+msgid "Source"
+msgstr "Origen"
+
+msgid "Peer-to-peer"
+msgstr "Peer-to-peer"
+
+msgid "torrent #{}"
+msgstr "torrent n.º {}"
+
+msgid "Streams"
+msgstr "Conexiones"
+
+msgid "Torbox progress"
+msgstr "Progreso en Torbox"
+
+msgid "Torbox speed"
+msgstr "Velocidad en Torbox"
+
+msgid "Remove from Torbox"
+msgstr "Quitar de Torbox"
+
+msgid "Extract"
+msgstr "Extraer"
+
+msgid "No peers answered with the file list yet."
+msgstr "Ningún peer ha respondido con la lista de archivos todavía."
+
+msgid "Could not add {}: {}"
+msgstr "No se pudo añadir {}: {}"
+
+msgid "Torbox key missing"
+msgstr "Falta la clave de Torbox"
+
+msgid "Torbox reports: {}"
+msgstr "Torbox informa: {}"
+
+msgid "Could not remove: {}"
+msgstr "No se pudo quitar: {}"
+
+msgid "At least one file has to stay selected."
+msgstr "Al menos un archivo tiene que seguir seleccionado."
+
+msgid "Could not change files: {}"
+msgstr "No se pudieron cambiar los archivos: {}"
+
+msgid "Could not set the limit: {}"
+msgstr "No se pudo fijar el límite: {}"
+
+msgid "Could not save the key: {}"
+msgstr "No se pudo guardar la clave: {}"
+
+msgid "Torbox disconnected"
+msgstr "Torbox desconectado"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Connected as {}"
+msgstr "Conectado como {}"
+
+msgid "Could not open {}: {}"
+msgstr "No se pudo abrir {}: {}"
+
+msgid "Completed · ratio reached"
+msgstr "Completado · ratio alcanzado"
+
+msgid "When finished"
+msgstr "Al terminar"
+
+msgid "1 torrent · {}"
+msgstr "1 torrent · {}"
+
+msgid "{} torrents · {}"
+msgstr "{} torrents · {}"
+
+msgid "Connected · port {}"
+msgstr "Conectado · puerto {}"
+
+msgid "Peer-to-peer unavailable · see log"
+msgstr "Peer-to-peer no disponible · mira el registro"
+
+msgid "Not listening for peers"
+msgstr "Sin escuchar peers"
+
+msgid "Free on {} {}"
+msgstr "Libre en {} {}"
+
+msgid "Torbox · {} active"
+msgstr "Torbox · {} activos"
+
+msgid "Torbox · offline"
+msgstr "Torbox · sin conexión"
+
+msgid "Torbox · connecting"
+msgstr "Torbox · conectando"
+
+msgid "Torrent files"
+msgstr "Archivos torrent"
+
+msgid "That doesn't look like a magnet link."
+msgstr "Eso no parece un enlace magnet."
+
+msgid "Could not open the folder: {}"
+msgstr "No se pudo abrir la carpeta: {}"
+
+msgid "Limit applied."
+msgstr "Límite aplicado."
+
+msgid "Type a number in MB/s, or Unlimited."
+msgstr "Escribe un número en MB/s, o Sin límite."
+
+msgid "from magnet link"
+msgstr "desde un enlace magnet"
+
+msgid "from .torrent file"
+msgstr "desde un archivo .torrent"
+
+msgid "1 file"
+msgstr "1 archivo"
+
+msgid "{} files"
+msgstr "{} archivos"
+
+msgid "{} total"
+msgstr "{} en total"
+
+msgid "Hash {}…{}"
+msgstr "Hash {}…{}"
+
+msgid "fetching file list from peers…"
+msgstr "obteniendo la lista de archivos de los peers…"
+
+msgid "file list from Torbox"
+msgstr "lista de archivos de Torbox"
+
+msgid "You can add it now: every file will be downloaded, and you can untick files later in the Files tab."
+msgstr "Puedes añadirlo ya: se descargarán todos los archivos y luego puedes desmarcar en la pestaña Archivos."
+
+msgid "You can still add it; the file list appears once peers answer."
+msgstr "Aún puedes añadirlo; la lista aparece cuando respondan los peers."
+
+msgid "Torbox not connected"
+msgstr "Torbox no conectado"
+
+msgid "Add your API key in Settings to use Torbox."
+msgstr "Añade tu clave de la API en Ajustes para usar Torbox."
+
+msgid "Peer-to-peer download"
+msgstr "Descarga peer-to-peer"
+
+msgid "Downloads straight from the swarm, like any torrent."
+msgstr "Descarga directamente del swarm, como cualquier torrent."
+
+msgid "Cached on Torbox"
+msgstr "Ya está en la caché de Torbox"
+
+msgid "Starts right away over HTTP with up to {} parallel streams."
+msgstr "Empieza al momento por HTTP con hasta {} conexiones paralelas."
+
+msgid "Not cached on Torbox yet"
+msgstr "Todavía no está en la caché de Torbox"
+
+msgid "Torbox fetches it first and the torrent waits here. When Torbox is done you get a prompt, and it starts on its own after {} seconds."
+msgstr "Torbox lo descarga primero y el torrent espera aquí. Cuando Torbox termine, verás un aviso y la descarga empezará sola tras {} segundos."
+
+msgid "Couldn't check Torbox"
+msgstr "No se pudo consultar Torbox"
+
+msgid "Checking Torbox…"
+msgstr "Consultando Torbox…"
+
+msgid "Looking up whether Torbox already has it."
+msgstr "Comprobando si Torbox ya lo tiene."
+
+msgid "All files"
+msgstr "Todos los archivos"
+
+msgid "Selected {} of {} · 1 file"
+msgstr "Seleccionado {} de {} · 1 archivo"
+
+msgid "Selected {} of {} · {} files"
+msgstr "Seleccionado {} de {} · {} archivos"
+
+msgid "{} free"
+msgstr "{} libres"
+
+msgid "Check “{}”: it should be a number."
+msgstr "Revisa “{}”: tiene que ser un número."
+
+msgid "Can't use that download folder: {}"
+msgstr "No se puede usar esa carpeta de descarga: {}"
+
+msgid "Settings saved."
+msgstr "Ajustes guardados."
+
+msgid "Checking…"
+msgstr "Comprobando…"
+
+msgid "Add · download from Torbox"
+msgstr "Añadir · descargar de Torbox"
+
+msgid "Add · send to Torbox"
+msgstr "Añadir · enviar a Torbox"
+
+msgid "Not connected"
+msgstr "No conectado"
+
+msgid "Key saved"
+msgstr "Clave guardada"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Torbox"
+msgstr "Torbox"
+
+msgid "Errored"
+msgstr "Con error"
+
+msgid "Normal download"
+msgstr "Descarga normal"
+
+msgid "Normal upload"
+msgstr "Subida normal"
+
+msgid "Alt download"
+msgstr "Descarga alternativa"
+
+msgid "Alt upload"
+msgstr "Subida alternativa"
+
+msgid "Torbox · HTTP × 16 streams"
+msgstr "Torbox · HTTP × 16 conexiones"
+
+msgid "Extracting · 1 of 2"
+msgstr "Extrayendo · 1 de 2"
+
+msgid "Error · file moved or missing"
+msgstr "Error · archivo movido o ausente"
+
+msgid "DHT {} nodes"
+msgstr "DHT {} nodos"
+
