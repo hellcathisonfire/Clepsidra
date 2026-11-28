@@ -1,5 +1,10 @@
 name: Build
 
+# Every push to main builds Clepsidra.exe. When the version in Cargo.toml has no
+# release yet, the same run publishes one: tag v<version>, notes taken from that
+# version's section in CHANGELOG.md, and the .exe attached. To release, bump the
+# version and add a CHANGELOG section; nothing else to click.
+
 on:
   push:
     branches: [main]
@@ -42,12 +47,49 @@ jobs:
             dist/Clepsidra.exe
             dist/Clepsidra.exe.sha256
 
+      - name: Decide whether to release
+        id: rel
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $tag = "${{ github.ref_name }}"
+          } else {
+            $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+            $tag = "v$version"
+            git ls-remote --exit-code --tags origin "refs/tags/$tag" | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Release $tag already exists; nothing to publish."
+              "publish=false" >> $env:GITHUB_OUTPUT
+              exit 0
+            }
+          }
+          # Notes = this version's section of CHANGELOG.md
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = [array]::IndexOf($lines, "## $tag")
+          $notes = @()
+          if ($start -ge 0) {
+            for ($i = $start + 1; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match '^## ') { break }
+              $notes += $lines[$i]
+            }
+          } else {
+            $notes = @("Clepsidra $tag")
+          }
+          $notes -join "`n" | Out-File dist/RELEASE_NOTES.md -Encoding utf8
+          "publish=true" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          exit 0
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.rel.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: Clepsidra ${{ github.ref_name }}
-          generate_release_notes: true
+          tag_name: ${{ steps.rel.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Clepsidra ${{ steps.rel.outputs.tag }}
+          body_path: dist/RELEASE_NOTES.md
+          make_latest: true
           files: |
             dist/Clepsidra.exe
             dist/Clepsidra-windows-x64.zip

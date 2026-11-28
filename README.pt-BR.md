@@ -155,7 +155,7 @@ cargo build --release
 
 Ou dê dois cliques no **`build.bat`**: ele confere se o Rust está instalado e coloca o `Clepsidra.exe` em `dist\`.
 
-Todo push na `main` é compilado pelo [GitHub Actions](.github/workflows/build.yml); publicar uma release `v*` gera os arquivos para download.
+Todo push na `main` é compilado pelo [GitHub Actions](.github/workflows/build.yml). Para lançar uma versão, aumente o `version` no `Cargo.toml` e adicione uma seção no [`CHANGELOG.md`](CHANGELOG.md): a compilação publica a release, as notas e o `.exe` sozinha.
 
 ### Traduções
 
