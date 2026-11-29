@@ -278,12 +278,12 @@ async fn fetch_to(http: &reqwest::Client, url: &str, dest: &Path) -> anyhow::Res
     if let Some(p) = dest.parent() {
         tokio::fs::create_dir_all(p).await?;
     }
-    let resp = http.get(url).send().await?.error_for_status()?;
+    let resp = http.get(url).send().await.and_then(|r| r.error_for_status()).map_err(|e| e.without_url())?;
     let tmp = dest.with_extension("download");
     let mut f = tokio::fs::File::create(&tmp).await?;
     let mut s = resp.bytes_stream();
     while let Some(b) = s.next().await {
-        f.write_all(&b?).await?;
+        f.write_all(&b.map_err(|e| e.without_url())?).await?;
     }
     f.flush().await?;
     drop(f);
@@ -373,7 +373,7 @@ pub async fn cobalt(http: &reqwest::Client, server: &str, key: Option<&str>, url
     if let Some(k) = key {
         req = req.header("Authorization", format!("Api-Key {k}"));
     }
-    let v: Value = req.send().await.context("your cobalt server didn't answer")?.json().await?;
+    let v: Value = req.send().await.map_err(|e| e.without_url()).context("your cobalt server didn't answer")?.json().await.map_err(|e| e.without_url())?;
     match v["status"].as_str() {
         Some("tunnel") | Some("redirect") => Ok(CobaltLink {
             url: v["url"].as_str().context("no link in cobalt's answer")?.to_string(),

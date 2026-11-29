@@ -104,6 +104,7 @@ pub struct WebState {
     /// URLs the user handed back to the browser.
     pub given_back: Mutex<HashSet<String>>,
     pub browser_seen: Mutex<Option<(String, Instant)>>,
+    pub pair_asked: Mutex<HashMap<String, Instant>>,
     pub ytdlp_version: Mutex<Option<String>>,
 }
 
@@ -126,6 +127,7 @@ impl WebState {
             toasts: Default::default(),
             given_back: Default::default(),
             browser_seen: Default::default(),
+            pair_asked: Default::default(),
             ytdlp_version: Default::default(),
         }
     }
@@ -254,6 +256,7 @@ impl Manager {
             ToastKind::Failed => (t("FAILED"), t("Retry"), Some(t("Dismiss"))),
             ToastKind::Nothing => (t("NONE"), t("OK"), None),
             ToastKind::Done => (t("DONE"), t("Open folder"), Some(t("Dismiss"))),
+            ToastKind::Pair => (t("BROWSER"), t("Allow"), Some(t("Don't allow"))),
         };
         self.emit(UiEvent::Toast(Toast { id, kind, item, cap, title, body, thumb, primary, secondary }));
         id
@@ -281,6 +284,13 @@ impl Manager {
                 let _ = open::that_detached(&url);
             }
             (ToastKind::Checking, true, Some(uid)) => self.web_remove(uid, false),
+            (ToastKind::Pair, true, _) => {
+                let mut c = self.config();
+                if !c.bridge_clients.contains(&url) {
+                    c.bridge_clients.push(url.clone());
+                    self.apply_config(c);
+                }
+            }
             (ToastKind::Failed, true, Some(uid)) => self.web_retry(uid),
             (ToastKind::Done, true, Some(uid)) => {
                 if let Some(i) = self.web().item(uid) {
@@ -377,7 +387,7 @@ impl Manager {
                 req = req.header(reqwest::header::REFERER, r);
             }
             let name = classify::file_name_from_url(&url).unwrap_or_else(|| "download.torrent".into());
-            match req.send().await.and_then(|r| r.error_for_status()) {
+            match req.send().await.and_then(|r| r.error_for_status()).map_err(|e| e.without_url()) {
                 Ok(r) => match r.bytes().await {
                     Ok(b) if b.starts_with(b"d") => {
                         m.toast(ToastKind::Torrent, None, &url, tf("Torrent · {}", &[&from]), name.clone(), t("Opened straight in the add dialog, so you don't download the .torrent and open it again."));
@@ -948,6 +958,31 @@ impl Manager {
 }
 
 impl Manager {
+    /// An extension we don't know yet asked to connect: ask the user.
+    pub(crate) fn ask_pairing(&self, id: &str, browser: &str) {
+        {
+            let mut asked = self.web.pair_asked.lock();
+            if asked.get(id).is_some_and(|t| t.elapsed() < Duration::from_secs(45)) {
+                return;
+            }
+            asked.insert(id.to_string(), Instant::now());
+        }
+        self.toast(
+            ToastKind::Pair,
+            None,
+            id,
+            tf("Browser extension · {}", &[&browser]),
+            t("Connect this browser to Clepsidra?"),
+            t("Its downloads will come to Clepsidra. Only allow it if you just added the Clepsidra extension."),
+        );
+    }
+
+    pub fn forget_browsers(&self) {
+        let mut c = self.config();
+        c.bridge_clients.clear();
+        self.apply_config(c);
+    }
+
     /// Sample Afluente items for the preview mode (CLEPSIDRA_DEMO=1).
     pub(crate) fn seed_demo_web(self: &Arc<Self>) {
         let base = now();

@@ -60,7 +60,7 @@ impl Manager {
             if url.starts_with("magnet:") {
                 return Ok(Source::Magnet(url.clone()));
             }
-            let b = self.http.get(url).send().await?.error_for_status()?.bytes().await?;
+            let b = self.http.get(url).send().await.and_then(|r| r.error_for_status()).map_err(|e| e.without_url())?.bytes().await.map_err(|e| e.without_url())?;
             if b.starts_with(b"d") {
                 let name = format!("{}.torrent", crate::manager::sanitize_name(&v.raw_title));
                 return Ok(Source::File { name, bytes: Bytes::from(b.to_vec()) });

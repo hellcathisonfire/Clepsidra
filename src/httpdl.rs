@@ -127,7 +127,7 @@ async fn probe(client: &reqwest::Client, url: &str) -> Result<Probe, DlError> {
         .header(RANGE, "bytes=0-0")
         .send()
         .await
-        .map_err(|e| DlError::Other(e.into()))?;
+        .map_err(|e| DlError::Other(e.without_url().into()))?;
     match resp.status() {
         StatusCode::PARTIAL_CONTENT => {
             let total = resp
@@ -306,7 +306,7 @@ async fn fetch_range(
         .header(RANGE, format!("bytes={start}-{end}"))
         .send()
         .await
-        .map_err(|e| DlError::Other(e.into()))?;
+        .map_err(|e| DlError::Other(e.without_url().into()))?;
     match resp.status() {
         StatusCode::PARTIAL_CONTENT => {}
         StatusCode::FORBIDDEN | StatusCode::NOT_FOUND | StatusCode::GONE | StatusCode::UNAUTHORIZED => {
@@ -322,7 +322,7 @@ async fn fetch_range(
             file.flush().await?;
             return Err(DlError::Cancelled);
         }
-        let piece = piece.map_err(|e| DlError::Other(e.into()))?;
+        let piece = piece.map_err(|e| DlError::Other(e.without_url().into()))?;
         let take = piece.len().min((end + 1 - pos) as usize);
         job.global_limit.acquire(take).await;
         job.job_limit.acquire(take).await;
@@ -344,7 +344,7 @@ async fn fetch_range(
 /// Fallback for servers without range support: one stream, restarts from zero.
 async fn single_stream(job: &Job<'_>, part: &Path, size: Option<u64>) -> Result<(), DlError> {
     let (_, state_path) = part_paths(job.dest);
-    let resp = job.client.get(job.url).send().await.map_err(|e| DlError::Other(e.into()))?;
+    let resp = job.client.get(job.url).send().await.map_err(|e| DlError::Other(e.without_url().into()))?;
     if !resp.status().is_success() {
         if matches!(resp.status(), StatusCode::FORBIDDEN | StatusCode::NOT_FOUND | StatusCode::GONE) {
             return Err(DlError::LinkExpired);
@@ -359,7 +359,7 @@ async fn single_stream(job: &Job<'_>, part: &Path, size: Option<u64>) -> Result<
         if job.ctl.cancel.load(Ordering::Relaxed) {
             return Err(DlError::Cancelled);
         }
-        let piece = piece.map_err(|e| DlError::Other(e.into()))?;
+        let piece = piece.map_err(|e| DlError::Other(e.without_url().into()))?;
         job.global_limit.acquire(piece.len()).await;
         job.job_limit.acquire(piece.len()).await;
         file.write_all(&piece).await?;

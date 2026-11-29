@@ -12,11 +12,13 @@ function setName() {
 }
 
 function render(st, today) {
-  const ok = !!(st && st.ok);
+  const running = !!(st && st.ok);
+  const ok = running && !!st.paired;
   document.body.classList.toggle("on", ok);
   document.body.classList.toggle("off", !ok);
-  $("status").textContent = ok ? "Connected" : "Not running";
-  $("off").hidden = ok;
+  $("status").textContent = ok ? "Connected" : running ? "Waiting for you" : "Not running";
+  $("off").hidden = running;
+  $("pair").hidden = !running || ok;
   $("on").hidden = !ok;
   if (ok && st.data) $("takeover").checked = !!st.data.takeover;
   const site = tab ? host(tab.url) : "";
@@ -62,7 +64,7 @@ async function init() {
 
   const live = await send({ type: "state" });
   render(live, today);
-  if (!live.ok) $("page").hidden = true;
+  if (!live.ok || !live.paired) $("page").hidden = true;
   setInterval(async () => render(await send({ type: "state" }), today), 1500);
 }
 

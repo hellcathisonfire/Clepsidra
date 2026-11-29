@@ -312,7 +312,19 @@ Defina `CLEPSIDRA_LOG=debug` para um log mais detalhado.
 abre a página de extensões do navegador (`helium://extensions`, `chrome://extensions`…). Ligue o **Modo do
 desenvolvedor**, clique em **Carregar sem compactação** e escolha essa pasta. As mesmas pastas vão anexadas a cada
 release como `clepsidra-extension-chromium.zip` e `clepsidra-extension-firefox.zip`. A extensão só conversa com
-`127.0.0.1`, e o app só responde a extensões, nunca a páginas da web.
+`127.0.0.1`. Na primeira vez, o Clepsidra pergunta (numa notificação pequena) se você quer **Permitir** aquele
+navegador; até você permitir, ele não responde nada. Páginas da web e outras extensões não conseguem falar com ele.
+**Desconectar todos os navegadores**, na mesma página, desfaz isso.
+</details>
+
+<details>
+<summary><b>O que continua privado?</b></summary>
+
+- Sua **chave da API do Torbox** e a **chave do cobalt** ficam no Gerenciador de Credenciais do Windows, nunca em arquivo, log ou no repositório.
+- Mensagens de erro de rede e logs nunca incluem endereços, então uma chave que viaja num link não aparece num print ou num relatório de bug.
+- Os **cookies** que a extensão manda para um download ficam só na memória, para aquele download, e nunca são gravados em disco.
+- **Texto copiado** que não é link é ignorado e nunca guardado; links são comparados por impressão digital, não armazenados.
+- As buscas vão direto do seu PC para as fontes que você escolheu. Não existe servidor do Clepsidra, conta nem telemetria.
 </details>
 
 <details>

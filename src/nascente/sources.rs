@@ -108,9 +108,11 @@ async fn internet_archive(def: &SourceDef, query: &str) -> anyhow::Result<Vec<Hi
         ])
         .send()
         .await
+        .map_err(|e| e.without_url())
         .context("Internet Archive didn't answer")?
         .json()
         .await
+        .map_err(|e| e.without_url())
         .context("unexpected answer from Internet Archive")?;
     let docs = resp["response"]["docs"].as_array().cloned().unwrap_or_default();
     Ok(docs
@@ -163,7 +165,7 @@ async fn torznab(def: &SourceDef, url: &str, api_key: &str, query: &str) -> anyh
             qp.append_pair("apikey", api_key);
         }
     }
-    let body = http().get(u).send().await.context("the Torznab server didn't answer")?.text().await?;
+    let body = http().get(u).send().await.map_err(|e| e.without_url()).context("the Torznab server didn't answer")?.text().await.map_err(|e| e.without_url())?;
     parse_torznab(&body, def)
 }
 
@@ -258,7 +260,7 @@ async fn torbox_search(def: &SourceDef, key: &str, query: &str) -> anyhow::Resul
     let mut u = url::Url::parse("https://search-api.torbox.app/torrents/search/").unwrap();
     u.path_segments_mut().map_err(|_| anyhow::anyhow!("bad url"))?.pop_if_empty().push(query);
     u.query_pairs_mut().append_pair("metadata", "false").append_pair("check_cache", "true");
-    let v: Value = http().get(u).bearer_auth(key).send().await.context("Torbox Search didn't answer")?.json().await?;
+    let v: Value = http().get(u).bearer_auth(key).send().await.map_err(|e| e.without_url()).context("Torbox Search didn't answer")?.json().await.map_err(|e| e.without_url())?;
     let list = v["data"]["torrents"].as_array().cloned().unwrap_or_default();
     Ok(list
         .into_iter()

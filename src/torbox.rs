@@ -116,6 +116,7 @@ impl Torbox {
         let body: Value = resp
             .json()
             .await
+            .map_err(|e| e.without_url())
             .with_context(|| format!("Torbox answered HTTP {status} without JSON"))?;
         if body.get("success").and_then(Value::as_bool) == Some(true) {
             Ok(body.get("data").cloned().unwrap_or(Value::Null))
@@ -137,6 +138,7 @@ impl Torbox {
             .query(query)
             .send()
             .await
+            .map_err(|e| e.without_url())
             .context("could not reach Torbox")?;
         Self::unwrap(resp).await
     }
@@ -232,6 +234,7 @@ impl Torbox {
             .multipart(form)
             .send()
             .await
+            .map_err(|e| e.without_url())
             .context("could not reach Torbox")?;
         let d = Self::unwrap(resp).await?;
         Ok(Created {
@@ -312,7 +315,8 @@ impl Torbox {
             .bearer_auth(&self.key)
             .json(&serde_json::json!({ "torrent_id": torrent_id, "operation": "delete" }))
             .send()
-            .await?;
+            .await
+            .map_err(|e| e.without_url())?;
         Self::unwrap(resp).await.map(|_| ())
     }
 }

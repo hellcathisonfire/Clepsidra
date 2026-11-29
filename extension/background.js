@@ -6,7 +6,21 @@ const MEDIA_HOSTS = ["youtube.com", "youtu.be", "x.com", "twitter.com", "reddit.
   "tiktok.com", "vimeo.com", "twitch.tv", "soundcloud.com", "bandcamp.com", "dailymotion.com", "bsky.app",
   "facebook.com", "streamable.com", "bilibili.com"];
 
-let state = { ok: false, at: 0, data: null };
+let state = { ok: false, paired: false, at: 0, data: null };
+let cid = null;
+
+// A random id for this browser, approved once in Clepsidra. Other extensions
+// can't read it, so they can't talk to Clepsidra in our name.
+async function clientId() {
+  if (cid) return cid;
+  const { id } = await chrome.storage.local.get("id");
+  if (id) return (cid = id);
+  const b = new Uint8Array(24);
+  crypto.getRandomValues(b);
+  cid = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  await chrome.storage.local.set({ id: cid });
+  return cid;
+}
 let altUntil = 0;
 const passThrough = new Set();
 
@@ -28,10 +42,11 @@ async function call(path, body) {
   try {
     const r = await fetch(API + path, {
       method: body ? "POST" : "GET",
-      headers: { "Content-Type": "application/json", "X-Clepsidra": "1" },
+      headers: { "Content-Type": "application/json", "X-Clepsidra": "1", "X-Clepsidra-Id": await clientId() },
       body: body ? JSON.stringify({ browser: browserName(), ...body }) : undefined,
       signal: ctl.signal,
     });
+    if (r.status === 401) return { paired: false };
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
   } finally {
@@ -42,9 +57,15 @@ async function call(path, body) {
 async function ping() {
   try {
     const d = await call("/v1/ping?browser=" + encodeURIComponent(browserName()));
-    state = { ok: true, at: Date.now(), data: d };
+    if (d.paired) {
+      state = { ok: true, paired: true, at: Date.now(), data: d };
+    } else {
+      // Running, but this browser isn't approved yet: ask (Clepsidra shows a notification).
+      try { await call("/v1/pair", {}); } catch (_) {}
+      state = { ok: true, paired: false, at: Date.now(), data: null };
+    }
   } catch (_) {
-    state = { ok: false, at: Date.now(), data: state.data };
+    state = { ok: false, paired: false, at: Date.now(), data: null };
   }
   chrome.storage.local.set({ last: state });
   badge();
@@ -53,7 +74,7 @@ async function ping() {
 
 function badge() {
   try {
-    chrome.action.setBadgeText({ text: state.ok ? "" : "off" });
+    chrome.action.setBadgeText({ text: state.ok && state.paired ? "" : state.ok ? "?" : "off" });
     chrome.action.setBadgeBackgroundColor({ color: "#4A4D54" });
   } catch (_) {}
 }
@@ -94,7 +115,7 @@ async function handle(item) {
   if (passThrough.has(url)) { passThrough.delete(url); return false; }
   if (Date.now() < altUntil) return false;
   const st = state.ok && Date.now() - state.at < 15000 ? state : await ping();
-  if (!st.ok || !st.data || !st.data.takeover) return false;
+  if (!st.ok || !st.paired || !st.data || !st.data.takeover) return false;
   const { local } = await chrome.storage.local.get("local");
   const localExcluded = (local && local.excluded) || [];
   if (excluded([...(st.data.excluded || []), ...localExcluded], url, item.referrer)) return false;

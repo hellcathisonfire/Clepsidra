@@ -2,6 +2,20 @@
 
 All notable changes to Clepsidra. Each version's section becomes its GitHub release notes.
 
+## v1.0.1
+
+**Hydrogen** · privacy hardening.
+
+- **The browser extension has to be approved once.** The first time a browser connects, Clepsidra shows a small notification: **Allow** or **Don't allow**. Until then it answers nothing, so no other extension (or web page) can send downloads to Clepsidra or see what you downloaded. **Settings → Afluente → Disconnect all browsers** takes it back.
+- **No keys in error messages or logs.** Network errors no longer include the address they failed on, so a Torbox key carried in a download link can never show up on screen, in a screenshot or in the log.
+- Update the extension too: the new one is inside the app (**Settings → Afluente → Reinstall**) and attached below.
+
+### 🇧🇷 Em português
+
+- **A extensão precisa ser aprovada uma vez**: na primeira conexão, o Clepsidra mostra uma notificação com **Permitir** / **Não permitir**. Até lá ele não responde nada.
+- **Nenhuma chave em mensagens de erro ou logs.**
+- Atualize a extensão também (**Configurações → Afluente → Reinstalar**).
+
 ## v1.0.0
 
 **Hydrogen** · the first big one. Clepsidra now searches, and takes care of every download, not just torrents.

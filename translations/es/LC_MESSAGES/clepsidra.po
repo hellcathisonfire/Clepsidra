@@ -1608,3 +1608,27 @@ msgstr "Códec"
 msgid "HDR"
 msgstr "HDR"
 
+msgid "BROWSER"
+msgstr "NAVEGADOR"
+
+msgid "Allow"
+msgstr "Permitir"
+
+msgid "Don't allow"
+msgstr "No permitir"
+
+msgid "Browser extension · {}"
+msgstr "Extensión del navegador · {}"
+
+msgid "Connect this browser to Clepsidra?"
+msgstr "¿Conectar este navegador a Clepsidra?"
+
+msgid "Its downloads will come to Clepsidra. Only allow it if you just added the Clepsidra extension."
+msgstr "Sus descargas llegarán a Clepsidra. Permítelo solo si acabas de añadir la extensión de Clepsidra."
+
+msgid "Disconnect all browsers"
+msgstr "Desconectar todos los navegadores"
+
+msgid "Browsers disconnected. Each one will ask again before sending downloads."
+msgstr "Navegadores desconectados. Cada uno pedirá permiso otra vez antes de enviar descargas."
+

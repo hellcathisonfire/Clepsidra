@@ -311,7 +311,19 @@ Set `CLEPSIDRA_LOG=debug` for a more detailed log.
 the browser's extensions page (`helium://extensions`, `chrome://extensions`…). Turn on **Developer mode**, click
 **Load unpacked** and pick that folder. The same folders are attached to each release as
 `clepsidra-extension-chromium.zip` and `clepsidra-extension-firefox.zip`. The extension only ever talks to
-`127.0.0.1`; the app answers browser extensions only, never web pages.
+`127.0.0.1`. The first time, Clepsidra asks you (a small notification) to **Allow** that browser; until you do,
+it answers nothing. Web pages and other extensions can't talk to it. **Disconnect all browsers** in the same
+settings page takes that back.
+</details>
+
+<details>
+<summary><b>What stays private?</b></summary>
+
+- Your **Torbox API key** and **cobalt key** live in Windows Credential Manager, never in a file, a log or the repository.
+- Network error messages and logs never include addresses, so a key that travels in a link can't end up in a screenshot or a bug report.
+- **Cookies** the extension sends for a download are kept in memory only, for that download, and never written to disk.
+- **Copied text** that isn't a link is ignored and never kept; links are compared by fingerprint, not stored.
+- Searches go straight from your PC to the sources you chose. There's no Clepsidra server, no account, no telemetry.
 </details>
 
 <details>

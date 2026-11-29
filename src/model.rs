@@ -258,6 +258,8 @@ pub enum ToastKind {
     Failed,
     Nothing,
     Done,
+    /// A browser extension asks to connect.
+    Pair,
 }
 
 impl ToastKind {
@@ -266,7 +268,7 @@ impl ToastKind {
         match self {
             ToastKind::Video | ToastKind::Audio | ToastKind::File | ToastKind::Done => "ok",
             ToastKind::Browser => "info",
-            ToastKind::Torrent => "text",
+            ToastKind::Torrent | ToastKind::Pair => "text",
             ToastKind::Checking => "mute",
             ToastKind::Failed => "err",
             ToastKind::Nothing => "warn",

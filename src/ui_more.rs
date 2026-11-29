@@ -676,7 +676,8 @@ fn browser_rows(m: &Arc<Manager>) -> Vec<BrowserRow> {
     crate::platform::browsers()
         .into_iter()
         .map(|(name, page, _)| {
-            let on = connected.as_deref().is_some_and(|c| c.eq_ignore_ascii_case(&name)) || (crate::demo::enabled() && name == "Helium");
+            let on = (!m.config().bridge_clients.is_empty() && connected.as_deref().is_some_and(|c| c.eq_ignore_ascii_case(&name)))
+                || (crate::demo::enabled() && name == "Helium");
             BrowserRow {
                 status: ss(if on { t("Connected · taking over downloads") } else { t("Found · extension not added") }),
                 action: ss(if on { t("Reinstall") } else { t("Add extension") }),
@@ -952,6 +953,10 @@ pub(crate) fn wire(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>)
                 });
             }
         });
+    }));
+    app.on_s_forget_browsers(weak!(win, m, st, |w, m, st| {
+        m.forget_browsers();
+        notice(&w, t("Browsers disconnected. Each one will ask again before sending downloads."));
     }));
     app.on_s_update_ytdlp(weak!(win, m, st, |w, m, st| {
         m.refresh_tools(true);

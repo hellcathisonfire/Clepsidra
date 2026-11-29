@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clepsidra",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sends your downloads to Clepsidra, at full speed. .torrent links open in its add dialog. Made by Hellcath.",
   "permissions": ["downloads", "cookies", "storage", "tabs"],
   "host_permissions": ["<all_urls>"],

@@ -477,6 +477,16 @@ Section {
                                     clicked => { App.s-add-extension(b.name); }
                                 }
                             }
+                            HorizontalLayout {
+                                alignment: start;
+                                Btn {
+                                    h: 26px;
+                                    font-size: 12px;
+                                    ghost: true;
+                                    text: @tr("Disconnect all browsers");
+                                    clicked => { App.s-forget-browsers(); }
+                                }
+                            }
                             if App.s-browsers.length == 0: Note { text: @tr("No supported browser found. Helium, Chrome, Edge, Brave, Vivaldi, Opera and Firefox are supported."); }
                             Note { text: @tr("Also works in any other Chromium browser. “Add extension” saves it to a folder and opens the browser's extensions page: turn on Developer mode, then “Load unpacked” and pick that folder."); }
                         }

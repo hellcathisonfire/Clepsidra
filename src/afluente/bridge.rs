@@ -1,6 +1,9 @@
 //! The local bridge the browser extension talks to: 127.0.0.1 only, and only
 //! answers browser extensions (web pages can't reach it, because every call
 //! needs a custom header that pages can't send without a preflight we refuse).
+//! Each extension also has to be approved once by the user: it sends a random
+//! id of its own, and nothing but a bare "are you there?" is answered until
+//! that id is allowed. Other extensions can't read that id.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -50,6 +53,7 @@ async fn serve(sock: TcpStream, m: Arc<Manager>) -> anyhow::Result<()> {
     let path = parts.next().unwrap_or("").to_string();
     let mut origin = String::new();
     let mut marker = false;
+    let mut client = String::new();
     let mut len = 0usize;
     loop {
         let mut h = String::new();
@@ -61,6 +65,7 @@ async fn serve(sock: TcpStream, m: Arc<Manager>) -> anyhow::Result<()> {
             match k.as_str() {
                 "origin" => origin = v.to_string(),
                 "x-clepsidra" => marker = v == "1",
+                "x-clepsidra-id" => client = v.chars().filter(|c| c.is_ascii_alphanumeric()).take(64).collect(),
                 "content-length" => len = v.parse().unwrap_or(0).min(256 * 1024),
                 _ => {}
             }
@@ -76,7 +81,7 @@ async fn serve(sock: TcpStream, m: Arc<Manager>) -> anyhow::Result<()> {
     // origin, from a background worker in some browsers) are fine.
     let origin_ok = origin.is_empty() || allowed_origin(&origin);
     let cors = if origin_ok && !origin.is_empty() {
-        format!("Access-Control-Allow-Origin: {origin}\r\nAccess-Control-Allow-Headers: content-type, x-clepsidra\r\nAccess-Control-Allow-Methods: GET, POST\r\nVary: Origin\r\n")
+        format!("Access-Control-Allow-Origin: {origin}\r\nAccess-Control-Allow-Headers: content-type, x-clepsidra, x-clepsidra-id\r\nAccess-Control-Allow-Methods: GET, POST\r\nVary: Origin\r\n")
     } else {
         String::new()
     };
@@ -89,7 +94,19 @@ async fn serve(sock: TcpStream, m: Arc<Manager>) -> anyhow::Result<()> {
         ("403 Forbidden", json!({"error": "forbidden"}))
     } else {
         let v: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
-        handle(&m, &method, &path, v).await
+        let paired = client.len() >= 16 && m.config().bridge_clients.iter().any(|c| c == &client);
+        if paired {
+            handle(&m, &method, &path, v).await
+        } else if path.starts_with("/v1/ping") || path == "/v1/pair" {
+            // Unknown extension: say we're here, ask the user, share nothing else.
+            if client.len() >= 16 && path == "/v1/pair" {
+                let browser = s(&v, "browser").unwrap_or_else(|| "browser".into());
+                m.ask_pairing(&client, &browser);
+            }
+            ("200 OK", json!({"app": "clepsidra", "paired": false}))
+        } else {
+            ("401 Unauthorized", json!({"error": "not_paired"}))
+        }
     };
     let body = serde_json::to_vec(&out)?;
     sock.write_all(
@@ -125,6 +142,7 @@ async fn handle(m: &Arc<Manager>, method: &str, path: &str, v: Value) -> (&'stat
                 "200 OK",
                 json!({
                     "app": "clepsidra",
+                    "paired": true,
                     "version": env!("CARGO_PKG_VERSION"),
                     "codename": crate::CODENAME,
                     "takeover": cfg.browser_takeover,
@@ -190,6 +208,7 @@ async fn handle(m: &Arc<Manager>, method: &str, path: &str, v: Value) -> (&'stat
             }
             None => ("400 Bad Request", json!({"ok": false})),
         },
+        "/v1/pair" => ("200 OK", json!({"paired": true})),
         "/v1/show" => {
             m.emit_show();
             ("200 OK", json!({"ok": true}))
