@@ -1011,12 +1011,6 @@ msgstr "Onde a Nascente procura. Tudo roda deste PC; nada passa por um servidor 
 msgid "BUILT IN"
 msgstr "INCLUÍDO"
 
-msgid "ADD A TORZNAB SOURCE"
-msgstr "ADICIONAR UMA FONTE TORZNAB"
-
-msgid "Jackett and Prowlarr give every site you use a Torznab address. Copy it from their dashboard (with its API key) and paste it here."
-msgstr "O Jackett e o Prowlarr dão um endereço Torznab para cada site que você usa. Copie do painel deles (com a chave de API) e cole aqui."
-
 msgid "Name (optional), e.g. Prowlarr"
 msgstr "Nome (opcional), ex.: Prowlarr"
 
@@ -1028,9 +1022,6 @@ msgstr "Endereço Torznab"
 
 msgid "Add source"
 msgstr "Adicionar fonte"
-
-msgid "Clepsidra doesn't come with torrent sites built in. Internet Archive is included because everything there is free to share. Torbox Search is used only when you connect Torbox."
-msgstr "A Clepsidra não vem com sites de torrent embutidos. O Internet Archive está incluído porque tudo lá é livre para compartilhar. A Busca do Torbox só é usada quando você conecta o Torbox."
 
 msgid "Afluente"
 msgstr "Afluente"
@@ -1187,9 +1178,6 @@ msgstr "horas, enquanto a Clepsidra estiver aberta"
 
 msgid "SOURCES"
 msgstr "FONTES"
-
-msgid "Internet Archive is built in. Add Jackett or Prowlarr (Torznab) addresses to search the sites you use. Torbox Search joins in when Torbox is connected."
-msgstr "O Internet Archive vem incluído. Adicione endereços do Jackett ou Prowlarr (Torznab) para buscar nos sites que você usa. A Busca do Torbox entra quando o Torbox está conectado."
 
 msgid "Manage sources"
 msgstr "Gerenciar fontes"
@@ -1542,9 +1530,6 @@ msgstr "ainda não verificado"
 msgid "checked {}"
 msgstr "verificado {}"
 
-msgid "connect Torbox to use"
-msgstr "conecte o Torbox para usar"
-
 msgid "{} results last time"
 msgstr "{} resultados da última vez"
 
@@ -1568,9 +1553,6 @@ msgstr "Adicionar extensão"
 
 msgid "Checking now…"
 msgstr "Verificando agora…"
-
-msgid "That Torznab address isn't valid."
-msgstr "Esse endereço Torznab não é válido."
 
 msgid "Source added. It's used from the next search."
 msgstr "Fonte adicionada. Ela entra a partir da próxima busca."
@@ -1631,4 +1613,34 @@ msgstr "Desconectar todos os navegadores"
 
 msgid "Browsers disconnected. Each one will ask again before sending downloads."
 msgstr "Navegadores desconectados. Cada um vai pedir de novo antes de enviar downloads."
+
+msgid "Built in: Internet Archive, Torrentio and Knaben. Turn off any you don't want. With Torbox connected, results it already has are marked ⚡ Instant."
+msgstr "Incluídos: Internet Archive, Torrentio e Knaben. Desligue os que não quiser. Com o Torbox conectado, os resultados que ele já tem aparecem como ⚡ Instantâneo."
+
+msgid "Built in: Internet Archive, Torrentio and Knaben. Add Jackett or Prowlarr (Torznab) addresses or other Stremio addons in Sources. With Torbox connected, results it already has are marked ⚡ Instant."
+msgstr "Incluídos: Internet Archive, Torrentio e Knaben. Adicione endereços do Jackett ou Prowlarr (Torznab) ou outros addons do Stremio em Fontes. Com o Torbox conectado, os resultados que ele já tem aparecem como ⚡ Instantâneo."
+
+msgid "ADD A SOURCE"
+msgstr "ADICIONAR UMA FONTE"
+
+msgid "Torznab"
+msgstr "Torznab"
+
+msgid "Stremio addon"
+msgstr "Addon do Stremio"
+
+msgid "Jackett and Prowlarr give every site you use a Torznab address (Bitsearch, 1337x, Nyaa…). Copy it from their dashboard (with its API key) and paste it here."
+msgstr "O Jackett e o Prowlarr dão um endereço Torznab para cada site que você usa (Bitsearch, 1337x, Nyaa…). Copie do painel deles (com a chave de API) e cole aqui."
+
+msgid "Paste an addon address, like your personal Debrid Media Manager addon (debridmediamanager.com/stremio), Comet or MediaFusion. Only torrent results are used."
+msgstr "Cole o endereço de um addon, como o seu addon pessoal do Debrid Media Manager (debridmediamanager.com/stremio), Comet ou MediaFusion. Só os resultados de torrent são usados."
+
+msgid "Addon address"
+msgstr "Endereço do addon"
+
+msgid "That address isn't valid."
+msgstr "Esse endereço não é válido."
+
+msgid "the addon didn't answer"
+msgstr "o addon não respondeu"
 

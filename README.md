@@ -146,11 +146,16 @@ a film, a video packed inside a password-protected `.rar`.
 </tr>
 </table>
 
-**Where it searches.** Clepsidra doesn't ship with torrent sites. Built in is the
-[Internet Archive](https://archive.org), where everything is free to share. Add your own
-**Jackett** or **Prowlarr** (Torznab) addresses in **Sources** to search the sites you use; **Torbox Search**
-joins in when you've connected Torbox, and marks what's ⚡ Instant. Searches run from your PC only:
-there's no Clepsidra server.
+**Where it searches.** Built in, each can be turned off in **Sources**:
+
+- [Internet Archive](https://archive.org): public-domain and freely licensed films, music and software.
+- [Torrentio](https://torrentio.strem.fun), the community Stremio addon: films and shows, found by title through Stremio's own catalog.
+- [Knaben](https://knaben.org): one search across many public trackers.
+
+You can add more: **Jackett** or **Prowlarr** (Torznab) addresses for any site they support (Bitsearch, 1337x, Nyaa…),
+and any **Stremio addon** address, such as your personal [Debrid Media Manager](https://debridmediamanager.com) addon,
+Comet or MediaFusion. With Torbox connected, results it already has are marked ⚡ Instant. Searches run from
+your PC only: there's no Clepsidra server.
 
 ## Afluente · browser, videos, copied links
 
@@ -329,8 +334,9 @@ settings page takes that back.
 <details>
 <summary><b>Does Nascente come with torrent sites?</b></summary>
 
-No. It searches the Internet Archive out of the box, plus whatever you add: your own Jackett or Prowlarr, and
-Torbox Search if you use Torbox. What you search for and download is up to you.
+Out of the box it searches the Internet Archive, Torrentio and Knaben; any of them can be turned off in
+**Sources**. Torbox's separate Search API was retired by Torbox in 2026, so it's no longer a source; ⚡ Instant
+still works through your Torbox key. What you search for and download is up to you.
 </details>
 
 <details>

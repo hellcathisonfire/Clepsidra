@@ -1033,7 +1033,8 @@ export component SourcesView inherits Reveal {
             ListView {
                 horizontal-stretch: 1;
                 for s in App.sources: Rectangle {
-                    height: 70px;
+                    height: s.ok || s.status == "" ? 70px : 86px;
+                    animate height { duration: 240ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
                     HorizontalLayout {
                         padding-left: 24px;
                         padding-right: 24px;
@@ -1068,8 +1069,15 @@ export component SourcesView inherits Reveal {
                                 color: Theme.mute;
                                 overflow: elide;
                             }
+                            if !s.ok && s.status != "": Text {
+                                text: s.status;
+                                font-family: Theme.mono;
+                                font-size: 11.5px;
+                                color: Theme.err;
+                                overflow: elide;
+                            }
                         }
-                        if s.status != "": HorizontalLayout {
+                        if s.ok && s.status != "": HorizontalLayout {
                             spacing: 6px;
                             Dot {
                                 y: (parent.height - self.height) / 2;
@@ -1100,9 +1108,17 @@ export component SourcesView inherits Reveal {
                 padding: 24px;
                 spacing: 12px;
                 alignment: start;
-                Cap { text: @tr("ADD A TORZNAB SOURCE"); }
+                Cap { text: @tr("ADD A SOURCE"); }
+                Choice {
+                    w: 332px;
+                    items: [@tr("Torznab"), @tr("Stremio addon")];
+                    selected: App.tz-kind;
+                    picked(i) => { App.tz-kind = i; }
+                }
                 Text {
-                    text: @tr("Jackett and Prowlarr give every site you use a Torznab address. Copy it from their dashboard (with its API key) and paste it here.");
+                    text: App.tz-kind == 0
+                        ? @tr("Jackett and Prowlarr give every site you use a Torznab address (Bitsearch, 1337x, Nyaa…). Copy it from their dashboard (with its API key) and paste it here.")
+                        : @tr("Paste an addon address, like your personal Debrid Media Manager addon (debridmediamanager.com/stremio), Comet or MediaFusion. Only torrent results are used.");
                     color: Theme.mute;
                     font-size: 12px;
                     wrap: word-wrap;
@@ -1114,11 +1130,11 @@ export component SourcesView inherits Reveal {
                 }
                 Field {
                     mono: true;
-                    placeholder: "http://127.0.0.1:9696/1/api";
-                    label: @tr("Torznab address");
+                    placeholder: App.tz-kind == 0 ? "http://127.0.0.1:9696/1/api" : "https://…/manifest.json";
+                    label: App.tz-kind == 0 ? @tr("Torznab address") : @tr("Addon address");
                     text <=> App.tz-url;
                 }
-                Field {
+                if App.tz-kind == 0: Field {
                     mono: true;
                     password: true;
                     placeholder: @tr("API key");
@@ -1137,7 +1153,7 @@ export component SourcesView inherits Reveal {
                 }
                 Rectangle { height: 8px; }
                 Text {
-                    text: @tr("Clepsidra doesn't come with torrent sites built in. Internet Archive is included because everything there is free to share. Torbox Search is used only when you connect Torbox.");
+                    text: @tr("Built in: Internet Archive, Torrentio and Knaben. Turn off any you don't want. With Torbox connected, results it already has are marked ⚡ Instant.");
                     color: Theme.mute;
                     font-size: 12px;
                     wrap: word-wrap;

@@ -146,11 +146,16 @@ filme, um vídeo dentro de um `.rar` com senha.
 </tr>
 </table>
 
-**Onde ela busca.** O Clepsidra não vem com sites de torrent. Já vem incluído o
-[Internet Archive](https://archive.org), onde tudo é livre para compartilhar. Adicione seus próprios endereços
-do **Jackett** ou **Prowlarr** (Torznab) em **Fontes** para buscar nos sites que você usa; a **Busca do Torbox**
-entra quando o Torbox está conectado e marca o que é ⚡ Instantâneo. As buscas rodam só do seu PC:
-não existe servidor do Clepsidra.
+**Onde ela busca.** Já vêm incluídos, e cada um pode ser desligado em **Fontes**:
+
+- [Internet Archive](https://archive.org): filmes, músicas e softwares em domínio público ou de licença livre.
+- [Torrentio](https://torrentio.strem.fun), o addon comunitário do Stremio: filmes e séries, achados pelo título no catálogo do próprio Stremio.
+- [Knaben](https://knaben.org): uma busca só em vários trackers públicos.
+
+Dá para adicionar mais: endereços do **Jackett** ou **Prowlarr** (Torznab) para qualquer site que eles suportam
+(Bitsearch, 1337x, Nyaa…) e o endereço de qualquer **addon do Stremio**, como o seu addon pessoal do
+[Debrid Media Manager](https://debridmediamanager.com), Comet ou MediaFusion. Com o Torbox conectado, os resultados
+que ele já tem aparecem como ⚡ Instantâneo. As buscas rodam só do seu PC: não existe servidor do Clepsidra.
 
 ## Afluente · navegador, vídeos e links copiados
 
@@ -330,8 +335,9 @@ navegador; até você permitir, ele não responde nada. Páginas da web e outras
 <details>
 <summary><b>A Nascente vem com sites de torrent?</b></summary>
 
-Não. Ela busca no Internet Archive de fábrica, mais o que você adicionar: seu próprio Jackett ou Prowlarr, e a
-Busca do Torbox se você usa o Torbox. O que você busca e baixa é por sua conta.
+De fábrica ela busca no Internet Archive, no Torrentio e no Knaben; qualquer um pode ser desligado em **Fontes**.
+A API de busca separada do Torbox foi desativada pelo próprio Torbox em 2026, então não é mais uma fonte; o
+⚡ Instantâneo continua funcionando pela sua chave do Torbox. O que você busca e baixa é por sua conta.
 </details>
 
 <details>

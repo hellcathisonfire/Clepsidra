@@ -1011,12 +1011,6 @@ msgstr "Dónde busca Nascente. Todo se ejecuta desde este PC; nada pasa por un s
 msgid "BUILT IN"
 msgstr "INCLUIDO"
 
-msgid "ADD A TORZNAB SOURCE"
-msgstr "AÑADIR UNA FUENTE TORZNAB"
-
-msgid "Jackett and Prowlarr give every site you use a Torznab address. Copy it from their dashboard (with its API key) and paste it here."
-msgstr "Jackett y Prowlarr dan una dirección Torznab a cada sitio que usas. Cópiala de su panel (con su clave API) y pégala aquí."
-
 msgid "Name (optional), e.g. Prowlarr"
 msgstr "Nombre (opcional), p. ej. Prowlarr"
 
@@ -1028,9 +1022,6 @@ msgstr "Dirección Torznab"
 
 msgid "Add source"
 msgstr "Añadir fuente"
-
-msgid "Clepsidra doesn't come with torrent sites built in. Internet Archive is included because everything there is free to share. Torbox Search is used only when you connect Torbox."
-msgstr "Clepsidra no trae sitios de torrents incluidos. Internet Archive está porque todo lo que hay ahí se puede compartir libremente. La Búsqueda de Torbox solo se usa cuando conectas Torbox."
 
 msgid "Afluente"
 msgstr "Afluente"
@@ -1187,9 +1178,6 @@ msgstr "horas, mientras Clepsidra esté abierta"
 
 msgid "SOURCES"
 msgstr "FUENTES"
-
-msgid "Internet Archive is built in. Add Jackett or Prowlarr (Torznab) addresses to search the sites you use. Torbox Search joins in when Torbox is connected."
-msgstr "Internet Archive viene incluido. Añade direcciones de Jackett o Prowlarr (Torznab) para buscar en los sitios que usas. La Búsqueda de Torbox se suma cuando Torbox está conectado."
 
 msgid "Manage sources"
 msgstr "Gestionar fuentes"
@@ -1542,9 +1530,6 @@ msgstr "aún sin comprobar"
 msgid "checked {}"
 msgstr "comprobado {}"
 
-msgid "connect Torbox to use"
-msgstr "conecta Torbox para usarlo"
-
 msgid "{} results last time"
 msgstr "{} resultados la última vez"
 
@@ -1568,9 +1553,6 @@ msgstr "Añadir extensión"
 
 msgid "Checking now…"
 msgstr "Comprobando ahora…"
-
-msgid "That Torznab address isn't valid."
-msgstr "Esa dirección Torznab no es válida."
 
 msgid "Source added. It's used from the next search."
 msgstr "Fuente añadida. Se usa desde la próxima búsqueda."
@@ -1631,4 +1613,34 @@ msgstr "Desconectar todos los navegadores"
 
 msgid "Browsers disconnected. Each one will ask again before sending downloads."
 msgstr "Navegadores desconectados. Cada uno pedirá permiso otra vez antes de enviar descargas."
+
+msgid "Built in: Internet Archive, Torrentio and Knaben. Turn off any you don't want. With Torbox connected, results it already has are marked ⚡ Instant."
+msgstr "Incluidos: Internet Archive, Torrentio y Knaben. Desactiva los que no quieras. Con Torbox conectado, los resultados que ya tiene se marcan como ⚡ Instantáneo."
+
+msgid "Built in: Internet Archive, Torrentio and Knaben. Add Jackett or Prowlarr (Torznab) addresses or other Stremio addons in Sources. With Torbox connected, results it already has are marked ⚡ Instant."
+msgstr "Incluidos: Internet Archive, Torrentio y Knaben. Añade direcciones de Jackett o Prowlarr (Torznab) u otros addons de Stremio en Fuentes. Con Torbox conectado, los resultados que ya tiene se marcan como ⚡ Instantáneo."
+
+msgid "ADD A SOURCE"
+msgstr "AÑADIR UNA FUENTE"
+
+msgid "Torznab"
+msgstr "Torznab"
+
+msgid "Stremio addon"
+msgstr "Addon de Stremio"
+
+msgid "Jackett and Prowlarr give every site you use a Torznab address (Bitsearch, 1337x, Nyaa…). Copy it from their dashboard (with its API key) and paste it here."
+msgstr "Jackett y Prowlarr dan una dirección Torznab a cada sitio que usas (Bitsearch, 1337x, Nyaa…). Cópiala de su panel (con su clave API) y pégala aquí."
+
+msgid "Paste an addon address, like your personal Debrid Media Manager addon (debridmediamanager.com/stremio), Comet or MediaFusion. Only torrent results are used."
+msgstr "Pega la dirección de un addon, como tu addon personal de Debrid Media Manager (debridmediamanager.com/stremio), Comet o MediaFusion. Solo se usan los resultados de torrent."
+
+msgid "Addon address"
+msgstr "Dirección del addon"
+
+msgid "That address isn't valid."
+msgstr "Esa dirección no es válida."
+
+msgid "the addon didn't answer"
+msgstr "el addon no respondió"
 

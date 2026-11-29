@@ -188,7 +188,7 @@ fn render_results(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) 
                 name: ss(&x.name),
                 info: ss(match &x.found {
                     Ok(n) => format!("{n} · {:.1} s", x.ms as f64 / 1000.0),
-                    Err(e) => e.chars().take(40).collect(),
+                    Err(e) => e.chars().take(60).collect(),
                 }),
                 ok: x.found.is_ok(),
             })
@@ -628,7 +628,6 @@ pub(crate) fn refresh(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState
             .collect();
         sync(app.get_waits(), rows, |mm| app.set_waits(mm));
         let last = m.last_results();
-        let tb = m.snapshot().torbox.configured;
         let rows: Vec<SourceRow> = m
             .nascente
             .sources
@@ -637,10 +636,9 @@ pub(crate) fn refresh(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState
             .map(|s| {
                 let run = last.as_ref().and_then(|r| r.runs.iter().find(|x| x.id == s.id).cloned());
                 let (status, ok) = match (&s.kind, run) {
-                    (crate::nascente::sources::SourceKind::TorboxSearch, _) if !tb => (t("connect Torbox to use"), false),
                     (_, Some(r)) => match r.found {
                         Ok(n) => (tf("{} results last time", &[&n]), true),
-                        Err(e) => (e.chars().take(36).collect(), false),
+                        Err(e) => (e.chars().take(200).collect(), false),
                     },
                     _ => (String::new(), true),
                 };
@@ -875,11 +873,17 @@ pub(crate) fn wire(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>)
     app.on_source_add(weak!(win, m, st, |w, m, st| {
         let app = w.global::<App>();
         let url = app.get_tz_url().trim().to_string();
-        if url::Url::parse(&url).is_err() {
-            notice(&w, t("That Torznab address isn't valid."));
+        let stremio = app.get_tz_kind() == 1;
+        let check = if stremio { crate::nascente::sources::stremio_base(&url) } else { url.clone() };
+        if url::Url::parse(&check).is_err() {
+            notice(&w, t("That address isn't valid."));
             return;
         }
-        m.nascente.add_torznab(app.get_tz_name().to_string(), url, app.get_tz_key().trim().to_string());
+        if stremio {
+            m.nascente.add_stremio(app.get_tz_name().to_string(), url);
+        } else {
+            m.nascente.add_torznab(app.get_tz_name().to_string(), url, app.get_tz_key().trim().to_string());
+        }
         app.set_tz_name(ss(""));
         app.set_tz_url(ss(""));
         app.set_tz_key(ss(""));

@@ -1343,14 +1343,6 @@
   "INCLUÍDO",
   "INCLUIDO"
  ],
- "ADD A TORZNAB SOURCE": [
-  "ADICIONAR UMA FONTE TORZNAB",
-  "AÑADIR UNA FUENTE TORZNAB"
- ],
- "Jackett and Prowlarr give every site you use a Torznab address. Copy it from their dashboard (with its API key) and paste it here.": [
-  "O Jackett e o Prowlarr dão um endereço Torznab para cada site que você usa. Copie do painel deles (com a chave de API) e cole aqui.",
-  "Jackett y Prowlarr dan una dirección Torznab a cada sitio que usas. Cópiala de su panel (con su clave API) y pégala aquí."
- ],
  "Name (optional), e.g. Prowlarr": [
   "Nome (opcional), ex.: Prowlarr",
   "Nombre (opcional), p. ej. Prowlarr"
@@ -1366,10 +1358,6 @@
  "Add source": [
   "Adicionar fonte",
   "Añadir fuente"
- ],
- "Clepsidra doesn't come with torrent sites built in. Internet Archive is included because everything there is free to share. Torbox Search is used only when you connect Torbox.": [
-  "A Clepsidra não vem com sites de torrent embutidos. O Internet Archive está incluído porque tudo lá é livre para compartilhar. A Busca do Torbox só é usada quando você conecta o Torbox.",
-  "Clepsidra no trae sitios de torrents incluidos. Internet Archive está porque todo lo que hay ahí se puede compartir libremente. La Búsqueda de Torbox solo se usa cuando conectas Torbox."
  ],
  "Afluente": [
   "Afluente",
@@ -1578,10 +1566,6 @@
  "SOURCES": [
   "FONTES",
   "FUENTES"
- ],
- "Internet Archive is built in. Add Jackett or Prowlarr (Torznab) addresses to search the sites you use. Torbox Search joins in when Torbox is connected.": [
-  "O Internet Archive vem incluído. Adicione endereços do Jackett ou Prowlarr (Torznab) para buscar nos sites que você usa. A Busca do Torbox entra quando o Torbox está conectado.",
-  "Internet Archive viene incluido. Añade direcciones de Jackett o Prowlarr (Torznab) para buscar en los sitios que usas. La Búsqueda de Torbox se suma cuando Torbox está conectado."
  ],
  "Manage sources": [
   "Gerenciar fontes",
@@ -2051,10 +2035,6 @@
   "verificado {}",
   "comprobado {}"
  ],
- "connect Torbox to use": [
-  "conecte o Torbox para usar",
-  "conecta Torbox para usarlo"
- ],
  "{} results last time": [
   "{} resultados da última vez",
   "{} resultados la última vez"
@@ -2086,10 +2066,6 @@
  "Checking now…": [
   "Verificando agora…",
   "Comprobando ahora…"
- ],
- "That Torznab address isn't valid.": [
-  "Esse endereço Torznab não é válido.",
-  "Esa dirección Torznab no es válida."
  ],
  "Source added. It's used from the next search.": [
   "Fonte adicionada. Ela entra a partir da próxima busca.",
@@ -2170,5 +2146,45 @@
  "Browsers disconnected. Each one will ask again before sending downloads.": [
   "Navegadores desconectados. Cada um vai pedir de novo antes de enviar downloads.",
   "Navegadores desconectados. Cada uno pedirá permiso otra vez antes de enviar descargas."
+ ],
+ "Built in: Internet Archive, Torrentio and Knaben. Turn off any you don't want. With Torbox connected, results it already has are marked ⚡ Instant.": [
+  "Incluídos: Internet Archive, Torrentio e Knaben. Desligue os que não quiser. Com o Torbox conectado, os resultados que ele já tem aparecem como ⚡ Instantâneo.",
+  "Incluidos: Internet Archive, Torrentio y Knaben. Desactiva los que no quieras. Con Torbox conectado, los resultados que ya tiene se marcan como ⚡ Instantáneo."
+ ],
+ "Built in: Internet Archive, Torrentio and Knaben. Add Jackett or Prowlarr (Torznab) addresses or other Stremio addons in Sources. With Torbox connected, results it already has are marked ⚡ Instant.": [
+  "Incluídos: Internet Archive, Torrentio e Knaben. Adicione endereços do Jackett ou Prowlarr (Torznab) ou outros addons do Stremio em Fontes. Com o Torbox conectado, os resultados que ele já tem aparecem como ⚡ Instantâneo.",
+  "Incluidos: Internet Archive, Torrentio y Knaben. Añade direcciones de Jackett o Prowlarr (Torznab) u otros addons de Stremio en Fuentes. Con Torbox conectado, los resultados que ya tiene se marcan como ⚡ Instantáneo."
+ ],
+ "ADD A SOURCE": [
+  "ADICIONAR UMA FONTE",
+  "AÑADIR UNA FUENTE"
+ ],
+ "Torznab": [
+  "Torznab",
+  "Torznab"
+ ],
+ "Stremio addon": [
+  "Addon do Stremio",
+  "Addon de Stremio"
+ ],
+ "Jackett and Prowlarr give every site you use a Torznab address (Bitsearch, 1337x, Nyaa…). Copy it from their dashboard (with its API key) and paste it here.": [
+  "O Jackett e o Prowlarr dão um endereço Torznab para cada site que você usa (Bitsearch, 1337x, Nyaa…). Copie do painel deles (com a chave de API) e cole aqui.",
+  "Jackett y Prowlarr dan una dirección Torznab a cada sitio que usas (Bitsearch, 1337x, Nyaa…). Cópiala de su panel (con su clave API) y pégala aquí."
+ ],
+ "Paste an addon address, like your personal Debrid Media Manager addon (debridmediamanager.com/stremio), Comet or MediaFusion. Only torrent results are used.": [
+  "Cole o endereço de um addon, como o seu addon pessoal do Debrid Media Manager (debridmediamanager.com/stremio), Comet ou MediaFusion. Só os resultados de torrent são usados.",
+  "Pega la dirección de un addon, como tu addon personal de Debrid Media Manager (debridmediamanager.com/stremio), Comet o MediaFusion. Solo se usan los resultados de torrent."
+ ],
+ "Addon address": [
+  "Endereço do addon",
+  "Dirección del addon"
+ ],
+ "That address isn't valid.": [
+  "Esse endereço não é válido.",
+  "Esa dirección no es válida."
+ ],
+ "the addon didn't answer": [
+  "o addon não respondeu",
+  "el addon no respondió"
  ]
 }

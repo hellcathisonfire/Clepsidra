@@ -2,7 +2,8 @@
 //!
 //! - Internet Archive: built in, public-domain and freely licensed material.
 //! - Torznab: any Jackett / Prowlarr (or other Torznab) address the user adds.
-//! - Torbox Search: only when the user has connected Torbox.
+//! (Torbox's separate Search API was retired in 2026; ⚡ Instant still comes
+//! from the main Torbox API's cache check, see `Nascente::search`.)
 
 use std::time::Duration;
 
@@ -15,6 +16,13 @@ use serde_json::Value;
 pub enum SourceKind {
     InternetArchive,
     Torznab { url: String, api_key: String },
+    /// A Stremio stream addon (Torrentio, a personal Debrid Media Manager
+    /// addon, Comet…). Searched by IMDb id, found through Cinemeta.
+    Stremio { url: String },
+    /// Knaben, a public search engine over many trackers (JSON API).
+    Knaben,
+    /// Retired by Torbox (search-api.torbox.app no longer exists). Kept only so
+    /// older saved source lists still load; it is dropped on load.
     TorboxSearch,
 }
 
@@ -32,18 +40,21 @@ impl SourceDef {
         match &self.kind {
             SourceKind::InternetArchive => "archive.org · public domain films, music, software".into(),
             SourceKind::Torznab { url, .. } => format!("Torznab · {}", url.split('?').next().unwrap_or(url)),
-            SourceKind::TorboxSearch => "Uses your Torbox key · adds ⚡ Instant".into(),
+            SourceKind::TorboxSearch => "Retired by Torbox".into(),
+            SourceKind::Stremio { url } => format!("Stremio addon · {}", stremio_base(url).trim_start_matches("https://").split('/').next().unwrap_or(url)),
+            SourceKind::Knaben => "knaben.org · searches many public trackers at once".into(),
         }
     }
     pub fn builtin(&self) -> bool {
-        matches!(self.kind, SourceKind::InternetArchive)
+        matches!(self.kind, SourceKind::InternetArchive | SourceKind::Knaben) || self.id == "torrentio"
     }
 }
 
 pub fn default_sources() -> Vec<SourceDef> {
     vec![
         SourceDef { id: "ia".into(), name: "Internet Archive".into(), kind: SourceKind::InternetArchive, enabled: true },
-        SourceDef { id: "torbox".into(), name: "Torbox Search".into(), kind: SourceKind::TorboxSearch, enabled: true },
+        SourceDef { id: "torrentio".into(), name: "Torrentio".into(), kind: SourceKind::Stremio { url: TORRENTIO.into() }, enabled: true },
+        SourceDef { id: "knaben".into(), name: "Knaben".into(), kind: SourceKind::Knaben, enabled: true },
     ]
 }
 
@@ -75,14 +86,13 @@ fn http() -> reqwest::Client {
         .unwrap_or_default()
 }
 
-pub async fn search(def: &SourceDef, query: &str, torbox_key: Option<&str>) -> anyhow::Result<Vec<Hit>> {
+pub async fn search(def: &SourceDef, query: &str, _torbox_key: Option<&str>) -> anyhow::Result<Vec<Hit>> {
     match &def.kind {
         SourceKind::InternetArchive => internet_archive(def, query).await,
         SourceKind::Torznab { url, api_key } => torznab(def, url, api_key, query).await,
-        SourceKind::TorboxSearch => match torbox_key {
-            Some(k) => torbox_search(def, k, query).await,
-            None => bail!("Torbox isn't connected"),
-        },
+        SourceKind::TorboxSearch => bail!("Torbox retired this search service"),
+        SourceKind::Stremio { url } => stremio(def, url, query).await,
+        SourceKind::Knaben => knaben(def, query).await,
     }
 }
 
@@ -256,32 +266,204 @@ pub fn parse_torznab(xml: &str, def: &SourceDef) -> anyhow::Result<Vec<Hit>> {
     Ok(out)
 }
 
-async fn torbox_search(def: &SourceDef, key: &str, query: &str) -> anyhow::Result<Vec<Hit>> {
-    let mut u = url::Url::parse("https://search-api.torbox.app/torrents/search/").unwrap();
-    u.path_segments_mut().map_err(|_| anyhow::anyhow!("bad url"))?.pop_if_empty().push(query);
-    u.query_pairs_mut().append_pair("metadata", "false").append_pair("check_cache", "true");
-    let v: Value = http().get(u).bearer_auth(key).send().await.map_err(|e| e.without_url()).context("Torbox Search didn't answer")?.json().await.map_err(|e| e.without_url())?;
-    let list = v["data"]["torrents"].as_array().cloned().unwrap_or_default();
-    Ok(list
+pub const TORRENTIO: &str = "https://torrentio.strem.fun";
+
+/// An addon address as people copy it (often ending in /manifest.json) → its base.
+pub fn stremio_base(url: &str) -> String {
+    let u = url.trim().trim_end_matches('/');
+    let u = u.strip_suffix("/manifest.json").unwrap_or(u);
+    let u = if u.starts_with("stremio://") { format!("https://{}", &u[10..]) } else { u.to_string() };
+    u.trim_end_matches('/').to_string()
+}
+
+/// Parse "1.45 GB" / "820 MB" into bytes.
+fn parse_size(s: &str) -> Option<u64> {
+    let mut it = s.split_whitespace();
+    let n: f64 = it.next()?.replace(',', ".").parse().ok()?;
+    let mul = match it.next()?.to_ascii_uppercase().as_str() {
+        "TB" | "TIB" => 1e12,
+        "GB" | "GIB" => 1e9,
+        "MB" | "MIB" => 1e6,
+        "KB" | "KIB" => 1e3,
+        _ => return None,
+    };
+    Some((n * mul) as u64)
+}
+
+/// The IMDb ids Cinemeta (Stremio's own catalog) finds for a query.
+async fn cinemeta(query: &str) -> anyhow::Result<Vec<(String, &'static str, String, Option<u16>)>> {
+    let p = super::parse::parse(query);
+    let title = if p.title.is_empty() { query.trim().to_string() } else { p.title.clone() };
+    let types: &[&'static str] = if p.season.is_some() || p.episode.is_some() { &["series"] } else { &["movie", "series"] };
+    let mut out = Vec::new();
+    for ty in types {
+        let mut u = url::Url::parse("https://v3-cinemeta.strem.io/catalog/").unwrap();
+        u.path_segments_mut().map_err(|_| anyhow::anyhow!("bad url"))?.pop_if_empty().push(ty).push("top").push(&format!("search={title}.json"));
+        let v: Value = match http().get(u).send().await.map_err(|e| e.without_url()) {
+            Ok(r) => r.json().await.map_err(|e| e.without_url()).unwrap_or(Value::Null),
+            Err(_) => continue,
+        };
+        for m in v["metas"].as_array().cloned().unwrap_or_default().into_iter().take(4) {
+            let Some(id) = m["id"].as_str().filter(|i| i.starts_with("tt")).map(str::to_owned) else { continue };
+            let name = m["name"].as_str().unwrap_or_default().to_string();
+            let year = m["releaseInfo"].as_str().and_then(|y| y.get(..4)).and_then(|y| y.parse().ok()).or_else(|| m["year"].as_u64().map(|y| y as u16));
+            if super::parse::title_match(&title, &name) < 0.6 {
+                continue;
+            }
+            if let (Some(a), Some(b)) = (p.year, year) {
+                if ty == &"movie" && a != b {
+                    continue;
+                }
+            }
+            out.push((id, *ty, name, year));
+        }
+    }
+    Ok(out)
+}
+
+async fn stremio(def: &SourceDef, url: &str, query: &str) -> anyhow::Result<Vec<Hit>> {
+    let base = stremio_base(url);
+    let p = super::parse::parse(query);
+    let found = cinemeta(query).await?;
+    if found.is_empty() {
+        return Ok(vec![]);
+    }
+    let mut hits = Vec::new();
+    for (id, ty, _name, _year) in found.into_iter().take(2) {
+        let path = if ty == "series" {
+            format!("{base}/stream/series/{id}:{}:{}.json", p.season.unwrap_or(1), p.episode.unwrap_or(1))
+        } else {
+            format!("{base}/stream/movie/{id}.json")
+        };
+        let v: Value = http()
+            .get(&path)
+            .send()
+            .await
+            .and_then(|r| r.error_for_status())
+            .map_err(|e| e.without_url())
+            .context("the addon didn't answer")?
+            .json()
+            .await
+            .map_err(|e| e.without_url())?;
+        hits.extend(parse_stremio(&v, def));
+    }
+    Ok(hits)
+}
+
+/// Stremio streams → hits. Only torrent streams (with an info hash) are used.
+pub fn parse_stremio(v: &Value, def: &SourceDef) -> Vec<Hit> {
+    v["streams"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
         .into_iter()
-        .filter_map(|t| {
-            let hash = t["hash"].as_str()?.to_ascii_lowercase();
-            let title = t["raw_title"].as_str().or_else(|| t["title"].as_str())?.to_string();
-            let tracker = t["tracker"].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
+        .filter_map(|s| {
+            let hash = s["infoHash"].as_str().filter(|h| h.len() == 40)?.to_ascii_lowercase();
+            let text = s["title"].as_str().or_else(|| s["description"].as_str()).unwrap_or_default();
+            let mut lines = text.lines();
+            let title = lines
+                .next()
+                .map(str::trim)
+                .filter(|l| !l.is_empty())
+                .map(str::to_owned)
+                .or_else(|| s["behaviorHints"]["filename"].as_str().map(str::to_owned))?;
+            let (mut seeds, mut size, mut site) = (None, 0u64, None);
+            for l in text.lines() {
+                if let Some(i) = l.find('👤') {
+                    seeds = l[i + '👤'.len_utf8()..].split_whitespace().next().and_then(|n| n.parse().ok());
+                }
+                if let Some(i) = l.find('💾') {
+                    let rest: String = l[i + '💾'.len_utf8()..].split('⚙').next().unwrap_or("").trim().to_string();
+                    size = parse_size(&rest).unwrap_or(0);
+                }
+                if let Some(i) = l.find('⚙') {
+                    let rest = l[i + '⚙'.len_utf8()..].trim_start_matches('\u{fe0f}').trim();
+                    if !rest.is_empty() {
+                        site = Some(rest.to_string());
+                    }
+                }
+            }
+            if size == 0 {
+                size = s["behaviorHints"]["videoSize"].as_u64().unwrap_or(0);
+            }
+            let dn: String = title.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-').collect();
             Some(Hit {
                 title,
-                size: as_u64(&t["size"]).unwrap_or(0),
-                seeds: as_u64(&t["last_known_seeders"]).map(|v| v as u32),
-                peers: as_u64(&t["last_known_peers"]).map(|v| v as u32),
-                magnet: t["magnet"].as_str().filter(|m| m.starts_with("magnet:")).map(str::to_owned),
+                size,
+                seeds,
+                peers: None,
+                magnet: Some(format!("magnet:?xt=urn:btih:{hash}&dn={dn}")),
                 info_hash: Some(hash),
-                site: tracker.unwrap_or_else(|| def.name.clone()),
+                site: match site {
+                    Some(s) => format!("{} · {s}", def.name),
+                    None => def.name.clone(),
+                },
                 source_id: def.id.clone(),
-                cached: t["cached"].as_bool(),
                 ..Default::default()
             })
         })
-        .collect())
+        .collect()
+}
+
+async fn knaben(def: &SourceDef, query: &str) -> anyhow::Result<Vec<Hit>> {
+    let body = serde_json::json!({
+        "search_type": "100%",
+        "search_field": "title",
+        "query": query.trim(),
+        "order_by": "seeders",
+        "order_direction": "desc",
+        "from": 0,
+        "size": 60,
+        "hide_unsafe": true,
+        "hide_xxx": true,
+    });
+    let v: Value = http()
+        .post("https://api.knaben.org/v1")
+        .json(&body)
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .map_err(|e| e.without_url())
+        .context("Knaben didn't answer")?
+        .json()
+        .await
+        .map_err(|e| e.without_url())?;
+    Ok(parse_knaben(&v, def))
+}
+
+pub fn parse_knaben(v: &Value, def: &SourceDef) -> Vec<Hit> {
+    v["hits"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|h| {
+            let title = h["title"].as_str()?.to_string();
+            let magnet = h["magnetUrl"].as_str().filter(|m| m.starts_with("magnet:")).map(str::to_owned);
+            let hash = h["hash"].as_str().filter(|x| x.len() == 40).map(|x| x.to_ascii_lowercase()).or_else(|| magnet.as_deref().and_then(hash_from_magnet));
+            let torrent_url = h["link"].as_str().filter(|l| l.starts_with("http") && l.contains(".torrent")).map(str::to_owned);
+            if hash.is_none() && magnet.is_none() && torrent_url.is_none() {
+                return None;
+            }
+            let tracker = h["tracker"].as_str().filter(|t| !t.is_empty());
+            Some(Hit {
+                title,
+                size: as_u64(&h["bytes"]).unwrap_or(0),
+                seeds: as_u64(&h["seeders"]).map(|x| x as u32),
+                peers: as_u64(&h["peers"]).map(|x| x as u32),
+                info_hash: hash,
+                magnet,
+                torrent_url,
+                page_url: h["details"].as_str().map(str::to_owned),
+                site: match tracker {
+                    Some(t) => format!("{} · {t}", def.name),
+                    None => def.name.clone(),
+                },
+                source_id: def.id.clone(),
+                ..Default::default()
+            })
+        })
+        .collect()
 }
 
 pub fn hash_from_magnet(m: &str) -> Option<String> {
@@ -324,13 +506,38 @@ mod tests {
         <link>http://x/dl/1.torrent</link><jackettindexer>Some Indexer</jackettindexer>
         <torznab:attr name="seeders" value="87"/><torznab:attr name="peers" value="90"/>
         <torznab:attr name="infohash" value="ABCDEF0123456789ABCDEF0123456789ABCDEF01"/></item></channel></rss>"#;
-        let def = SourceDef { id: "t".into(), name: "Jackett".into(), kind: SourceKind::TorboxSearch, enabled: true };
+        let def = SourceDef { id: "t".into(), name: "Jackett".into(), kind: SourceKind::InternetArchive, enabled: true };
         let h = parse_torznab(xml, &def).unwrap();
         assert_eq!(h.len(), 1);
         assert_eq!(h[0].seeds, Some(87));
         assert_eq!(h[0].site, "Some Indexer");
         assert_eq!(h[0].info_hash.as_deref(), Some("abcdef0123456789abcdef0123456789abcdef01"));
     }
+    #[test]
+    fn stremio_streams() {
+        let v = serde_json::json!({"streams": [
+            {"name": "Torrentio\n4k HDR", "title": "Nosferatu.1922.2160p.BluRay.x265-GRP\n👤 11 💾 18.79 GB ⚙️ 1337x\nMulti Audio",
+             "infoHash": "ABCDEF0123456789ABCDEF0123456789ABCDEF01", "fileIdx": 0},
+            {"name": "x", "title": "http only", "url": "https://example.org/a.mp4"}
+        ]});
+        let def = SourceDef { id: "torrentio".into(), name: "Torrentio".into(), kind: SourceKind::Stremio { url: TORRENTIO.into() }, enabled: true };
+        let h = parse_stremio(&v, &def);
+        assert_eq!(h.len(), 1);
+        assert_eq!(h[0].seeds, Some(11));
+        assert_eq!(h[0].size, 18_790_000_000);
+        assert_eq!(h[0].site, "Torrentio · 1337x");
+        assert_eq!(h[0].title, "Nosferatu.1922.2160p.BluRay.x265-GRP");
+        assert_eq!(stremio_base("https://torrentio.strem.fun/manifest.json"), TORRENTIO);
+    }
+
+    #[test]
+    fn knaben_hits() {
+        let v = serde_json::json!({"hits": [{"title": "Nosferatu 1922", "hash": "ABCDEF0123456789ABCDEF0123456789ABCDEF01", "bytes": 1500000000u64, "seeders": 40, "peers": 5, "tracker": "Nyaa"}]});
+        let def = SourceDef { id: "knaben".into(), name: "Knaben".into(), kind: SourceKind::Knaben, enabled: true };
+        let h = parse_knaben(&v, &def);
+        assert_eq!((h[0].seeds, h[0].site.as_str()), (Some(40), "Knaben · Nyaa"));
+    }
+
     #[test]
     fn magnet_hashes() {
         assert_eq!(

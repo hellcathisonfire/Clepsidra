@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Clepsidra",
   "short_name": "Clepsidra",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Sends your downloads to Clepsidra, at full speed. .torrent links open in its add dialog. Made by Hellcath.",
   "minimum_chrome_version": "110",
   "permissions": ["downloads", "cookies", "storage", "tabs"],

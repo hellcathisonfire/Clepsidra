@@ -2,6 +2,22 @@
 
 All notable changes to Clepsidra. Each version's section becomes its GitHub release notes.
 
+## v1.0.2
+
+**Hydrogen** · more places to search.
+
+- **Torrentio and Knaben are built in.** Torrentio (the community Stremio addon) finds films and shows by title through Stremio's catalog; Knaben searches many public trackers at once. Both can be turned off in **Sources**.
+- **Add any Stremio addon** in **Sources**: your personal Debrid Media Manager addon, Comet, MediaFusion… Only torrent results are used.
+- **Torbox Search removed.** Torbox retired its separate Search API (`search-api.torbox.app` no longer exists), which caused the *“Torbox Search didn't answer”* error. ⚡ Instant still works through your Torbox key.
+- Sources now show the full error under their name when one fails.
+- Bitsearch, 1337x, Nyaa and hundreds more: add them through Jackett or Prowlarr (Torznab).
+
+### 🇧🇷 Em português
+
+- **Torrentio e Knaben incluídos**, e dá para adicionar qualquer addon do Stremio (como o seu do Debrid Media Manager) em **Fontes**.
+- **Busca do Torbox removida**: o Torbox desativou essa API, o que causava o erro *“Torbox Search didn't answer”*. O ⚡ Instantâneo continua funcionando.
+- As fontes agora mostram o erro completo quando falham.
+
 ## v1.0.1
 
 **Hydrogen** · privacy hardening.

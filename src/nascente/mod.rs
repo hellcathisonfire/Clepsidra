@@ -173,6 +173,8 @@ impl Nascente {
     pub fn load(file: PathBuf) -> Self {
         let st: Stored = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let mut sources = st.sources;
+        // Torbox retired its Search API; forget it if an older version saved it.
+        sources.retain(|s| !matches!(s.kind, sources::SourceKind::TorboxSearch));
         for d in sources::default_sources() {
             if !sources.iter().any(|s| s.id == d.id) {
                 sources.push(d);
@@ -211,6 +213,17 @@ impl Nascente {
         }
     }
 
+    pub fn add_stremio(&self, name: String, url: String) {
+        let id = format!("st{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0));
+        let name = if name.trim().is_empty() {
+            url::Url::parse(&sources::stremio_base(&url)).ok().and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_else(|| "Stremio addon".into())
+        } else {
+            name.trim().to_string()
+        };
+        self.sources.write().push(SourceDef { id, name, kind: sources::SourceKind::Stremio { url: sources::stremio_base(&url) }, enabled: true });
+        self.save();
+    }
+
     pub fn add_torznab(&self, name: String, url: String, api_key: String) {
         let id = format!("tz{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0));
         let name = if name.trim().is_empty() {
@@ -230,7 +243,7 @@ impl Nascente {
     }
 
     pub fn remove_source(&self, id: &str) {
-        self.sources.write().retain(|s| s.id != id || s.builtin() || matches!(s.kind, sources::SourceKind::TorboxSearch));
+        self.sources.write().retain(|s| s.id != id || s.builtin());
         self.save();
     }
 

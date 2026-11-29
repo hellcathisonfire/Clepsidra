@@ -132,19 +132,19 @@ pub fn search(query: &str) -> crate::nascente::Results {
     let hits = vec![
         h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(212), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
         h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(198), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
-        h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(205), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Torbox Search", "torbox", false),
+        h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(205), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
         h("Night of the Living Dead 1968 2160p Restored HDR", 18_400_000_000, Some(64), "b1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
         h("Night of the Living Dead 1968 720p WEB Legendado", 1_350_000_000, Some(41), "c1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
         h("Night of the Living Dead (1968) DVDRip Original", 712_000_000, Some(9), "d1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
         h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 1_100_000_000, Some(3), "e1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
         h("Night of the Living Dead 1990 1080p BluRay", 9_100_000_000, Some(58), "f1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
-        h("Night of the Living Dead 1990 720p", 4_200_000_000, Some(22), "f2b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Torbox Search", "torbox", false),
+        h("Night of the Living Dead 1990 720p", 4_200_000_000, Some(22), "f2b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
         h("Night of the Living Dead (1968) Colorized", 1_900_000_000, Some(14), "f3b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
     ];
     let hits = if query.to_lowercase().contains("nosferatu") {
         vec![
             h("Nosferatu.1922.1080p.BluRay.Restored.x264", 6_800_000_000, Some(143), "11b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
-            h("Nosferatu.1922.1080p.BluRay.Restored.x264", 6_800_000_000, Some(120), "11b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Torbox Search", "torbox", false),
+            h("Nosferatu.1922.1080p.BluRay.Restored.x264", 6_800_000_000, Some(120), "11b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
             h("Nosferatu 1922 720p WEB", 1_900_000_000, Some(37), "12b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
             h("Nosferatu (1922) Original Silent", 980_000_000, Some(11), "13b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
         ]
@@ -155,7 +155,6 @@ pub fn search(query: &str) -> crate::nascente::Results {
         SourceRun { id: "ia".into(), name: "Internet Archive".into(), found: Ok(14), ms: 640 },
         SourceRun { id: "tz1".into(), name: "Public Domain Torrents".into(), found: Ok(11), ms: 1220 },
         SourceRun { id: "tz2".into(), name: "Prowlarr · local".into(), found: Ok(9), ms: 1810 },
-        SourceRun { id: "torbox".into(), name: "Torbox Search".into(), found: Ok(6), ms: 920 },
         SourceRun { id: "tz3".into(), name: "Jackett · local".into(), found: Err(crate::i18n::t("took too long")), ms: 25000 },
     ];
     crate::nascente::from_hits(query, hits, runs, &["a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "11b2c3d4e5f60718293a4b5c6d7e8f9012345678"], 2100)
