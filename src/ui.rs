@@ -20,17 +20,17 @@ use crate::{AddRow, App, AppWindow, FileRow, NavItem, PeerRow, Place, ReadyPromp
 const VIDEO: [&str; 10] = ["mkv", "mp4", "avi", "mov", "m4v", "webm", "ts", "wmv", "mpg", "mpeg"];
 const ARCHIVE_EXT: [&str; 3] = [".zip", ".rar", ".7z"];
 
-fn ss(s: impl AsRef<str>) -> SharedString {
+pub(crate) fn ss(s: impl AsRef<str>) -> SharedString {
     SharedString::from(s.as_ref())
 }
 
-fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+pub(crate) fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
 
 /// Replace a model's rows in place when the length is unchanged (keeps scroll
 /// position and avoids flicker); otherwise swap in a new model.
-fn sync<T: Clone + PartialEq + 'static>(cur: ModelRc<T>, new: Vec<T>, set: impl FnOnce(ModelRc<T>)) {
+pub(crate) fn sync<T: Clone + PartialEq + 'static>(cur: ModelRc<T>, new: Vec<T>, set: impl FnOnce(ModelRc<T>)) {
     if cur.row_count() == new.len() {
         for (i, v) in new.into_iter().enumerate() {
             if cur.row_data(i).as_ref() != Some(&v) {
@@ -217,7 +217,8 @@ struct PromptReq {
 }
 
 #[derive(Default)]
-struct UiState {
+pub(crate) struct UiState {
+    pub(crate) more: crate::ui_more::MoreState,
     add: Option<AddState>,
     prompts: VecDeque<PromptReq>,
     prompt: Option<(u64, ReadyPrompt)>,
@@ -241,7 +242,7 @@ impl Ui {
         let lang = crate::i18n::apply(&cfg.language);
         win.global::<App>().set_language(ss(lang.code()));
         let app = win.global::<App>();
-        app.set_version(ss(env!("CARGO_PKG_VERSION")));
+        app.set_version(ss(format!("{} {} · {}", t("version"), env!("CARGO_PKG_VERSION"), crate::CODENAME)));
         load_settings(&win, &cfg, &m);
 
         // ---- events from the backend
@@ -273,6 +274,7 @@ impl Ui {
         wire_settings(&win, &m);
         wire_window(&win, &m);
         wire_tray(&tray, &win, &m);
+        crate::ui_more::wire(&win, &m, &st);
 
         // ---- refresh loop
         {
@@ -312,14 +314,14 @@ thread_local! {
     static HANDLER: RefCell<Option<Box<dyn Fn(&AppWindow, UiEvent)>>> = RefCell::new(None);
 }
 
-fn show_main(win: &AppWindow) {
+pub(crate) fn show_main(win: &AppWindow) {
     let _ = win.show();
     win.window().set_minimized(false);
     use slint::winit_030::WinitWindowAccessor;
     win.window().with_winit_window(|w| w.focus_window());
 }
 
-fn notice(win: &AppWindow, msg: String) {
+pub(crate) fn notice(win: &AppWindow, msg: String) {
     win.global::<App>().set_notice(ss(&msg));
     let w = win.as_weak();
     slint::Timer::single_shot(Duration::from_secs(7), move || {
@@ -361,6 +363,7 @@ fn handle_event(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>, ev
         }
         UiEvent::ShowWindow => show_main(win),
         UiEvent::Notice(msg) => notice(win, msg),
+        other => crate::ui_more::handle_event(win, m, st, other),
     }
 }
 
@@ -439,6 +442,8 @@ fn matches_nav(i: &ItemView, nav: &str) -> bool {
         "done" => matches!(i.kind, Kind::Done | Kind::Extracting),
         "paused" => i.kind == Kind::Paused,
         "err" => i.kind == Kind::Error,
+        "browser" => i.info_hash == "web:browser",
+        "media" => i.info_hash == "web:media",
         _ => true,
     }
 }
@@ -578,7 +583,7 @@ fn refresh(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
     }
     let mut places: Vec<(String, i32)> = places.into_iter().collect();
     places.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    places.truncate(4);
+    places.truncate(3);
     let places: Vec<Place> = places.into_iter().map(|(p, c)| Place { path: ss(p), count: c }).collect();
     if app.get_places().iter().collect::<Vec<_>>() != places {
         app.set_places(model(places));
@@ -620,6 +625,7 @@ fn refresh(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
 
     st.borrow_mut().snap = Some(snap.clone());
     refresh_details(win, m, false);
+    crate::ui_more::refresh(win, m, st);
 }
 
 fn refresh_details(win: &AppWindow, m: &Arc<Manager>, fresh: bool) {
@@ -690,11 +696,18 @@ fn refresh_details(win: &AppWindow, m: &Arc<Manager>, fresh: bool) {
 
 // --------------------------------------------------------------- wiring
 
-fn begin_from_clipboard(win: &AppWindow, m: &Arc<Manager>) {
+pub(crate) fn begin_from_clipboard(win: &AppWindow, m: &Arc<Manager>) {
     let clip = arboard::Clipboard::new().and_then(|mut c| c.get_text()).unwrap_or_default();
     let clip = clip.trim().to_string();
     if clip.starts_with("magnet:") {
         m.begin_add(Source::Magnet(clip));
+    } else if let Some(url) = crate::afluente::classify::single_link(&clip) {
+        use crate::afluente::classify::{LinkKind, classify};
+        let kind = classify(&url);
+        m.paste_link(url);
+        if !matches!(kind, Some(LinkKind::Magnet | LinkKind::TorrentFile)) {
+            win.global::<App>().set_view(ss("inbox"));
+        }
     } else {
         let app = win.global::<App>();
         app.set_magnet_text(ss(""));
@@ -768,8 +781,12 @@ fn wire_main(win: &AppWindow, m: &Arc<Manager>, st: &Rc<RefCell<UiState>>) {
             if t.starts_with("magnet:") {
                 win.global::<App>().set_show_magnet(false);
                 m2.begin_add(Source::Magnet(t));
+            } else if t.starts_with("http://") || t.starts_with("https://") {
+                win.global::<App>().set_show_magnet(false);
+                m2.paste_link(t);
+                win.global::<App>().set_view(ss("inbox"));
             } else {
-                notice(&win, crate::i18n::t("That doesn't look like a magnet link."));
+                notice(&win, crate::i18n::t("That isn't a link Clepsidra can download."));
             }
         }
     });
@@ -1155,6 +1172,7 @@ fn load_settings(win: &AppWindow, c: &Config, m: &Arc<Manager>) {
     app.set_s_autostart(c.start_with_windows);
     app.set_s_port(ss(c.listen_port.to_string()));
     app.set_s_error(ss(""));
+    crate::ui_more::load_settings(win, c, m);
 }
 
 fn wire_settings(win: &AppWindow, m: &Arc<Manager>) {
@@ -1187,6 +1205,7 @@ fn wire_settings(win: &AppWindow, m: &Arc<Manager>) {
             c.close_to_tray = app.get_s_close_tray();
             c.tray_speed = app.get_s_tray_speed();
             c.start_with_windows = app.get_s_autostart();
+            crate::ui_more::save_settings(&app, &mut c)?;
             Ok(())
         })();
         match res {

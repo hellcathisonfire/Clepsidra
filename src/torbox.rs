@@ -149,6 +149,30 @@ impl Torbox {
         })
     }
 
+    /// Which of these hashes Torbox already has (up to 100 per call).
+    pub async fn cached_set(&self, hashes: &[String]) -> anyhow::Result<std::collections::HashSet<String>> {
+        let mut out = std::collections::HashSet::new();
+        for chunk in hashes.chunks(100) {
+            let joined = chunk.iter().map(|h| h.to_ascii_lowercase()).collect::<Vec<_>>().join(",");
+            let d = self.get("/torrents/checkcached", &[("hash", joined), ("format", "list".into())]).await?;
+            let hash_of = |v: &Value| v["hash"].as_str().map(|h| h.to_ascii_lowercase());
+            match &d {
+                Value::Array(a) => out.extend(a.iter().filter_map(hash_of)),
+                Value::Object(m) => {
+                    for (k, v) in m {
+                        match hash_of(v) {
+                            Some(h) => out.insert(h),
+                            None if v.is_object() => out.insert(k.to_ascii_lowercase()),
+                            None => false,
+                        };
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(out)
+    }
+
     /// `None` means not cached.
     pub async fn check_cached(&self, info_hash: &str) -> anyhow::Result<Option<CachedInfo>> {
         let hash = info_hash.to_ascii_lowercase();

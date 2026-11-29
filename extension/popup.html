@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="booting">
+<main id="app">
+  <header class="row head s1">
+    <svg class="mark" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1 H14 M2 17 H14 M3 1 C3 6 8 7.2 8 9 C8 10.8 3 12 3 17 M13 1 C13 6 8 7.2 8 9 C8 10.8 13 12 13 17 M4.6 15.8 H11.4"/></svg>
+    <h1>Clepsidra</h1>
+    <span class="status"><i class="dot"></i><span id="status">…</span></span>
+  </header>
+
+  <section id="off" class="card s2" hidden>
+    <p class="cap warn">Not running</p>
+    <p class="title">Downloads go to <span class="bname">the browser</span> for now</p>
+    <p class="body">Clepsidra isn’t open, so nothing is being taken over. Open it and downloads go back to Clepsidra, at full speed.</p>
+    <button id="open" class="btn primary">Open Clepsidra</button>
+  </section>
+
+  <section id="page" class="card s2" hidden>
+    <p class="cap">On this page</p>
+    <div class="media">
+      <div class="thumb">VIDEO</div>
+      <div class="meta">
+        <p class="title" id="ptitle"></p>
+        <p class="body" id="phost"></p>
+      </div>
+    </div>
+    <div class="row gap">
+      <button id="video" class="btn primary grow">Video</button>
+      <button id="audio" class="btn grow">Audio only</button>
+    </div>
+    <p class="hint" id="sent">Sends it to Ready to start in Clepsidra. Pick another quality there.</p>
+  </section>
+
+  <section id="on" class="list s3" hidden>
+    <label class="toggle row">
+      <span class="grow">Send downloads to Clepsidra</span>
+      <input type="checkbox" id="takeover"><i class="sw"></i>
+    </label>
+    <label class="toggle row">
+      <span class="grow">Not on this site <span class="mono" id="site"></span></span>
+      <input type="checkbox" id="exclude"><i class="sw"></i>
+    </label>
+    <p class="hint">Hold <kbd>Alt</kbd> while clicking a link to let <span class="bname">the browser</span> download it.</p>
+  </section>
+
+  <section id="recent" class="s4" hidden>
+    <p class="cap">Taken over today</p>
+    <ul id="items"></ul>
+  </section>
+
+  <footer class="s5">.torrent links always open in Clepsidra’s add dialog</footer>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

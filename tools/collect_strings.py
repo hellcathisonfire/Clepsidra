@@ -6,7 +6,8 @@ def add(k):
 for p in sorted(glob.glob('ui/*.slint')):
     for m in re.finditer(r'@tr\("((?:[^"\\]|\\.)*)"', open(p).read()):
         add(m.group(1))
-for p in sorted(glob.glob('src/*.rs')):
+for p in sorted(glob.glob('src/**/*.rs', recursive=True)):
+    if p.endswith('demo.rs') or p.endswith('i18n_table.rs'): continue
     s = open(p).read()
     for m in re.finditer(r'\btf?\(\s*"((?:[^"\\]|\\.)*)"', s):
         add(m.group(1))
@@ -17,6 +18,6 @@ extra = ["All","Downloading","Torbox","Seeding","Completed","Paused","Errored",
  "Add torrent","Add · download from Torbox","Add · send to Torbox","Not connected","Key saved",
  "Normal download","Normal upload","Alt download","Alt upload","Keep seeding until","Auto-start after","Parallel streams","Listening port",
  "Torbox · HTTP × 16 streams","Waiting on Torbox · caching","Extracting · 1 of 2","Error · file moved or missing",
- "Downloaded","Uploaded","Ratio","Down speed","Up speed","Connections","Seeds","Peers seen","Total size","Save path","Pieces","Added","Info hash","Limit","Source","Peer-to-peer"]
+ "Downloaded","Uploaded","Ratio","Title","Year","Season","Episode","Quality","Audio","Subtitles","Codec","HDR","Down speed","Up speed","Connections","Seeds","Peers seen","Total size","Save path","Pieces","Added","Info hash","Limit","Source","Peer-to-peer"]
 for e in extra: add(e)
 json.dump(keys, sys.stdout, ensure_ascii=False, indent=0)

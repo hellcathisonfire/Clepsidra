@@ -819,3 +819,792 @@ msgstr "Erro · arquivo movido ou ausente"
 msgid "DHT {} nodes"
 msgstr "DHT {} nós"
 
+msgid "Retry"
+msgstr "Tentar de novo"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Pick something on the left to choose how it's saved."
+msgstr "Escolha algo à esquerda para definir como será salvo."
+
+msgid "SAVE AS"
+msgstr "SALVAR COMO"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Audio only"
+msgstr "Só áudio"
+
+msgid "Start download"
+msgstr "Iniciar download"
+
+msgid "Ready to start"
+msgstr "Prontos para iniciar"
+
+msgid "Links you copied wait here. Nothing starts until you say so."
+msgstr "Os links que você copiou esperam aqui. Nada começa até você mandar."
+
+msgid "Clear all"
+msgstr "Limpar tudo"
+
+msgid "Start all"
+msgstr "Iniciar todos"
+
+msgid "Copy a link, and it shows up here"
+msgstr "Copie um link e ele aparece aqui"
+
+msgid "A YouTube, X or Reddit post, or a direct link to a file. You can also press Ctrl V here."
+msgstr "Um post do YouTube, X ou Reddit, ou um link direto para um arquivo. Você também pode apertar Ctrl V aqui."
+
+msgid "Watching copied links is off. Turn it on in Settings › Afluente, or press Ctrl V here."
+msgstr "Observar links copiados está desligado. Ligue em Configurações › Afluente, ou aperte Ctrl V aqui."
+
+msgid "RECENTLY FROM THE BROWSER · STARTED AUTOMATICALLY"
+msgstr "RECENTES DO NAVEGADOR · INICIADOS AUTOMATICAMENTE"
+
+msgid "Paste link"
+msgstr "Colar link"
+
+msgid "Search everywhere"
+msgstr "Buscar em tudo"
+
+msgid "AFLUENTE"
+msgstr "AFLUENTE"
+
+msgid "From the browser"
+msgstr "Do navegador"
+
+msgid "Videos & audio"
+msgstr "Vídeos e áudio"
+
+msgid "NASCENTE"
+msgstr "NASCENTE"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Waiting lists"
+msgstr "Listas de espera"
+
+msgid "Sources"
+msgstr "Fontes"
+
+msgid "A film, a show, an album, a Linux ISO… in any language"
+msgstr "Um filme, uma série, um álbum, uma ISO Linux… em qualquer idioma"
+
+msgid "VERSION"
+msgstr "VERSÃO"
+
+msgid "SEEN ON"
+msgstr "VISTO EM"
+
+msgid "SEEDS"
+msgstr "SEEDS"
+
+msgid "TRUST"
+msgstr "CONFIANÇA"
+
+msgid "TIME"
+msgstr "TEMPO"
+
+msgid "BEST MATCH"
+msgstr "MELHOR OPÇÃO"
+
+msgid "INSTANT"
+msgstr "INSTANTÂNEO"
+
+msgid "Look inside"
+msgstr "Ver por dentro"
+
+msgid "Download"
+msgstr "Baixar"
+
+msgid "Save as waiting list"
+msgstr "Salvar como lista de espera"
+
+msgid "UNDERSTOOD AS"
+msgstr "ENTENDIDO COMO"
+
+msgid "Best match first"
+msgstr "Melhor opção primeiro"
+
+msgid "Searching every source at once…"
+msgstr "Buscando em todas as fontes ao mesmo tempo…"
+
+msgid "Search everything you have, in one place"
+msgstr "Busque em tudo o que você tem, num só lugar"
+
+msgid "Type naturally: “nosferatu 1922 1080p legendado”. Clepsidra asks every source at once, merges the copies, and checks each one before you download anything."
+msgstr "Digite do seu jeito: “nosferatu 1922 1080p legendado”. A Clepsidra pergunta a todas as fontes ao mesmo tempo, junta as cópias e confere cada uma antes de você baixar qualquer coisa."
+
+msgid "Only Internet Archive is built in. Add your Jackett or Prowlarr in Sources to search the sites you use."
+msgstr "Só o Internet Archive vem incluído. Adicione seu Jackett ou Prowlarr em Fontes para buscar nos sites que você usa."
+
+msgid "LOOK INSIDE · NOTHING WAS DOWNLOADED"
+msgstr "POR DENTRO · NADA FOI BAIXADO"
+
+msgid "Trust score out of 100, from the checks below."
+msgstr "Nota de confiança de 0 a 100, com base nas verificações abaixo."
+
+msgid "WHY"
+msgstr "POR QUÊ"
+
+msgid "Show the trusted version"
+msgstr "Mostrar a versão confiável"
+
+msgid "Download anyway"
+msgstr "Baixar mesmo assim"
+
+msgid "Search everywhere…"
+msgstr "Buscar em tudo…"
+
+msgid "BEST MATCHES"
+msgstr "MELHORES OPÇÕES"
+
+msgid "TRY"
+msgstr "EXPERIMENTE"
+
+msgid "nosferatu 1922 1080p · night of the living dead legendado · debian netinst"
+msgstr "nosferatu 1922 1080p · a noite dos mortos-vivos legendado · debian netinst"
+
+msgid "↑↓ move"
+msgstr "↑↓ mover"
+
+msgid "↵ open"
+msgstr "↵ abrir"
+
+msgid "Tab download best"
+msgstr "Tab baixar a melhor"
+
+msgid "Searches that run again on their own and tell you when something new appears."
+msgstr "Buscas que rodam de novo sozinhas e avisam quando aparece algo novo."
+
+msgid "Nothing on the waiting list yet"
+msgstr "Nada na lista de espera ainda"
+
+msgid "Search for something that isn't out yet, or not in the quality you want, and press “Save as waiting list”."
+msgstr "Busque algo que ainda não saiu, ou não na qualidade que você quer, e aperte “Salvar como lista de espera”."
+
+msgid "{} NEW"
+msgstr "{} NOVO(S)"
+
+msgid "Just tell me"
+msgstr "Só me avise"
+
+msgid "Download the best"
+msgstr "Baixar a melhor"
+
+msgid "Only if ⚡ Instant"
+msgstr "Só se ⚡ Instantâneo"
+
+msgid "Results"
+msgstr "Resultados"
+
+msgid "Check now"
+msgstr "Verificar agora"
+
+msgid "Where Nascente looks. Everything runs from this PC; nothing goes through a Clepsidra server."
+msgstr "Onde a Nascente procura. Tudo roda deste PC; nada passa por um servidor da Clepsidra."
+
+msgid "BUILT IN"
+msgstr "INCLUÍDO"
+
+msgid "ADD A TORZNAB SOURCE"
+msgstr "ADICIONAR UMA FONTE TORZNAB"
+
+msgid "Jackett and Prowlarr give every site you use a Torznab address. Copy it from their dashboard (with its API key) and paste it here."
+msgstr "O Jackett e o Prowlarr dão um endereço Torznab para cada site que você usa. Copie do painel deles (com a chave de API) e cole aqui."
+
+msgid "Name (optional), e.g. Prowlarr"
+msgstr "Nome (opcional), ex.: Prowlarr"
+
+msgid "Source name"
+msgstr "Nome da fonte"
+
+msgid "Torznab address"
+msgstr "Endereço Torznab"
+
+msgid "Add source"
+msgstr "Adicionar fonte"
+
+msgid "Clepsidra doesn't come with torrent sites built in. Internet Archive is included because everything there is free to share. Torbox Search is used only when you connect Torbox."
+msgstr "A Clepsidra não vem com sites de torrent embutidos. O Internet Archive está incluído porque tudo lá é livre para compartilhar. A Busca do Torbox só é usada quando você conecta o Torbox."
+
+msgid "Afluente"
+msgstr "Afluente"
+
+msgid "Nascente"
+msgstr "Nascente"
+
+msgid "About"
+msgstr "Sobre"
+
+msgid "LOCKED"
+msgstr "FIXO"
+
+msgid "HOW IT WORKS"
+msgstr "COMO FUNCIONA"
+
+msgid "When you add a torrent, Clepsidra can ask Torbox to fetch it on its servers first. If Torbox already has it (⚡ Instant), the files come straight to this PC over many fast HTTP connections, with no peers needed."
+msgstr "Quando você adiciona um torrent, a Clepsidra pode pedir ao Torbox para buscá-lo nos servidores dele primeiro. Se o Torbox já tiver (⚡ Instantâneo), os arquivos vêm direto para este PC por várias conexões HTTP rápidas, sem precisar de peers."
+
+msgid "Torbox is optional. Everything else in Clepsidra works without it."
+msgstr "O Torbox é opcional. Todo o resto da Clepsidra funciona sem ele."
+
+msgid "BROWSERS"
+msgstr "NAVEGADORES"
+
+msgid "No supported browser found. Helium, Chrome, Edge, Brave, Vivaldi, Opera and Firefox are supported."
+msgstr "Nenhum navegador compatível encontrado. Helium, Chrome, Edge, Brave, Vivaldi, Opera e Firefox são compatíveis."
+
+msgid "Also works in any other Chromium browser. “Add extension” saves it to a folder and opens the browser's extensions page: turn on Developer mode, then “Load unpacked” and pick that folder."
+msgstr "Também funciona em qualquer outro navegador Chromium. “Adicionar extensão” salva numa pasta e abre a página de extensões do navegador: ligue o Modo do desenvolvedor, clique em “Carregar sem compactação” e escolha essa pasta."
+
+msgid "BROWSER DOWNLOADS"
+msgstr "DOWNLOADS DO NAVEGADOR"
+
+msgid "Take over downloads from the browser"
+msgstr "Assumir os downloads do navegador"
+
+msgid "Only files bigger than"
+msgstr "Só arquivos maiores que"
+
+msgid "Minimum size"
+msgstr "Tamanho mínimo"
+
+msgid "smaller ones stay in the browser"
+msgstr "os menores ficam no navegador"
+
+msgid "Clicked downloads"
+msgstr "Downloads clicados"
+
+msgid "Wait for me"
+msgstr "Esperar por mim"
+
+msgid "ALWAYS HANDLED DIFFERENTLY"
+msgstr "SEMPRE TRATADOS DIFERENTE"
+
+msgid "add dialog"
+msgstr "janela de adicionar"
+
+msgid "Never on these sites"
+msgstr "Nunca nestes sites"
+
+msgid "e.g. mybank.com, intranet.local"
+msgstr "ex.: meubanco.com.br, intranet.local"
+
+msgid "Excluded sites"
+msgstr "Sites excluídos"
+
+msgid "Tip: hold Alt while clicking a download to keep it in the browser just this once."
+msgstr "Dica: segure Alt ao clicar num download para deixá-lo no navegador só dessa vez."
+
+msgid "COPIED LINKS"
+msgstr "LINKS COPIADOS"
+
+msgid "Watch what I copy and set up downloads"
+msgstr "Observar o que eu copio e preparar downloads"
+
+msgid "Copied links always wait in Ready to start. They never start on their own. Clepsidra only looks at links: other text you copy is ignored and never stored."
+msgstr "Links copiados sempre esperam em Prontos para iniciar. Nunca começam sozinhos. A Clepsidra só olha links: qualquer outro texto copiado é ignorado e nunca é guardado."
+
+msgid "Show a notification when something is found"
+msgstr "Mostrar uma notificação quando algo for encontrado"
+
+msgid "…and when it fails"
+msgstr "…e quando falhar"
+
+msgid "VIDEO & AUDIO"
+msgstr "VÍDEO E ÁUDIO"
+
+msgid "Built-in engine · yt-dlp"
+msgstr "Motor embutido · yt-dlp"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Default video"
+msgstr "Vídeo padrão"
+
+msgid "Best"
+msgstr "Melhor"
+
+msgid "Video file"
+msgstr "Arquivo de vídeo"
+
+msgid "Subtitles"
+msgstr "Legendas"
+
+msgid "none · e.g. en,pt"
+msgstr "nenhuma · ex.: pt,en"
+
+msgid "Subtitle languages"
+msgstr "Idiomas das legendas"
+
+msgid "Save videos to"
+msgstr "Salvar vídeos em"
+
+msgid "Connections per file"
+msgstr "Conexões por arquivo"
+
+msgid "for files from the browser and copied links"
+msgstr "para arquivos do navegador e links copiados"
+
+msgid "FFmpeg is fetched the first time a video needs merging or an MP3 needs converting."
+msgstr "O FFmpeg é baixado na primeira vez que um vídeo precisar ser juntado ou um MP3 convertido."
+
+msgid "YOUR OWN COBALT SERVER (OPTIONAL)"
+msgstr "SEU PRÓPRIO SERVIDOR COBALT (OPCIONAL)"
+
+msgid "Server address"
+msgstr "Endereço do servidor"
+
+msgid "cobalt server address"
+msgstr "endereço do servidor cobalt"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "cobalt API key"
+msgstr "chave de API do cobalt"
+
+msgid "cobalt.tools' public servers are only for its own website, so Clepsidra can't use them, but it can use one you host. When set, Clepsidra tries it first and falls back to the built-in engine."
+msgstr "Os servidores públicos do cobalt.tools são só para o próprio site, então a Clepsidra não pode usá-los, mas pode usar um que você hospede. Quando configurado, a Clepsidra tenta ele primeiro e volta para o motor embutido se falhar."
+
+msgid "WAITING LISTS"
+msgstr "LISTAS DE ESPERA"
+
+msgid "Check every"
+msgstr "Verificar a cada"
+
+msgid "Hours between checks"
+msgstr "Horas entre verificações"
+
+msgid "hours, while Clepsidra is open"
+msgstr "horas, enquanto a Clepsidra estiver aberta"
+
+msgid "SOURCES"
+msgstr "FONTES"
+
+msgid "Internet Archive is built in. Add Jackett or Prowlarr (Torznab) addresses to search the sites you use. Torbox Search joins in when Torbox is connected."
+msgstr "O Internet Archive vem incluído. Adicione endereços do Jackett ou Prowlarr (Torznab) para buscar nos sites que você usa. A Busca do Torbox entra quando o Torbox está conectado."
+
+msgid "Manage sources"
+msgstr "Gerenciar fontes"
+
+msgid "HOW RESULTS ARE CHECKED"
+msgstr "COMO OS RESULTADOS SÃO VERIFICADOS"
+
+msgid "Copies of the same release found on several sources are merged. Each one gets a trust score from how many sources list it, how many people share it, whether its size fits the quality it claims, and, after Look inside, what files it really contains."
+msgstr "Cópias do mesmo lançamento achadas em várias fontes são juntadas. Cada uma ganha uma nota de confiança pelo número de fontes que a listam, quantas pessoas compartilham, se o tamanho bate com a qualidade anunciada e, depois de Ver por dentro, quais arquivos ela realmente tem."
+
+msgid "Searches run from this PC only. Nothing is sent to a Clepsidra server — there isn't one."
+msgstr "As buscas rodam só deste PC. Nada é enviado a um servidor da Clepsidra — não existe um."
+
+msgid "made by Hellcath"
+msgstr "feito por Hellcath"
+
+msgid "Built with Rust and Slint · torrents by librqbit · video by yt-dlp · Geist and Cormorant Garamond fonts"
+msgstr "Feito com Rust e Slint · torrents pelo librqbit · vídeo pelo yt-dlp · fontes Geist e Cormorant Garamond"
+
+msgid "The post was removed or is private."
+msgstr "O post foi removido ou é privado."
+
+msgid "This needs you to be signed in on the site."
+msgstr "Isso exige que você esteja conectado no site."
+
+msgid "No video or audio here."
+msgstr "Não há vídeo nem áudio aqui."
+
+msgid "The site couldn't be reached."
+msgstr "Não foi possível acessar o site."
+
+msgid "The video engine stopped unexpectedly."
+msgstr "O motor de vídeo parou inesperadamente."
+
+msgid "just now"
+msgstr "agora mesmo"
+
+msgid "{} min ago"
+msgstr "há {} min"
+
+msgid "{} h ago"
+msgstr "há {} h"
+
+msgid "VIDEO"
+msgstr "VÍDEO"
+
+msgid "Choose format"
+msgstr "Escolher formato"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "AUDIO"
+msgstr "ÁUDIO"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Give back to the browser"
+msgstr "Devolver ao navegador"
+
+msgid "TORRENT"
+msgstr "TORRENT"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "FAILED"
+msgstr "FALHOU"
+
+msgid "NONE"
+msgstr "NADA"
+
+msgid "DONE"
+msgstr "PRONTO"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Pasted"
+msgstr "Colado"
+
+msgid "That isn't a link Clepsidra can download."
+msgstr "Esse não é um link que a Clepsidra consegue baixar."
+
+msgid "Torrent · {}"
+msgstr "Torrent · {}"
+
+msgid "Opened straight in the add dialog, so you don't download the .torrent and open it again."
+msgstr "Aberto direto na janela de adicionar, para você não precisar baixar o .torrent e abrir de novo."
+
+msgid "Couldn't open this torrent"
+msgstr "Não foi possível abrir este torrent"
+
+msgid "The link didn't return a .torrent file."
+msgstr "O link não devolveu um arquivo .torrent."
+
+msgid "Checking link…"
+msgstr "Verificando link…"
+
+msgid "Looking for a video or file. Usually takes a second."
+msgstr "Procurando um vídeo ou arquivo. Costuma levar um segundo."
+
+msgid "up to {}"
+msgstr "até {}"
+
+msgid "waiting in Ready to start. Nothing downloads until you press Start."
+msgstr "esperando em Prontos para iniciar. Nada é baixado até você apertar Iniciar."
+
+msgid "Audio found · {}"
+msgstr "Áudio encontrado · {}"
+
+msgid "Video found · {}"
+msgstr "Vídeo encontrado · {}"
+
+msgid "Nothing to download here"
+msgstr "Nada para baixar aqui"
+
+msgid "This page has no video or file Clepsidra can get."
+msgstr "Esta página não tem vídeo nem arquivo que a Clepsidra consiga pegar."
+
+msgid "Couldn't read this link · {}"
+msgstr "Não foi possível ler este link · {}"
+
+msgid "{} Kept in Ready to start in case you want to retry."
+msgstr "{} Mantido em Prontos para iniciar caso queira tentar de novo."
+
+msgid "Unknown size"
+msgstr "Tamanho desconhecido"
+
+msgid "Taken over from {}"
+msgstr "Assumido do {}"
+
+msgid "Downloading with {} connections instead of 1."
+msgstr "Baixando com {} conexões em vez de 1."
+
+msgid "File link · {}"
+msgstr "Link de arquivo · {}"
+
+msgid "{} · waiting in Ready to start · will use {} connections."
+msgstr "{} · esperando em Prontos para iniciar · vai usar {} conexões."
+
+msgid "Finished"
+msgstr "Concluído"
+
+msgid "Download failed · {}"
+msgstr "O download falhou · {}"
+
+msgid "The link expired or needs you to be signed in. Copy it again from the browser."
+msgstr "O link expirou ou exige login. Copie de novo pelo navegador."
+
+msgid "Video & audio"
+msgstr "Vídeo e áudio"
+
+msgid "From {}"
+msgstr "Do {}"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Merging video and audio"
+msgstr "Juntando vídeo e áudio"
+
+msgid "{} · HTTP × {}"
+msgstr "{} · HTTP × {}"
+
+msgid "copied {}"
+msgstr "copiado {}"
+
+msgid "from {} · {}"
+msgstr "do {} · {}"
+
+msgid "pasted {}"
+msgstr "colado {}"
+
+msgid "DUAL AUDIO"
+msgstr "ÁUDIO DUPLO"
+
+msgid "{} AUDIO"
+msgstr "ÁUDIO {}"
+
+msgid "{} SUBS"
+msgstr "LEGENDAS {}"
+
+msgid "WEB SEED"
+msgstr "WEB SEED"
+
+msgid "took too long"
+msgstr "demorou demais"
+
+msgid "Listed by {} sources"
+msgstr "Listado por {} fontes"
+
+msgid "Served by Internet Archive, an official library"
+msgstr "Servido pelo Internet Archive, uma biblioteca oficial"
+
+msgid "{} people sharing it right now"
+msgstr "{} pessoas compartilhando agora"
+
+msgid "Nobody is sharing it right now"
+msgstr "Ninguém está compartilhando agora"
+
+msgid "Torbox already has it (⚡ Instant)"
+msgstr "O Torbox já tem (⚡ Instantâneo)"
+
+msgid "The name points to a program or a locked archive"
+msgstr "O nome indica um programa ou um arquivo com senha"
+
+msgid "Too small for the quality it claims"
+msgstr "Pequeno demais para a qualidade que diz ter"
+
+msgid "Size fits the quality"
+msgstr "O tamanho bate com a qualidade"
+
+msgid "The name only partly matches your search"
+msgstr "O nome só bate em parte com a sua busca"
+
+msgid "Contains a program ({}) inside a video release"
+msgstr "Contém um programa ({}) dentro de um lançamento de vídeo"
+
+msgid "Contains programs — only run them if you trust the source"
+msgstr "Contém programas — só execute se confiar na fonte"
+
+msgid "Video packed inside an archive — a common trick"
+msgstr "Vídeo dentro de um arquivo compactado — um truque comum"
+
+msgid "Only video and subtitle files inside"
+msgstr "Só arquivos de vídeo e legenda dentro"
+
+msgid "This result has no download link."
+msgstr "Este resultado não tem link para baixar."
+
+msgid "Nobody answered with the file list in time."
+msgstr "Ninguém respondeu com a lista de arquivos a tempo."
+
+msgid "Saved. Clepsidra will look for “{}” every {} hours."
+msgstr "Salvo. A Clepsidra vai procurar “{}” a cada {} horas."
+
+msgid "No source answered"
+msgstr "Nenhuma fonte respondeu"
+
+msgid "Waiting list “{}”: found {} and opened it."
+msgstr "Lista de espera “{}”: encontrei {} e abri."
+
+msgid "Waiting list “{}”: {} new version(s)."
+msgstr "Lista de espera “{}”: {} versão(ões) nova(s)."
+
+msgid "version"
+msgstr "versão"
+
+msgid "< 1 min"
+msgstr "< 1 min"
+
+msgid "~{} min"
+msgstr "~{} min"
+
+msgid "~{} h {} min"
+msgstr "~{} h {} min"
+
+msgid "days"
+msgstr "dias"
+
+msgid "{} + {} more"
+msgstr "{} + {} outras"
+
+msgid "Film or video"
+msgstr "Filme ou vídeo"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Release"
+msgstr "Lançamento"
+
+msgid "Dual audio"
+msgstr "Áudio duplo"
+
+msgid "{} releases → {} versions → {} works"
+msgstr "{} lançamentos → {} versões → {} obras"
+
+msgid "Searched {} sources in {} s · from this PC only"
+msgstr "Buscou em {} fontes em {} s · só deste PC"
+
+msgid "best:"
+msgstr "melhor:"
+
+msgid "{} versions"
+msgstr "{} versões"
+
+msgid "{} seeds"
+msgstr "{} seeds"
+
+msgid "{} source(s): {}"
+msgstr "{} fonte(s): {}"
+
+msgid "file list from {} peers"
+msgstr "lista de arquivos de {} peers"
+
+msgid "file list from the .torrent"
+msgstr "lista de arquivos do .torrent"
+
+msgid "Looks genuine"
+msgstr "Parece legítimo"
+
+msgid "Probably fine. Check the files below"
+msgstr "Provavelmente ok. Confira os arquivos abaixo"
+
+msgid "Suspicious: probably fake or harmful"
+msgstr "Suspeito: provavelmente falso ou perigoso"
+
+msgid "PROGRAM"
+msgstr "PROGRAMA"
+
+msgid "SUBTITLES"
+msgstr "LEGENDAS"
+
+msgid "Audio · {}"
+msgstr "Áudio · {}"
+
+msgid "best quality"
+msgstr "melhor qualidade"
+
+msgid "Video · {}"
+msgstr "Vídeo · {}"
+
+msgid "File"
+msgstr "Arquivo"
+
+msgid "{} connections"
+msgstr "{} conexões"
+
+msgid "VIDEO PREVIEW"
+msgstr "PRÉVIA DO VÍDEO"
+
+msgid "Subtitles available: {}"
+msgstr "Legendas disponíveis: {}"
+
+msgid "done"
+msgstr "pronto"
+
+msgid "every {} h"
+msgstr "a cada {} h"
+
+msgid "not checked yet"
+msgstr "ainda não verificado"
+
+msgid "checked {}"
+msgstr "verificado {}"
+
+msgid "connect Torbox to use"
+msgstr "conecte o Torbox para usar"
+
+msgid "{} results last time"
+msgstr "{} resultados da última vez"
+
+msgid "version {} · YouTube, X, Reddit, Instagram, TikTok and 1,000+ more"
+msgstr "versão {} · YouTube, X, Reddit, Instagram, TikTok e mais de 1.000"
+
+msgid "Downloaded the first time you grab a video · YouTube, X, Reddit and 1,000+ more"
+msgstr "Baixado na primeira vez que você pegar um vídeo · YouTube, X, Reddit e mais de 1.000"
+
+msgid "Connected · taking over downloads"
+msgstr "Conectado · assumindo os downloads"
+
+msgid "Found · extension not added"
+msgstr "Encontrado · extensão não adicionada"
+
+msgid "Reinstall"
+msgstr "Reinstalar"
+
+msgid "Add extension"
+msgstr "Adicionar extensão"
+
+msgid "Checking now…"
+msgstr "Verificando agora…"
+
+msgid "That Torznab address isn't valid."
+msgstr "Esse endereço Torznab não é válido."
+
+msgid "Source added. It's used from the next search."
+msgstr "Fonte adicionada. Ela entra a partir da próxima busca."
+
+msgid "Updating…"
+msgstr "Atualizando…"
+
+msgid "Extension saved. In {}, open {} (copied), turn on Developer mode, then Load unpacked and pick the selected folder."
+msgstr "Extensão salva. No {}, abra {} (copiado), ligue o Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta selecionada."
+
+msgid "Extension saved to {}"
+msgstr "Extensão salva em {}"
+
+msgid "Couldn't save the extension: {}"
+msgstr "Não foi possível salvar a extensão: {}"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Year"
+msgstr "Ano"
+
+msgid "Season"
+msgstr "Temporada"
+
+msgid "Episode"
+msgstr "Episódio"
+
+msgid "Quality"
+msgstr "Qualidade"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HDR"
+msgstr "HDR"
+

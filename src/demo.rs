@@ -111,3 +111,95 @@ pub fn details(key: &str, t: u64) -> Details {
         can_edit_files: true,
     }
 }
+
+// ------------------------------------------------------------------ Nascente
+
+pub fn search(query: &str) -> crate::nascente::Results {
+    use crate::nascente::{SourceRun, sources::Hit};
+    let h = |title: &str, size: u64, seeds: Option<u32>, hash: &str, site: &str, src: &str, web: bool| Hit {
+        title: title.into(),
+        size,
+        seeds,
+        peers: seeds.map(|s| s + s / 3),
+        info_hash: Some(hash.into()),
+        magnet: Some(format!("magnet:?xt=urn:btih:{hash}")),
+        site: site.into(),
+        source_id: src.into(),
+        web_seeded: web,
+        media: Some("video"),
+        ..Default::default()
+    };
+    let hits = vec![
+        h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(212), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
+        h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(198), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
+        h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 4_620_000_000, Some(205), "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Torbox Search", "torbox", false),
+        h("Night of the Living Dead 1968 2160p Restored HDR", 18_400_000_000, Some(64), "b1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
+        h("Night of the Living Dead 1968 720p WEB Legendado", 1_350_000_000, Some(41), "c1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
+        h("Night of the Living Dead (1968) DVDRip Original", 712_000_000, Some(9), "d1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
+        h("Night.of.the.Living.Dead.1968.1080p.BluRay.x264", 1_100_000_000, Some(3), "e1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Prowlarr · local", "tz2", false),
+        h("Night of the Living Dead 1990 1080p BluRay", 9_100_000_000, Some(58), "f1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
+        h("Night of the Living Dead 1990 720p", 4_200_000_000, Some(22), "f2b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Torbox Search", "torbox", false),
+        h("Night of the Living Dead (1968) Colorized", 1_900_000_000, Some(14), "f3b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
+    ];
+    let hits = if query.to_lowercase().contains("nosferatu") {
+        vec![
+            h("Nosferatu.1922.1080p.BluRay.Restored.x264", 6_800_000_000, Some(143), "11b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
+            h("Nosferatu.1922.1080p.BluRay.Restored.x264", 6_800_000_000, Some(120), "11b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Torbox Search", "torbox", false),
+            h("Nosferatu 1922 720p WEB", 1_900_000_000, Some(37), "12b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Public Domain Torrents", "tz1", false),
+            h("Nosferatu (1922) Original Silent", 980_000_000, Some(11), "13b2c3d4e5f60718293a4b5c6d7e8f9012345678", "Internet Archive", "ia", true),
+        ]
+    } else {
+        hits
+    };
+    let runs = vec![
+        SourceRun { id: "ia".into(), name: "Internet Archive".into(), found: Ok(14), ms: 640 },
+        SourceRun { id: "tz1".into(), name: "Public Domain Torrents".into(), found: Ok(11), ms: 1220 },
+        SourceRun { id: "tz2".into(), name: "Prowlarr · local".into(), found: Ok(9), ms: 1810 },
+        SourceRun { id: "torbox".into(), name: "Torbox Search".into(), found: Ok(6), ms: 920 },
+        SourceRun { id: "tz3".into(), name: "Jackett · local".into(), found: Err(crate::i18n::t("took too long")), ms: 25000 },
+    ];
+    crate::nascente::from_hits(query, hits, runs, &["a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "11b2c3d4e5f60718293a4b5c6d7e8f9012345678"], 2100)
+}
+
+pub fn inside(v: &crate::nascente::Version) -> (Vec<(String, u64)>, usize) {
+    if v.size < 2_000_000_000 && v.parsed.resolution == Some(1080) {
+        (
+            vec![
+                ("Night.of.the.Living.Dead.1968.1080p.BluRay.x264.mkv.exe".into(), 1_048_000_000),
+                ("Codec Installer.lnk".into(), 2_100),
+                ("README - Password.txt".into(), 400),
+                ("Sample.rar".into(), 52_000_000),
+            ],
+            9,
+        )
+    } else {
+        let base = v.raw_title.replace(' ', ".");
+        (
+            vec![
+                (format!("{base}/{base}.mkv"), v.size.saturating_sub(180_000)),
+                (format!("{base}/Subs/English.srt"), 92_000),
+                (format!("{base}/Subs/Portuguese.srt"), 88_000),
+            ],
+            41,
+        )
+    }
+}
+
+pub fn wait_lists() -> Vec<crate::nascente::WaitList> {
+    use crate::nascente::{WaitList, WaitMode};
+    let mk = |id: u64, q: &str, mode: WaitMode, hours: u32, fresh: u32, ago: i64| WaitList {
+        id,
+        query: q.into(),
+        mode,
+        every_hours: hours,
+        seen: Default::default(),
+        last_run: 1_795_840_000 - ago,
+        fresh,
+        last_error: None,
+    };
+    vec![
+        mk(1, "the cyclist blender studio 4k", WaitMode::AutoInstant, 6, 0, 3_600),
+        mk(2, "nosferatu 1922 restored 4k", WaitMode::Ask, 12, 2, 7_200),
+        mk(3, "debian 14 netinst", WaitMode::Auto, 24, 0, 40_000),
+    ]
+}

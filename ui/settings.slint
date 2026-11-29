@@ -1,6 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
+import { BrowserRow } from "structs.slint";
 import { Theme, Icons } from "theme.slint";
-import { Cap, Mono, Dot, Btn, CheckRow, Field, Segmented, Choice3 } from "widgets.slint";
+import { Cap, Mono, Dot, Btn, CheckRow, Field, Segmented, Choice, Choice3, Reveal, Tag, Icon } from "widgets.slint";
 import { App } from "state.slint";
 
 component Section inherits VerticalLayout {
@@ -30,7 +31,90 @@ component HRule inherits Rectangle {
     background: Theme.line;
 }
 
-export component SettingsView inherits Rectangle {
+
+component Tabs inherits Rectangle {
+    height: 40px;
+    background: Theme.panel;
+    property <[string]> names: [@tr("General"), @tr("Torbox"), @tr("Afluente"), @tr("Nascente"), @tr("About")];
+    lay := HorizontalLayout {
+        padding-left: 16px;
+        spacing: 4px;
+        alignment: start;
+        for n[i] in root.names: Rectangle {
+            width: tt.preferred-width + 20px;
+            Rectangle {
+                y: 6px;
+                height: parent.height - 12px;
+                border-radius: Theme.radius;
+                background: ta.has-hover && App.s-tab != i ? Theme.hover : transparent;
+                animate background { duration: 140ms; }
+            }
+            tt := Text {
+                text: n;
+                font-size: 13px;
+                color: App.s-tab == i ? Theme.text : Theme.mute;
+                animate color { duration: 180ms; }
+            }
+            Rectangle {
+                y: parent.height - 2px;
+                height: 2px;
+                width: App.s-tab == i ? parent.width - 16px : 0px;
+                background: Theme.text;
+                animate width { duration: 320ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+            }
+            ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { App.s-tab = i; }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+component Col inherits VerticalLayout {
+    horizontal-stretch: 1;
+    alignment: start;
+}
+
+component VRuleFull inherits Rectangle {
+    width: 1px;
+    background: Theme.line;
+}
+
+component Note inherits Text {
+    color: Theme.mute;
+    font-size: 12px;
+    wrap: word-wrap;
+}
+
+component Locked inherits HorizontalLayout {
+    in property <string> what;
+    in property <string> goes;
+    spacing: 8px;
+    alignment: start;
+    Mono {
+        width: 70px;
+        text: root.what;
+        font-size: 12px;
+        color: Theme.text;
+    }
+    Text {
+        text: "→ " + root.goes;
+        font-size: 12px;
+        color: Theme.text;
+        vertical-alignment: center;
+    }
+    Tag {
+        y: (parent.height - self.height) / 2;
+        text: @tr("LOCKED");
+    }
+}
+
+export component SettingsView inherits Reveal {
     background: Theme.bg;
     VerticalLayout {
         Rectangle {
@@ -74,14 +158,13 @@ export component SettingsView inherits Rectangle {
                 background: Theme.line;
             }
         }
-        ScrollView {
+        Tabs { }
+        if App.s-tab == 0: ScrollView {
             vertical-stretch: 1;
-            HorizontalLayout {
-                // left column
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    alignment: start;
-                    Section {
+            Reveal {
+                HorizontalLayout {
+                    Col {
+Section {
                         title: @tr("FOLDERS");
                         LabeledRow {
                             label: @tr("Save downloads to");
@@ -126,7 +209,7 @@ export component SettingsView inherits Rectangle {
                         }
                     }
                     HRule { }
-                    Section {
+Section {
                         title: @tr("SPEED LIMITS");
                         HorizontalLayout {
                             spacing: 8px;
@@ -176,7 +259,7 @@ export component SettingsView inherits Rectangle {
                         }
                     }
                     HRule { }
-                    Section {
+Section {
                         title: @tr("WHEN A TORRENT FINISHES");
                         LabeledRow {
                             label: @tr("Keep seeding until");
@@ -194,7 +277,7 @@ export component SettingsView inherits Rectangle {
                         }
                     }
                     HRule { }
-                    Section {
+Section {
                         title: @tr("CONNECTION");
                         LabeledRow {
                             label: @tr("Listening port");
@@ -211,15 +294,61 @@ export component SettingsView inherits Rectangle {
                             }
                         }
                     }
+                    }
+                    VRuleFull { }
+                    Col {
+                    Section {
+                        title: @tr("WINDOWS");
+                        CheckRow {
+                            text: @tr("Open magnet links with Clepsidra");
+                            checked <=> App.s-magnets;
+                        }
+                        CheckRow {
+                            text: @tr("Open .torrent files with Clepsidra");
+                            checked <=> App.s-torrents;
+                        }
+                        CheckRow {
+                            text: @tr("Close button keeps it running in the tray");
+                            checked <=> App.s-close-tray;
+                        }
+                        CheckRow {
+                            text: @tr("Show live speed in the tray tooltip");
+                            checked <=> App.s-tray-speed;
+                        }
+                        CheckRow {
+                            text: @tr("Start with Windows");
+                            checked <=> App.s-autostart;
+                        }
+                    }
+                    HRule { }
+                    Section {
+                        title: @tr("APPEARANCE");
+                        Segmented {
+                            w: 150px;
+                            a: @tr("Dark");
+                            b: @tr("Light");
+                            first: Theme.dark;
+                            changed(v) => { App.set-theme(v); }
+                        }
+                        Cap { text: @tr("LANGUAGE"); }
+                        Choice3 {
+                            // Language names stay in their own language on purpose.
+                            a: "English";
+                            b: "Português";
+                            c: "Español";
+                            selected: App.language == "pt" ? 1 : (App.language == "es" ? 2 : 0);
+                            picked(i) => { App.set-language(i == 1 ? "pt" : (i == 2 ? "es" : "en")); }
+                        }
+                    }
+                    }
                 }
-                Rectangle {
-                    width: 1px;
-                    background: Theme.line;
-                }
-                // right column
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    alignment: start;
+            }
+        }
+        if App.s-tab == 1: ScrollView {
+            vertical-stretch: 1;
+            Reveal {
+                HorizontalLayout {
+                    Col {
                     Section {
                         title: @tr("TORBOX");
                         HorizontalLayout {
@@ -305,49 +434,321 @@ export component SettingsView inherits Rectangle {
                             wrap: word-wrap;
                         }
                     }
-                    HRule { }
-                    Section {
-                        title: @tr("WINDOWS");
-                        CheckRow {
-                            text: @tr("Open magnet links with Clepsidra");
-                            checked <=> App.s-magnets;
-                        }
-                        CheckRow {
-                            text: @tr("Open .torrent files with Clepsidra");
-                            checked <=> App.s-torrents;
-                        }
-                        CheckRow {
-                            text: @tr("Close button keeps it running in the tray");
-                            checked <=> App.s-close-tray;
-                        }
-                        CheckRow {
-                            text: @tr("Show live speed in the tray tooltip");
-                            checked <=> App.s-tray-speed;
-                        }
-                        CheckRow {
-                            text: @tr("Start with Windows");
-                            checked <=> App.s-autostart;
+                    }
+                    VRuleFull { }
+                    Col {
+                        Section {
+                            title: @tr("HOW IT WORKS");
+                            Note { text: @tr("When you add a torrent, Clepsidra can ask Torbox to fetch it on its servers first. If Torbox already has it (⚡ Instant), the files come straight to this PC over many fast HTTP connections, with no peers needed."); }
+                            Note { text: @tr("Torbox is optional. Everything else in Clepsidra works without it."); }
                         }
                     }
-                    HRule { }
-                    Section {
-                        title: @tr("APPEARANCE");
-                        Segmented {
-                            w: 150px;
-                            a: @tr("Dark");
-                            b: @tr("Light");
-                            first: Theme.dark;
-                            changed(v) => { App.set-theme(v); }
+                }
+            }
+        }
+        if App.s-tab == 2: ScrollView {
+            vertical-stretch: 1;
+            Reveal {
+                HorizontalLayout {
+                    Col {
+                        Section {
+                            title: @tr("BROWSERS");
+                            for b in App.s-browsers: HorizontalLayout {
+                                spacing: 10px;
+                                height: 32px;
+                                Text {
+                                    width: 90px;
+                                    text: b.name;
+                                    color: Theme.text;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: b.status;
+                                    color: Theme.mute;
+                                    font-size: 12px;
+                                    vertical-alignment: center;
+                                }
+                                Btn {
+                                    y: (parent.height - self.height) / 2;
+                                    h: 26px;
+                                    font-size: 12px;
+                                    text: b.action;
+                                    clicked => { App.s-add-extension(b.name); }
+                                }
+                            }
+                            if App.s-browsers.length == 0: Note { text: @tr("No supported browser found. Helium, Chrome, Edge, Brave, Vivaldi, Opera and Firefox are supported."); }
+                            Note { text: @tr("Also works in any other Chromium browser. “Add extension” saves it to a folder and opens the browser's extensions page: turn on Developer mode, then “Load unpacked” and pick that folder."); }
                         }
-                        Cap { text: @tr("LANGUAGE"); }
-                        Choice3 {
-                            // Language names stay in their own language on purpose.
-                            a: "English";
-                            b: "Português";
-                            c: "Español";
-                            selected: App.language == "pt" ? 1 : (App.language == "es" ? 2 : 0);
-                            picked(i) => { App.set-language(i == 1 ? "pt" : (i == 2 ? "es" : "en")); }
+                        HRule { }
+                        Section {
+                            title: @tr("BROWSER DOWNLOADS");
+                            CheckRow {
+                                text: @tr("Take over downloads from the browser");
+                                checked <=> App.s-bt-on;
+                            }
+                            LabeledRow {
+                                label: @tr("Only files bigger than");
+                                Field {
+                                    width: 70px;
+                                    mono: true;
+                                    suffix: "MB";
+                                    label: @tr("Minimum size");
+                                    text <=> App.s-bt-min;
+                                }
+                                Note {
+                                    text: @tr("smaller ones stay in the browser");
+                                    vertical-alignment: center;
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Clicked downloads");
+                                Segmented {
+                                    w: 240px;
+                                    a: @tr("Start now");
+                                    b: @tr("Wait for me");
+                                    first: !App.s-bt-wait;
+                                    changed(v) => { App.s-bt-wait = !v; }
+                                }
+                            }
+                            Cap { text: @tr("ALWAYS HANDLED DIFFERENTLY"); }
+                            Locked { what: ".torrent"; goes: @tr("add dialog"); }
+                            Locked { what: "magnet:"; goes: @tr("add dialog"); }
+                            LabeledRow {
+                                label: @tr("Never on these sites");
+                                Field {
+                                    horizontal-stretch: 1;
+                                    mono: true;
+                                    placeholder: @tr("e.g. mybank.com, intranet.local");
+                                    label: @tr("Excluded sites");
+                                    text <=> App.s-bt-excluded;
+                                }
+                            }
+                            Note { text: @tr("Tip: hold Alt while clicking a download to keep it in the browser just this once."); }
                         }
+                        HRule { }
+                        Section {
+                            title: @tr("COPIED LINKS");
+                            CheckRow {
+                                text: @tr("Watch what I copy and set up downloads");
+                                checked <=> App.s-clip-on;
+                            }
+                            Note { text: @tr("Copied links always wait in Ready to start. They never start on their own. Clepsidra only looks at links: other text you copy is ignored and never stored."); }
+                            CheckRow {
+                                text: @tr("Show a notification when something is found");
+                                checked <=> App.s-notify-found;
+                            }
+                            CheckRow {
+                                text: @tr("…and when it fails");
+                                checked <=> App.s-notify-failed;
+                            }
+                        }
+                    }
+                    VRuleFull { }
+                    Col {
+                        Section {
+                            title: @tr("VIDEO & AUDIO");
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 2px;
+                                    Text {
+                                        text: @tr("Built-in engine · yt-dlp");
+                                        color: Theme.text;
+                                    }
+                                    Note { text: App.s-ytdlp; }
+                                }
+                                Btn {
+                                    y: (parent.height - self.height) / 2;
+                                    font-size: 12px;
+                                    text: @tr("Update");
+                                    clicked => { App.s-update-ytdlp(); }
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Default video");
+                                Choice {
+                                    w: 300px;
+                                    items: [@tr("Best"), "2160p", "1440p", "1080p", "720p"];
+                                    selected: App.s-media-height;
+                                    picked(i) => { App.s-media-height = i; }
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Video file");
+                                Choice {
+                                    w: 180px;
+                                    items: ["MP4", "MKV", "WEBM"];
+                                    selected: App.s-media-container;
+                                    picked(i) => { App.s-media-container = i; }
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Audio only");
+                                Choice {
+                                    w: 240px;
+                                    items: ["MP3", "M4A", "OPUS", "FLAC"];
+                                    selected: App.s-media-audio;
+                                    picked(i) => { App.s-media-audio = i; }
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Subtitles");
+                                Field {
+                                    horizontal-stretch: 1;
+                                    mono: true;
+                                    placeholder: @tr("none · e.g. en,pt");
+                                    label: @tr("Subtitle languages");
+                                    text <=> App.s-media-subs;
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Save videos to");
+                                Field {
+                                    horizontal-stretch: 1;
+                                    mono: true;
+                                    label: @tr("Save videos to");
+                                    text <=> App.s-media-dir;
+                                }
+                                Btn {
+                                    font-size: 12px;
+                                    text: @tr("Browse");
+                                    clicked => { App.s-browse-media(); }
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("Connections per file");
+                                Field {
+                                    width: 64px;
+                                    mono: true;
+                                    label: @tr("Connections per file");
+                                    text <=> App.s-web-streams;
+                                }
+                                Note {
+                                    text: @tr("for files from the browser and copied links");
+                                    vertical-alignment: center;
+                                }
+                            }
+                            Note { text: @tr("FFmpeg is fetched the first time a video needs merging or an MP3 needs converting."); }
+                        }
+                        HRule { }
+                        Section {
+                            title: @tr("YOUR OWN COBALT SERVER (OPTIONAL)");
+                            LabeledRow {
+                                label: @tr("Server address");
+                                Field {
+                                    horizontal-stretch: 1;
+                                    mono: true;
+                                    placeholder: "https://cobalt.your-server.example";
+                                    label: @tr("cobalt server address");
+                                    text <=> App.s-cobalt-url;
+                                }
+                            }
+                            LabeledRow {
+                                label: @tr("API key");
+                                Field {
+                                    horizontal-stretch: 1;
+                                    mono: true;
+                                    password: true;
+                                    placeholder: @tr("optional");
+                                    label: @tr("cobalt API key");
+                                    text <=> App.s-cobalt-key;
+                                }
+                            }
+                            Note { text: @tr("cobalt.tools' public servers are only for its own website, so Clepsidra can't use them, but it can use one you host. When set, Clepsidra tries it first and falls back to the built-in engine."); }
+                        }
+                    }
+                }
+            }
+        }
+        if App.s-tab == 3: ScrollView {
+            vertical-stretch: 1;
+            Reveal {
+                HorizontalLayout {
+                    Col {
+                        Section {
+                            title: @tr("WAITING LISTS");
+                            LabeledRow {
+                                label: @tr("Check every");
+                                Field {
+                                    width: 64px;
+                                    mono: true;
+                                    label: @tr("Hours between checks");
+                                    text <=> App.s-every;
+                                }
+                                Note {
+                                    text: @tr("hours, while Clepsidra is open");
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        HRule { }
+                        Section {
+                            title: @tr("SOURCES");
+                            Note { text: @tr("Internet Archive is built in. Add Jackett or Prowlarr (Torznab) addresses to search the sites you use. Torbox Search joins in when Torbox is connected."); }
+                            HorizontalLayout {
+                                alignment: start;
+                                Btn {
+                                    text: @tr("Manage sources");
+                                    clicked => { App.view = "sources"; }
+                                }
+                            }
+                        }
+                    }
+                    VRuleFull { }
+                    Col {
+                        Section {
+                            title: @tr("HOW RESULTS ARE CHECKED");
+                            Note { text: @tr("Copies of the same release found on several sources are merged. Each one gets a trust score from how many sources list it, how many people share it, whether its size fits the quality it claims, and, after Look inside, what files it really contains."); }
+                            Note { text: @tr("Searches run from this PC only. Nothing is sent to a Clepsidra server — there isn't one."); }
+                        }
+                    }
+                }
+            }
+        }
+        if App.s-tab == 4: Reveal {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: center;
+                spacing: 10px;
+                padding: 40px;
+                Text {
+                    horizontal-alignment: center;
+                    text: "Clepsidra";
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 56px;
+                    color: Theme.text;
+                }
+                Text {
+                    horizontal-alignment: center;
+                    text: App.version;
+                    font-family: Theme.mono;
+                    font-size: 12px;
+                    color: Theme.mute;
+                }
+                Rectangle { height: 8px; }
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("made by Hellcath");
+                    font-family: Theme.serif;
+                    font-italic: true;
+                    font-size: 22px;
+                    color: Theme.text;
+                }
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("Built with Rust and Slint · torrents by librqbit · video by yt-dlp · Geist and Cormorant Garamond fonts");
+                    color: Theme.mute;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    Btn {
+                        text: @tr("Credits");
+                        clicked => { App.show-credits = true; }
                     }
                 }
             }

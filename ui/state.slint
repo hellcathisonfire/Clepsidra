@@ -1,4 +1,4 @@
-import { TorrentRow, NavItem, Place, Stat, FileRow, PeerRow, TrackerRow, Segment, AddRow } from "structs.slint";
+import { TorrentRow, NavItem, Place, Stat, FileRow, PeerRow, TrackerRow, Segment, AddRow, Chip, SourceRun, ResultRow, Reason, InsideFile, WaitRow, SourceRow, InboxRow, FormatOpt, RecentRow, BrowserRow } from "structs.slint";
 
 // All main-window state lives here; Rust reads and writes it through `App`.
 export global App {
@@ -130,6 +130,114 @@ export global App {
     callback s-clear-watch();
     callback s-test-key();
     callback s-restore();
+
+    // ---- sidebar counts
+    in property <int> n-waiting;
+    in property <int> n-sources;
+    in property <int> n-inbox;
+    in property <int> n-browser;
+    in property <int> n-media;
+    in property <bool> clip-on;
+    in property <string> browser-name;
+
+    // ---- Nascente
+    in-out property <string> q;
+    in property <bool> searching;
+    in property <[Chip]> understood;
+    in property <[SourceRun]> runs;
+    in property <string> r-summary;
+    in property <string> r-footer;
+    in property <[ResultRow]> results;
+    in property <bool> has-results;
+    callback run-search(string);
+    callback toggle-work(int);
+    callback look-inside(string);
+    callback download-result(string);
+    callback save-wait(string);
+    // look inside drawer
+    in-out property <bool> inside-open;
+    in property <bool> inside-loading;
+    in property <string> inside-title;
+    in property <string> inside-meta;
+    in property <int> inside-trust;
+    in property <string> inside-verdict;
+    in property <string> inside-error;
+    in property <[Reason]> inside-reasons;
+    in property <[InsideFile]> inside-files;
+    in property <string> inside-key;
+    in property <string> inside-best;
+    // palette
+    in-out property <bool> palette-open;
+    in-out property <string> palette-q;
+    in property <[ResultRow]> palette-rows;
+    in-out property <int> palette-sel;
+    callback palette-edited(string);
+    callback palette-go(string);
+    callback palette-download-best();
+    // waiting lists and sources
+    in property <[WaitRow]> waits;
+    callback wait-mode(int, int);
+    callback wait-remove(int);
+    callback wait-run(int);
+    callback wait-open(string);
+    in property <[SourceRow]> sources;
+    callback source-toggle(string, bool);
+    callback source-remove(string);
+    in-out property <string> tz-name;
+    in-out property <string> tz-url;
+    in-out property <string> tz-key;
+    callback source-add();
+
+    // ---- Afluente
+    in property <[InboxRow]> inbox;
+    in-out property <int> inbox-sel: -1;
+    in property <[RecentRow]> recent;
+    in property <string> o-title;
+    in property <string> o-sub;
+    in property <string> o-dur;
+    in property <string> o-thumb;
+    in property <bool> o-media;
+    in property <bool> o-audio;
+    in property <[FormatOpt]> o-formats;
+    in property <int> o-height;
+    in property <string> o-subs;
+    in property <string> o-dir;
+    in property <string> o-size;
+    in property <string> o-phase;
+    in property <string> o-error;
+    callback inbox-select(int);
+    callback inbox-start(int);
+    callback inbox-remove(int);
+    callback inbox-audio(bool);
+    callback inbox-height(int);
+    callback inbox-browse();
+    callback inbox-start-all();
+    callback inbox-clear();
+    callback paste-link();
+
+    // ---- settings (tabs)
+    in-out property <int> s-tab;
+    in-out property <bool> s-bt-on: true;
+    in-out property <string> s-bt-min;
+    in-out property <bool> s-bt-wait;
+    in-out property <string> s-bt-excluded;
+    in-out property <bool> s-clip-on: true;
+    in-out property <bool> s-notify-found: true;
+    in-out property <bool> s-notify-failed: true;
+    in-out property <string> s-media-dir;
+    in-out property <int> s-media-height;
+    in-out property <int> s-media-container;
+    in-out property <int> s-media-audio;
+    in-out property <string> s-media-subs;
+    in-out property <string> s-cobalt-url;
+    in-out property <string> s-cobalt-key;
+    in property <string> s-ytdlp;
+    in-out property <string> s-web-streams;
+    in-out property <string> s-every;
+    in property <[BrowserRow]> s-browsers;
+    callback s-browse-media();
+    callback s-update-ytdlp();
+    callback s-add-extension(string);
 
     // ---- window
     callback win-min();

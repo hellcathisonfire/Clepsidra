@@ -2,6 +2,46 @@
 
 All notable changes to Clepsidra. Each version's section becomes its GitHub release notes.
 
+## v1.0.0
+
+**Hydrogen** · the first big one. Clepsidra now searches, and takes care of every download, not just torrents.
+
+![Nascente search](https://raw.githubusercontent.com/hellcathisonfire/Clepsidra/main/docs/screenshots/search.png)
+
+### 🔎 Nascente · search everything
+
+- **One search box over every source you have.** Press **Ctrl K** anywhere and type naturally: *“nosferatu 1922 1080p legendado”*. Year, quality, season/episode, dubbed and subtitled are understood in English, Portuguese and Spanish.
+- **Works → versions.** Copies of the same release from different sites are merged, grouped by work, and the best match goes first.
+- **Trust score.** Each version is checked: how many sources list it, how many people share it, whether its size fits the quality it claims, whether its name looks like a program.
+- **Look inside.** See the real file list before downloading anything, with fakes flagged (an `.exe` dressed as a film, a video inside a locked `.rar`).
+- **⚡ Instant** when Torbox already has it, plus **Torbox Search** as a source when you're connected.
+- **Waiting lists.** Save a search; Clepsidra re-runs it every few hours and tells you, or downloads the best, or only if it's ⚡ Instant.
+- **Sources.** Internet Archive built in; add your own **Jackett** or **Prowlarr** (Torznab). No torrent sites ship with the app, and nothing goes through a Clepsidra server.
+
+### 🌊 Afluente · browser, videos, copied links
+
+- **Browser extension** for Helium, Chrome, Edge, Brave, Vivaldi, Opera and Firefox. Downloads go to Clepsidra over 16 connections; `.torrent` links open straight in the add dialog. Hold **Alt** to keep one in the browser, exclude sites, and if Clepsidra is closed the browser just downloads as usual. Add it from **Settings → Afluente**, or use the zips below.
+- **Videos and audio** from YouTube, X, Reddit and 1,000+ sites, with format, quality, audio-only and subtitles. Built-in engine (yt-dlp, fetched on first use); your own cobalt server optional.
+- **Copied links** are set up in **Ready to start** and **never start on their own**. Only links are looked at; other text is ignored and never stored.
+- **Notifications** in the corner for what's found, taken over, finished or failed. They fade after 8 seconds and wait while your mouse is on them.
+
+### ✨ Fluid everywhere
+
+- Dialogs, the search palette and the Look inside drawer glide in with soft spring curves; views fade between each other; toggles and tabs slide; progress bars ease; buttons give under the click.
+- **Settings in tabs**: General · Torbox · Afluente · Nascente · About.
+- Title bar: **Paste link** (Ctrl V) takes any link, not just magnets; **Search everywhere** (Ctrl K) opens Nascente. The list filter moved to the toolbar.
+- Everything new is translated to Português and Español.
+
+### 🇧🇷 Em português
+
+- **Nascente**: busque em todas as suas fontes de uma vez (**Ctrl K**), com obras e versões, nota de confiança, **Ver por dentro** sem baixar, ⚡ Instantâneo pelo Torbox e **listas de espera**. Internet Archive incluído; adicione seu Jackett ou Prowlarr.
+- **Afluente**: extensão para Helium, Chrome, Edge, Brave, Vivaldi, Opera e Firefox; vídeos e áudio do YouTube, X, Reddit e mais de 1.000 sites; links copiados esperam em **Prontos para iniciar** e nunca começam sozinhos; notificações no canto da tela.
+- Animações suaves em todo o app e Configurações em abas.
+
+### Download
+
+**`Clepsidra.exe`** below: one file, no installer. Updating? Close Clepsidra (tray → Quit) and replace the `.exe`; torrents and settings stay. The browser extension is inside the app (**Settings → Afluente → Add extension**) and also attached as `clepsidra-extension-chromium.zip` / `clepsidra-extension-firefox.zip`.
+
 ## v0.2.0
 
 ![Clepsidra in Portuguese](https://raw.githubusercontent.com/hellcathisonfire/Clepsidra/main/docs/screenshots/pt/main-dark.png)

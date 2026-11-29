@@ -1,6 +1,7 @@
 // No console window on Windows release builds.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod afluente;
 mod config;
 mod demo;
 mod engine;
@@ -12,14 +13,19 @@ mod i18n;
 mod manager;
 #[allow(dead_code)]
 mod model;
+mod nascente;
 mod platform;
 mod secrets;
 mod single_instance;
 #[allow(dead_code)]
 mod torbox;
 mod ui;
+mod ui_more;
 
 slint::include_modules!();
+
+/// This release's name.
+pub const CODENAME: &str = "Hydrogen";
 
 use std::sync::Mutex;
 

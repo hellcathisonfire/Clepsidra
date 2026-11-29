@@ -110,17 +110,20 @@ fn safe_join(base: &Path, rel: &str) -> anyhow::Result<PathBuf> {
 
 pub struct Manager {
     pub rt: tokio::runtime::Handle,
-    paths: Paths,
+    pub(crate) paths: Paths,
     cfg: RwLock<Config>,
-    engine: Engine,
-    torbox: RwLock<Option<Torbox>>,
+    pub(crate) engine: Engine,
+    pub(crate) torbox: RwLock<Option<Torbox>>,
     tb_status: RwLock<TorboxStatus>,
     state: Mutex<Persisted>,
     jobs_rt: Mutex<HashMap<u64, Arc<JobRt>>>,
     post: Mutex<HashMap<String, Arc<extract::Progress>>>,
     previews: Mutex<HashMap<u64, PreviewCtx>>,
-    http: reqwest::Client,
-    http_limit: Limiter,
+    pub(crate) http: reqwest::Client,
+    pub(crate) http_limit: Limiter,
+    pub(crate) web: crate::afluente::WebState,
+    pub nascente: crate::nascente::Nascente,
+    pub(crate) inside: Mutex<crate::nascente::run::Inside>,
     hist: Mutex<History>,
     snapshot: RwLock<Arc<Snapshot>>,
     notify: OnceLock<Box<dyn Fn(UiEvent) + Send + Sync>>,
@@ -156,7 +159,12 @@ impl Manager {
             .pool_max_idle_per_host(64)
             .build()?;
 
+        let web = crate::afluente::WebState::load(paths.afluente_file.clone(), paths.tools_dir.clone());
+        let nascente = crate::nascente::Nascente::load(paths.nascente_file.clone());
         let m = Arc::new(Self {
+            web,
+            nascente,
+            inside: Mutex::new(Default::default()),
             rt: tokio::runtime::Handle::current(),
             tb_status: RwLock::new(TorboxStatus { configured: torbox.is_some(), ..Default::default() }),
             paths,
@@ -182,7 +190,11 @@ impl Manager {
         let _ = self.notify.set(Box::new(f));
     }
 
-    fn emit(&self, e: UiEvent) {
+    pub fn emit_show(&self) {
+        self.emit(UiEvent::ShowWindow);
+    }
+
+    pub(crate) fn emit(&self, e: UiEvent) {
         if let Some(f) = self.notify.get() {
             f(e);
         }
@@ -222,10 +234,17 @@ impl Manager {
     // ------------------------------------------------------------ background
 
     pub fn spawn_background(self: &Arc<Self>) {
+        if crate::demo::enabled() {
+            self.seed_demo_web();
+        }
+        crate::afluente::bridge::spawn(self.clone());
+        crate::afluente::clipboard::spawn(self.clone());
+        self.spawn_wait_lists();
+        self.refresh_tools(false);
         if let Some(e) = self.engine.error.as_ref().filter(|_| !crate::demo::enabled()) {
             self.emit(UiEvent::Notice(tf("Peer-to-peer couldn't start ({}). Torbox still works.", &[e])));
         }
-        if crate::demo::enabled() {
+        if crate::demo::enabled() && std::env::var("CLEPSIDRA_DEMO_QUIET").is_err() {
             let m = self.clone();
             self.rt.spawn(async move {
                 tokio::time::sleep(Duration::from_secs(3)).await;
@@ -489,6 +508,12 @@ impl Manager {
                 downloaded: done,
                 uploaded: 0,
             });
+        }
+
+        {
+            let (web, speed) = self.web_views();
+            total_down += speed;
+            items.extend(web);
         }
 
         if crate::demo::enabled() {
@@ -1317,6 +1342,10 @@ impl Manager {
     // -------------------------------------------------------------- actions
 
     pub fn pause(self: &Arc<Self>, key: &str) {
+        if let Some(uid) = key.strip_prefix("w:").and_then(|u| u.parse().ok()) {
+            self.web_pause(uid);
+            return;
+        }
         let m = self.clone();
         let key = key.to_string();
         self.rt.spawn(async move {
@@ -1337,6 +1366,10 @@ impl Manager {
     }
 
     pub fn resume(self: &Arc<Self>, key: &str) {
+        if let Some(uid) = key.strip_prefix("w:").and_then(|u| u.parse().ok()) {
+            self.web_start(uid);
+            return;
+        }
         let m = self.clone();
         let key = key.to_string();
         self.rt.spawn(async move {
@@ -1386,6 +1419,15 @@ impl Manager {
     }
 
     pub fn remove(self: &Arc<Self>, key: &str, delete_files: bool) {
+        if let Some(uid) = key.strip_prefix("w:").and_then(|u| u.parse().ok()) {
+            if delete_files {
+                if let Some(f) = self.web.item(uid).and_then(|i| i.file) {
+                    let _ = std::fs::remove_file(f);
+                }
+            }
+            self.web_remove(uid, delete_files);
+            return;
+        }
         let m = self.clone();
         let key = key.to_string();
         self.rt.spawn(async move {
@@ -1564,7 +1606,7 @@ impl Manager {
                 }
                 Err(e) => self.emit(UiEvent::Notice(tf("Could not open {}: {}", &[&arg, &e]))),
             }
-        } else if arg == "--show" || arg.is_empty() {
+        } else if arg == "--show" || arg.is_empty() || arg.starts_with("clepsidra:") {
             self.emit(UiEvent::ShowWindow);
         }
     }

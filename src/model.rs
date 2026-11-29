@@ -247,6 +247,48 @@ pub struct AddRequest {
     pub delete_archive: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ToastKind {
+    Video,
+    Audio,
+    File,
+    Browser,
+    Torrent,
+    Checking,
+    Failed,
+    Nothing,
+    Done,
+}
+
+impl ToastKind {
+    /// Accent used by the UI: ok / info / text / mute / err / warn
+    pub fn accent(self) -> &'static str {
+        match self {
+            ToastKind::Video | ToastKind::Audio | ToastKind::File | ToastKind::Done => "ok",
+            ToastKind::Browser => "info",
+            ToastKind::Torrent => "text",
+            ToastKind::Checking => "mute",
+            ToastKind::Failed => "err",
+            ToastKind::Nothing => "warn",
+        }
+    }
+}
+
+/// An on-screen notification (bottom-right, above other windows).
+#[derive(Debug, Clone)]
+pub struct Toast {
+    pub id: u64,
+    pub kind: ToastKind,
+    /// Afluente item it refers to
+    pub item: Option<u64>,
+    pub cap: String,
+    pub title: String,
+    pub body: String,
+    pub thumb: String,
+    pub primary: String,
+    pub secondary: Option<String>,
+}
+
 /// Things the backend asks the UI to do.
 #[derive(Debug, Clone)]
 pub enum UiEvent {
@@ -254,4 +296,12 @@ pub enum UiEvent {
     PromptReady { uid: u64, name: String, size: u64, dest: String, countdown: u32 },
     ShowWindow,
     Notice(String),
+    Toast(Toast),
+    CloseToast(u64),
+    /// Open Ready to start with this item selected.
+    ShowInbox(u64),
+    /// Nascente finished a search.
+    SearchDone,
+    /// Look inside finished for this version key.
+    LookInside(String),
 }

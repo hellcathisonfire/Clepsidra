@@ -62,6 +62,10 @@ export component Btn inherits Rectangle {
     border-width: primary || ghost ? 0 : 1px;
     border-color: Theme.line2;
     opacity: enabled ? 1 : 0.45;
+    transform-scale: ta.pressed && enabled ? 0.97 : 1;
+    transform-origin: { x: self.width / 2, y: self.height / 2 };
+    animate background { duration: 140ms; easing: ease-out; }
+    animate transform-scale { duration: 160ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
     accessible-role: button;
     accessible-label: text;
     accessible-action-default => { if enabled { clicked(); } }
@@ -113,6 +117,7 @@ export component IconBtn inherits Rectangle {
     border-radius: Theme.radius;
     background: ta.has-hover && enabled ? hover-bg : transparent;
     opacity: enabled ? 1 : 0.4;
+    animate background { duration: 140ms; easing: ease-out; }
     accessible-role: button;
     accessible-label: label;
     accessible-action-default => { if enabled { clicked(); } }
@@ -144,6 +149,7 @@ export component Check inherits Rectangle {
     border-color: checked || partial ? Theme.text : Theme.line2;
     background: checked ? Theme.text : transparent;
     opacity: enabled ? 1 : 0.45;
+    animate background, border-color { duration: 140ms; easing: ease-out; }
     accessible-role: checkbox;
     accessible-checked: checked;
     accessible-label: label;
@@ -222,6 +228,7 @@ export component Field inherits Rectangle {
     border-width: 1px;
     border-color: input.has-focus ? Theme.text.transparentize(0.4) : Theme.line2;
     background: fill;
+    animate border-color { duration: 180ms; easing: ease-out; }
     forward-focus: input;
     HorizontalLayout {
         padding-left: 10px;
@@ -267,7 +274,7 @@ export component Field inherits Rectangle {
     }
 }
 
-// Two-option segmented control.
+// Two-option segmented control with a sliding indicator.
 export component Segmented inherits Rectangle {
     in property <string> a;
     in property <string> b;
@@ -282,20 +289,30 @@ export component Segmented inherits Rectangle {
     border-color: Theme.line2;
     border-radius: Theme.radius;
     opacity: enabled ? 1 : 0.45;
+    property <length> half: (self.width - 6px) / 2;
+    Rectangle {
+        x: root.first ? 2px : 4px + root.half;
+        y: 2px;
+        width: root.half;
+        height: parent.height - 4px;
+        border-radius: 1px;
+        background: Theme.text;
+        animate x { duration: 260ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
     HorizontalLayout {
         padding: 2px;
         spacing: 2px;
         Rectangle {
-            border-radius: 1px;
-            background: root.first ? Theme.text : transparent;
             accessible-role: button;
             accessible-label: root.a;
             Text {
                 text: root.a;
                 font-size: 12px;
                 color: root.first ? Theme.bg : Theme.mute;
+                animate color { duration: 200ms; }
             }
             TouchArea {
+                mouse-cursor: pointer;
                 clicked => {
                     if root.enabled && !root.first {
                         root.first = true;
@@ -305,16 +322,16 @@ export component Segmented inherits Rectangle {
             }
         }
         Rectangle {
-            border-radius: 1px;
-            background: !root.first ? Theme.text : transparent;
             accessible-role: button;
             accessible-label: root.b;
             Text {
                 text: root.b;
                 font-size: 12px;
                 color: !root.first ? Theme.bg : Theme.mute;
+                animate color { duration: 200ms; }
             }
             TouchArea {
+                mouse-cursor: pointer;
                 clicked => {
                     if root.enabled && root.first {
                         root.first = false;
@@ -336,6 +353,8 @@ export component Bar inherits Rectangle {
         width: parent.width * clamp(root.value, 0, 1);
         height: parent.height;
         background: root.tint;
+        animate width { duration: 600ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        animate background { duration: 300ms; }
     }
 }
 
@@ -355,35 +374,91 @@ export component Tag inherits Rectangle {
     }
 }
 
-// Three-option segmented control (used for the language).
-export component Choice3 inherits Rectangle {
-    in property <string> a;
-    in property <string> b;
-    in property <string> c;
+// Segmented control for any number of options, with a sliding indicator.
+export component Choice inherits Rectangle {
+    in property <[string]> items;
     in property <int> selected;
     in property <length> w: 270px;
+    in property <length> h: 28px;
+    in property <length> font-size: 12px;
     callback picked(int);
     width: w;
-    height: 28px;
+    height: h;
     border-width: 1px;
     border-color: Theme.line2;
     border-radius: Theme.radius;
+    property <length> cell: (self.width - 4px - (items.length - 1) * 2px) / max(items.length, 1);
+    Rectangle {
+        x: 2px + root.selected * (root.cell + 2px);
+        y: 2px;
+        width: root.cell;
+        height: parent.height - 4px;
+        border-radius: 1px;
+        background: Theme.text;
+        visible: root.selected >= 0;
+        animate x { duration: 280ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
     HorizontalLayout {
         padding: 2px;
         spacing: 2px;
-        for label[i] in [root.a, root.b, root.c]: Rectangle {
+        for label[i] in root.items: Rectangle {
             border-radius: 1px;
-            background: root.selected == i ? Theme.text : (ta.has-hover ? Theme.hover : transparent);
+            background: root.selected != i && ta.has-hover ? Theme.hover : transparent;
+            animate background { duration: 140ms; }
             accessible-role: button;
             accessible-label: label;
             Text {
                 text: label;
-                font-size: 12px;
+                font-size: root.font-size;
                 color: root.selected == i ? Theme.bg : Theme.mute;
+                overflow: elide;
+                animate color { duration: 200ms; }
             }
             ta := TouchArea {
+                mouse-cursor: pointer;
                 clicked => { root.picked(i); }
             }
         }
     }
+}
+
+// Three-option version (used for the language).
+export component Choice3 inherits Choice {
+    in property <string> a;
+    in property <string> b;
+    in property <string> c;
+    items: [a, b, c];
+}
+
+// Small rotating arc for "working on it".
+export component Spinner inherits Rectangle {
+    in property <color> tint: Theme.mute;
+    in property <length> size: 12px;
+    width: size;
+    height: size;
+    Path {
+        width: root.size;
+        height: root.size;
+        viewbox-width: 14;
+        viewbox-height: 14;
+        commands: "M7 1.5 A5.5 5.5 0 1 1 1.5 7";
+        stroke: root.tint;
+        stroke-width: 1.5px;
+        fill: transparent;
+        transform-rotation: mod(animation-tick() / 1ms, 900) / 900 * 360deg;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+    }
+}
+
+// Fades and scales its content in when it appears.
+export component Reveal inherits Rectangle {
+    in property <float> from-scale: 0.985;
+    in property <duration> delay: 0ms;
+    property <bool> shown;
+    init => { shown = true; }
+    opacity: shown ? 1 : 0;
+    transform-scale: shown ? 1 : from-scale;
+    transform-origin: { x: self.width / 2, y: self.height / 2 };
+    animate opacity { duration: 260ms; delay: delay; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    animate transform-scale { duration: 380ms; delay: delay; easing: cubic-bezier(0.22, 1, 0.36, 1); }
 }

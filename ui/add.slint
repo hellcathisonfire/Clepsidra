@@ -105,16 +105,26 @@ component FileLine inherits Rectangle {
 }
 
 export component AddDialog inherits Rectangle {
-    background: Theme.scrim;
+    property <bool> shown;
+    init => { shown = true; }
+    background: shown ? Theme.scrim : Theme.scrim.transparentize(1);
+    animate background { duration: 220ms; easing: ease-out; }
     TouchArea { }
     Rectangle {
         width: min(980px, parent.width - 48px);
         height: min(700px, parent.height - 48px);
+        y: (parent.height - self.height) / 2 + (root.shown ? 0 : 18px);
         background: Theme.bg;
         border-width: 1px;
         border-color: Theme.line2;
-        drop-shadow-blur: 30px;
-        drop-shadow-color: #00000066;
+        drop-shadow-blur: 44px;
+        drop-shadow-offset-y: 14px;
+        drop-shadow-color: #00000077;
+        opacity: root.shown ? 1 : 0;
+        transform-scale: root.shown ? 1 : 0.97;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        animate opacity { duration: 230ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        animate y, transform-scale { duration: 440ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
         VerticalLayout {
             // header bar
             Rectangle {

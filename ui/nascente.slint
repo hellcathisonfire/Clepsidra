@@ -1,0 +1,1148 @@
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "theme.slint";
+import { Icon, Cap, Mono, Dot, Btn, IconBtn, Field, Choice, Spinner, Reveal, Tag, CheckRow, Check } from "widgets.slint";
+import { App } from "state.slint";
+import { ResultRow, Chip, Reason, InsideFile, WaitRow, SourceRow } from "structs.slint";
+
+component HRule inherits Rectangle {
+    height: 1px;
+    background: Theme.line;
+}
+
+export global TrustColor {
+    public pure function of(t: int) -> color {
+        if t >= 70 { return Theme.ok; }
+        if t >= 45 { return Theme.warn; }
+        return Theme.err;
+    }
+}
+
+component ChipView inherits Rectangle {
+    in property <string> k;
+    in property <string> v;
+    height: 24px;
+    width: lay.preferred-width;
+    border-width: 1px;
+    border-color: Theme.line2;
+    border-radius: Theme.radius;
+    lay := HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 9px;
+        spacing: 6px;
+        Text {
+            text: root.k;
+            font-family: Theme.mono;
+            font-size: 10.5px;
+            letter-spacing: 0.6px;
+            color: Theme.mute;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.v;
+            font-size: 12px;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Big query box used by the results page.
+component QueryBox inherits Rectangle {
+    in-out property <string> text;
+    callback submitted(string);
+    height: 46px;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.text.transparentize(0.35) : Theme.line2;
+    border-radius: Theme.radius;
+    background: Theme.bg;
+    animate border-color { duration: 180ms; }
+    forward-focus: input;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 12px;
+        spacing: 12px;
+        Icon {
+            y: (parent.height - self.height) / 2;
+            d: Icons.search;
+            size: 15px;
+            color: Theme.mute;
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            clip: true;
+            input := TextInput {
+                width: 100%;
+                height: 100%;
+                vertical-alignment: center;
+                text <=> root.text;
+                font-size: 17px;
+                color: Theme.text;
+                single-line: true;
+                selection-background-color: Theme.text.transparentize(0.7);
+                accessible-label: @tr("Search");
+                accepted => { root.submitted(self.text); }
+            }
+            if root.text == "" && !input.has-focus: Text {
+                x: 0;
+                height: 100%;
+                text: @tr("A film, a show, an album, a Linux ISO… in any language");
+                font-size: 17px;
+                color: Theme.mute;
+                vertical-alignment: center;
+            }
+        }
+        if App.searching: Spinner {
+            y: (parent.height - self.height) / 2;
+            size: 14px;
+        }
+        Text {
+            text: "↵";
+            font-family: Theme.mono;
+            color: Theme.mute;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component TrustCell inherits HorizontalLayout {
+    in property <int> trust;
+    spacing: 8px;
+    Mono {
+        width: 22px;
+        text: root.trust;
+        horizontal-alignment: right;
+        color: TrustColor.of(root.trust);
+        font-size: 12px;
+    }
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        width: 34px;
+        height: 3px;
+        background: Theme.track;
+        Rectangle {
+            x: 0;
+            width: parent.width * root.trust / 100;
+            background: TrustColor.of(root.trust);
+            animate width { duration: 500ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        }
+    }
+}
+
+component VCols inherits HorizontalLayout {
+    padding-left: 40px;
+    padding-right: 20px;
+    spacing: 14px;
+}
+
+component VersionsHeader inherits Rectangle {
+    height: 28px;
+    VCols {
+        Cap { text: @tr("VERSION"); horizontal-stretch: 1; }
+        Cap { text: @tr("SIZE"); width: 70px; horizontal-alignment: right; }
+        Cap { text: @tr("SEEN ON"); width: 150px; }
+        Cap { text: @tr("SEEDS"); width: 48px; horizontal-alignment: right; }
+        Cap { text: @tr("TRUST"); width: 64px; }
+        Cap { text: @tr("TIME"); width: 92px; }
+        Rectangle { width: 210px; }
+    }
+    HRule { y: parent.height - 1px; }
+}
+
+component WorkLine inherits Rectangle {
+    in property <ResultRow> r;
+    height: 66px;
+    background: ta.has-hover ? Theme.hover : transparent;
+    animate background { duration: 140ms; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { App.toggle-work(root.r.work); }
+    }
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        spacing: 14px;
+        Icon {
+            y: (parent.height - self.height) / 2;
+            d: Icons.chev-down;
+            size: 10px;
+            color: Theme.mute;
+            transform-rotation: root.r.expanded ? 0deg : -90deg;
+            transform-origin: { x: self.width / 2, y: self.height / 2 };
+            animate transform-rotation { duration: 260ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 10px;
+                if root.r.year != "": Mono {
+                    text: root.r.year;
+                    color: Theme.mute;
+                    font-size: 12px;
+                }
+                Text {
+                    text: root.r.title;
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 23px;
+                    color: Theme.text;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+            }
+            Text {
+                text: root.r.meta;
+                font-size: 12px;
+                color: Theme.mute;
+                overflow: elide;
+            }
+        }
+        Mono {
+            text: root.r.summary;
+            font-size: 11.5px;
+            color: Theme.mute;
+        }
+    }
+    HRule { y: parent.height - 1px; }
+}
+
+component VersionLine inherits Rectangle {
+    in property <ResultRow> r;
+    height: 44px;
+    background: ta.has-hover ? Theme.hover : (r.best ? Theme.panel : transparent);
+    animate background { duration: 140ms; }
+    ta := TouchArea {
+        double-clicked => { App.look-inside(root.r.key); }
+    }
+    VCols {
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+            Text {
+                text: root.r.quality;
+                font-size: 13px;
+                color: root.r.trust < 45 ? Theme.mute : Theme.text;
+                vertical-alignment: center;
+            }
+            for tg in root.r.tags: Tag {
+                y: (parent.height - self.height) / 2;
+                text: tg;
+            }
+            if root.r.best: Rectangle {
+                y: (parent.height - self.height) / 2;
+                height: 15px;
+                width: bm.preferred-width + 8px;
+                background: Theme.text;
+                bm := Text {
+                    text: @tr("BEST MATCH");
+                    font-family: Theme.mono;
+                    font-size: 9.5px;
+                    letter-spacing: 0.6px;
+                    color: Theme.bg;
+                }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.r.note;
+                font-size: 12px;
+                color: root.r.trust < 45 ? Theme.err : Theme.mute;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+        Mono {
+            width: 70px;
+            text: root.r.size;
+            horizontal-alignment: right;
+            font-size: 12px;
+            color: Theme.text;
+        }
+        Text {
+            width: 150px;
+            text: root.r.seen;
+            font-size: 12px;
+            color: Theme.mute;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Mono {
+            width: 48px;
+            text: root.r.seeds;
+            horizontal-alignment: right;
+            font-size: 12px;
+            color: Theme.text;
+        }
+        TrustCell {
+            width: 64px;
+            trust: root.r.trust;
+        }
+        HorizontalLayout {
+            width: 92px;
+            spacing: 5px;
+            if root.r.instant: Icon {
+                y: (parent.height - self.height) / 2;
+                d: Icons.bolt;
+                size: 11px;
+                color: Theme.warn;
+                weight: 1.3;
+            }
+            Mono {
+                text: root.r.instant ? @tr("INSTANT") : root.r.time;
+                font-size: root.r.instant ? 10.5px : 12px;
+                letter-spacing: root.r.instant ? 0.6px : 0;
+                color: root.r.instant ? Theme.warn : Theme.mute;
+            }
+        }
+        HorizontalLayout {
+            width: 210px;
+            spacing: 6px;
+            alignment: end;
+            Btn {
+                y: (parent.height - self.height) / 2;
+                h: 26px;
+                font-size: 12px;
+                ghost: true;
+                icon: Icons.eye;
+                text: @tr("Look inside");
+                clicked => { App.look-inside(root.r.key); }
+            }
+            Btn {
+                y: (parent.height - self.height) / 2;
+                h: 26px;
+                font-size: 12px;
+                primary: root.r.best;
+                icon: Icons.down;
+                text: @tr("Download");
+                clicked => { App.download-result(root.r.key); }
+            }
+        }
+    }
+}
+
+export component SearchView inherits Reveal {
+    background: Theme.bg;
+    VerticalLayout {
+        Rectangle {
+            background: Theme.panel;
+            VerticalLayout {
+                padding: 20px;
+                padding-bottom: 14px;
+                spacing: 12px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    qb := QueryBox {
+                        horizontal-stretch: 1;
+                        text <=> App.q;
+                        submitted(t) => { App.run-search(t); }
+                        init => { self.focus(); }
+                    }
+                    Btn {
+                        y: (parent.height - self.height) / 2;
+                        h: 46px;
+                        enabled: App.q != "";
+                        icon: Icons.clock;
+                        text: @tr("Save as waiting list");
+                        clicked => { App.save-wait(App.q); }
+                    }
+                }
+                if App.understood.length > 0: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Cap {
+                        text: @tr("UNDERSTOOD AS");
+                        width: self.preferred-width + 6px;
+                    }
+                    for c in App.understood: ChipView {
+                        k: c.k;
+                        v: c.v;
+                    }
+                }
+                if App.runs.length > 0: HorizontalLayout {
+                    spacing: 18px;
+                    alignment: start;
+                    for s in App.runs: HorizontalLayout {
+                        spacing: 6px;
+                        Dot {
+                            y: (parent.height - self.height) / 2;
+                            tint: s.ok ? Theme.ok : Theme.err;
+                        }
+                        Text {
+                            text: s.name;
+                            font-size: 12px;
+                            color: Theme.text;
+                            vertical-alignment: center;
+                        }
+                        Mono {
+                            text: s.info;
+                            font-size: 11px;
+                            color: s.ok ? Theme.mute : Theme.err;
+                        }
+                    }
+                }
+            }
+            HRule { y: parent.height - 1px; }
+        }
+        if App.has-results: Rectangle {
+            height: 38px;
+            HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                Mono {
+                    text: App.r-summary;
+                    font-size: 11.5px;
+                    color: Theme.mute;
+                    horizontal-stretch: 1;
+                }
+                Mono {
+                    text: @tr("Best match first");
+                    font-size: 11.5px;
+                    color: Theme.mute;
+                }
+            }
+        }
+        if App.has-results: VersionsHeader { }
+        if App.has-results: ListView {
+            vertical-stretch: 1;
+            for r in App.results: Rectangle {
+                height: r.is-work ? 66px : 44px;
+                if r.is-work: WorkLine { r: r; }
+                if !r.is-work: VersionLine { r: r; }
+            }
+        }
+        if App.has-results: Rectangle {
+            height: 30px;
+            background: Theme.panel;
+            HRule { y: 0; }
+            Mono {
+                x: 20px;
+                text: App.r-footer;
+                font-size: 11px;
+                color: Theme.mute;
+            }
+        }
+        if !App.has-results: Rectangle {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: center;
+                spacing: 12px;
+                padding: 40px;
+                if App.searching: HorizontalLayout {
+                    alignment: center;
+                    spacing: 10px;
+                    Spinner { y: (parent.height - self.height) / 2; size: 16px; }
+                    Text {
+                        text: @tr("Searching every source at once…");
+                        color: Theme.mute;
+                        font-size: 14px;
+                    }
+                }
+                if !App.searching: Text {
+                    horizontal-alignment: center;
+                    text: @tr("Search everything you have, in one place");
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 34px;
+                    color: Theme.text;
+                }
+                if !App.searching: Text {
+                    horizontal-alignment: center;
+                    text: @tr("Type naturally: “nosferatu 1922 1080p legendado”. Clepsidra asks every source at once, merges the copies, and checks each one before you download anything.");
+                    color: Theme.mute;
+                    wrap: word-wrap;
+                    font-size: 13px;
+                }
+                if !App.searching && App.n-sources <= 2: Text {
+                    horizontal-alignment: center;
+                    text: @tr("Only Internet Archive is built in. Add your Jackett or Prowlarr in Sources to search the sites you use.");
+                    color: Theme.mute;
+                    wrap: word-wrap;
+                    font-size: 12px;
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------- Look inside
+
+export component LookInside inherits Rectangle {
+    property <bool> shown;
+    init => { shown = true; }
+    background: shown ? Theme.scrim.transparentize(0.35) : Theme.scrim.transparentize(1);
+    animate background { duration: 260ms; easing: ease-out; }
+    TouchArea {
+        clicked => { App.inside-open = false; }
+    }
+    panel := Rectangle {
+        width: min(480px, root.width - 80px);
+        x: root.width - (root.shown ? self.width : 0);
+        animate x { duration: 460ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+        background: Theme.bg;
+        border-width: 1px;
+        border-color: Theme.line2;
+        drop-shadow-blur: 40px;
+        drop-shadow-color: #00000066;
+        TouchArea { }
+        VerticalLayout {
+            Rectangle {
+                height: 40px;
+                background: Theme.panel;
+                HorizontalLayout {
+                    padding-left: 18px;
+                    Cap {
+                        horizontal-stretch: 1;
+                        text: @tr("LOOK INSIDE · NOTHING WAS DOWNLOADED");
+                    }
+                    IconBtn {
+                        w: 46px;
+                        h: 40px;
+                        icon: Icons.close;
+                        label: @tr("Close");
+                        clicked => { App.inside-open = false; }
+                    }
+                }
+                HRule { y: parent.height - 1px; }
+            }
+            VerticalLayout {
+                padding: 22px;
+                spacing: 6px;
+                Text {
+                    text: App.inside-title;
+                    font-family: Theme.mono;
+                    font-size: 13px;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: App.inside-meta;
+                    font-size: 12px;
+                    color: Theme.mute;
+                    wrap: word-wrap;
+                }
+            }
+            HRule { }
+            if App.inside-loading: VerticalLayout {
+                padding: 22px;
+                spacing: 10px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    Spinner { y: (parent.height - self.height) / 2; }
+                    Text {
+                        text: @tr("Asking peers for the file list…");
+                        color: Theme.mute;
+                    }
+                }
+            }
+            if !App.inside-loading: HorizontalLayout {
+                padding: 22px;
+                spacing: 18px;
+                Text {
+                    text: App.inside-trust;
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 58px;
+                    color: TrustColor.of(App.inside-trust);
+                    vertical-alignment: center;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    Text {
+                        text: App.inside-verdict;
+                        font-size: 15px;
+                        font-weight: 500;
+                        color: TrustColor.of(App.inside-trust);
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: @tr("Trust score out of 100, from the checks below.");
+                        font-size: 12px;
+                        color: Theme.mute;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if !App.inside-loading: VerticalLayout {
+                padding-left: 22px;
+                padding-right: 22px;
+                spacing: 8px;
+                Cap { text: @tr("WHY"); }
+                for r in App.inside-reasons: HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        width: 12px;
+                        text: r.sev == "good" ? "✓" : (r.sev == "bad" ? "✕" : "!");
+                        color: r.sev == "good" ? Theme.ok : (r.sev == "bad" ? Theme.err : Theme.warn);
+                        font-family: Theme.mono;
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: r.text;
+                        color: Theme.text;
+                        font-size: 12.5px;
+                        wrap: word-wrap;
+                    }
+                }
+                if App.inside-error != "": Text {
+                    text: App.inside-error;
+                    color: Theme.err;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+            if !App.inside-loading && App.inside-files.length > 0: VerticalLayout {
+                padding: 22px;
+                padding-bottom: 8px;
+                Cap { text: @tr("FILES"); }
+            }
+            ListView {
+                vertical-stretch: 1;
+                for f in App.inside-files: Rectangle {
+                    height: 30px;
+                    HorizontalLayout {
+                        padding-left: 22px;
+                        padding-right: 22px;
+                        spacing: 8px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: f.name;
+                            font-family: Theme.mono;
+                            font-size: 11.5px;
+                            color: f.risky ? Theme.err : Theme.text;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        if f.tag != "": Tag {
+                            y: (parent.height - self.height) / 2;
+                            text: f.tag;
+                        }
+                        Mono {
+                            text: f.size;
+                            font-size: 11.5px;
+                            color: Theme.mute;
+                        }
+                    }
+                }
+            }
+            HRule { }
+            HorizontalLayout {
+                padding: 16px;
+                padding-left: 22px;
+                padding-right: 22px;
+                spacing: 8px;
+                alignment: end;
+                if App.inside-best != "" && App.inside-best != App.inside-key: Btn {
+                    text: @tr("Show the trusted version");
+                    clicked => { App.look-inside(App.inside-best); }
+                }
+                Btn {
+                    primary: App.inside-trust >= 45;
+                    icon: Icons.down;
+                    text: App.inside-trust >= 45 ? @tr("Download") : @tr("Download anyway");
+                    clicked => {
+                        App.download-result(App.inside-key);
+                        App.inside-open = false;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ palette
+
+export component CommandPalette inherits Rectangle {
+    property <bool> shown;
+    init => {
+        shown = true;
+        input.focus();
+    }
+    background: shown ? Theme.scrim : Theme.scrim.transparentize(1);
+    animate background { duration: 200ms; }
+    TouchArea {
+        clicked => { App.palette-open = false; }
+    }
+    card := Rectangle {
+        width: min(660px, root.width - 80px);
+        height: lay.preferred-height;
+        x: (root.width - self.width) / 2;
+        y: 84px + (root.shown ? 0 : -10px);
+        background: Theme.bg;
+        border-width: 1px;
+        border-color: Theme.line2;
+        drop-shadow-blur: 50px;
+        drop-shadow-offset-y: 16px;
+        drop-shadow-color: #00000080;
+        opacity: root.shown ? 1 : 0;
+        transform-scale: root.shown ? 1 : 0.97;
+        transform-origin: { x: self.width / 2, y: 0 };
+        animate opacity { duration: 200ms; easing: ease-out; }
+        animate y, transform-scale { duration: 380ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+        TouchArea { }
+        lay := VerticalLayout {
+            keys := FocusScope {
+                height: 56px;
+                key-pressed(e) => {
+                    if e.text == Key.Escape { App.palette-open = false; return accept; }
+                    if e.text == Key.DownArrow {
+                        App.palette-sel = min(App.palette-sel + 1, App.palette-rows.length - 1);
+                        return accept;
+                    }
+                    if e.text == Key.UpArrow {
+                        App.palette-sel = max(App.palette-sel - 1, 0);
+                        return accept;
+                    }
+                    if e.text == Key.Tab { App.palette-download-best(); return accept; }
+                    reject
+                }
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    spacing: 12px;
+                    Icon {
+                        y: (parent.height - self.height) / 2;
+                        d: Icons.search;
+                        size: 16px;
+                        color: Theme.mute;
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        clip: true;
+                        input := TextInput {
+                            width: 100%;
+                            height: 100%;
+                            vertical-alignment: center;
+                            text <=> App.palette-q;
+                            font-size: 18px;
+                            color: Theme.text;
+                            single-line: true;
+                            accessible-label: @tr("Search everywhere");
+                            edited => { App.palette-edited(self.text); }
+                            accepted => {
+                                App.palette-go(App.palette-sel >= 0 && App.palette-sel < App.palette-rows.length ? App.palette-rows[App.palette-sel].key : "");
+                            }
+                        }
+                        if App.palette-q == "": Text {
+                            x: 0;
+                            height: 100%;
+                            text: @tr("Search everywhere…");
+                            font-size: 18px;
+                            color: Theme.mute;
+                            vertical-alignment: center;
+                        }
+                    }
+                    if App.searching: Spinner { y: (parent.height - self.height) / 2; size: 14px; }
+                    Mono {
+                        text: "Esc";
+                        font-size: 11px;
+                        color: Theme.mute;
+                    }
+                }
+            }
+            HRule { }
+            if App.understood.length > 0 && App.palette-q != "": HorizontalLayout {
+                padding: 14px;
+                padding-left: 18px;
+                spacing: 6px;
+                alignment: start;
+                Cap {
+                    text: @tr("UNDERSTOOD AS");
+                    width: self.preferred-width + 6px;
+                }
+                for c in App.understood: ChipView {
+                    k: c.k;
+                    v: c.v;
+                }
+            }
+            if App.palette-rows.length > 0: VerticalLayout {
+                padding-bottom: 6px;
+                HorizontalLayout {
+                    padding-left: 18px;
+                    height: 28px;
+                    Cap { text: @tr("BEST MATCHES"); }
+                }
+                for q[i] in App.palette-rows: Rectangle {
+                    height: 48px;
+                    background: App.palette-sel == i ? Theme.sel : (pta.has-hover ? Theme.hover : transparent);
+                    animate background { duration: 120ms; }
+                    pta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { App.palette-go(q.key); }
+                    }
+                    if App.palette-sel == i: Rectangle {
+                        x: 0;
+                        width: 2px;
+                        background: Theme.text;
+                    }
+                    HorizontalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        spacing: 12px;
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 1px;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Text {
+                                    text: q.title;
+                                    font-family: Theme.serif;
+                                    font-weight: 600;
+                                    font-size: 19px;
+                                    color: Theme.text;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: "· " + q.quality;
+                                    color: Theme.mute;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                    overflow: elide;
+                                }
+                            }
+                            Text {
+                                text: q.meta;
+                                font-size: 11.5px;
+                                color: Theme.mute;
+                                overflow: elide;
+                            }
+                        }
+                        if q.instant: HorizontalLayout {
+                            spacing: 4px;
+                            Icon {
+                                y: (parent.height - self.height) / 2;
+                                d: Icons.bolt;
+                                size: 11px;
+                                color: Theme.warn;
+                            }
+                            Mono {
+                                text: @tr("INSTANT");
+                                font-size: 10.5px;
+                                color: Theme.warn;
+                            }
+                        }
+                        TrustCell {
+                            width: 64px;
+                            trust: q.trust;
+                        }
+                        Mono {
+                            width: 64px;
+                            text: q.time;
+                            horizontal-alignment: right;
+                            font-size: 11.5px;
+                            color: Theme.mute;
+                        }
+                    }
+                }
+            }
+            if App.palette-q == "": VerticalLayout {
+                padding: 18px;
+                spacing: 6px;
+                Cap { text: @tr("TRY"); }
+                Text {
+                    text: @tr("nosferatu 1922 1080p · night of the living dead legendado · debian netinst");
+                    color: Theme.mute;
+                    font-size: 12.5px;
+                    wrap: word-wrap;
+                }
+            }
+            HRule { }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                height: 34px;
+                spacing: 18px;
+                Mono {
+                    text: @tr("↑↓ move");
+                    font-size: 11px;
+                    color: Theme.mute;
+                }
+                Mono {
+                    text: @tr("↵ open");
+                    font-size: 11px;
+                    color: Theme.mute;
+                }
+                Mono {
+                    text: @tr("Tab download best");
+                    font-size: 11px;
+                    color: Theme.mute;
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Mono {
+                    text: App.r-footer;
+                    font-size: 11px;
+                    color: Theme.mute;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------- waiting lists
+
+component PageHeader inherits Rectangle {
+    in property <string> title;
+    in property <string> sub;
+    height: 72px;
+    background: Theme.panel;
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 16px;
+        Text {
+            text: root.title;
+            font-family: Theme.serif;
+            font-weight: 600;
+            font-size: 32px;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.sub;
+            color: Theme.mute;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        @children
+    }
+    HRule { y: parent.height - 1px; }
+}
+
+export component WaitingView inherits Reveal {
+    background: Theme.bg;
+    VerticalLayout {
+        PageHeader {
+            title: @tr("Waiting lists");
+            sub: @tr("Searches that run again on their own and tell you when something new appears.");
+        }
+        if App.waits.length == 0: Rectangle {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: center;
+                spacing: 10px;
+                padding: 40px;
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("Nothing on the waiting list yet");
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 28px;
+                    color: Theme.text;
+                }
+                Text {
+                    horizontal-alignment: center;
+                    text: @tr("Search for something that isn't out yet, or not in the quality you want, and press “Save as waiting list”.");
+                    color: Theme.mute;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if App.waits.length > 0: ListView {
+            vertical-stretch: 1;
+            for w in App.waits: Rectangle {
+                height: 92px;
+                background: wta.has-hover ? Theme.hover : transparent;
+                animate background { duration: 140ms; }
+                wta := TouchArea { }
+                HorizontalLayout {
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    spacing: 18px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 4px;
+                        horizontal-stretch: 1;
+                        HorizontalLayout {
+                            spacing: 10px;
+                            Text {
+                                text: w.query;
+                                font-family: Theme.serif;
+                                font-weight: 600;
+                                font-size: 22px;
+                                color: Theme.text;
+                                overflow: elide;
+                            }
+                            if w.fresh > 0: Rectangle {
+                                y: (parent.height - self.height) / 2;
+                                height: 16px;
+                                width: nt.preferred-width + 10px;
+                                background: Theme.ok;
+                                nt := Text {
+                                    text: @tr("{} NEW", w.fresh);
+                                    font-family: Theme.mono;
+                                    font-size: 9.5px;
+                                    letter-spacing: 0.6px;
+                                    color: Theme.bg;
+                                }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        Mono {
+                            text: w.error != "" ? w.error : w.every + " · " + w.last;
+                            font-size: 11.5px;
+                            color: w.error != "" ? Theme.err : Theme.mute;
+                        }
+                    }
+                    Choice {
+                        y: (parent.height - self.height) / 2;
+                        w: 420px;
+                        items: [@tr("Just tell me"), @tr("Download the best"), @tr("Only if ⚡ Instant")];
+                        selected: w.mode;
+                        picked(i) => { App.wait-mode(w.id, i); }
+                    }
+                    Btn {
+                        y: (parent.height - self.height) / 2;
+                        font-size: 12px;
+                        text: @tr("Results");
+                        clicked => { App.wait-open(w.query); }
+                    }
+                    IconBtn {
+                        y: (parent.height - self.height) / 2;
+                        icon: Icons.refresh;
+                        label: @tr("Check now");
+                        clicked => { App.wait-run(w.id); }
+                    }
+                    IconBtn {
+                        y: (parent.height - self.height) / 2;
+                        icon: Icons.trash;
+                        label: @tr("Remove");
+                        clicked => { App.wait-remove(w.id); }
+                    }
+                }
+                HRule { y: parent.height - 1px; }
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------- sources
+
+export component SourcesView inherits Reveal {
+    background: Theme.bg;
+    VerticalLayout {
+        PageHeader {
+            title: @tr("Sources");
+            sub: @tr("Where Nascente looks. Everything runs from this PC; nothing goes through a Clepsidra server.");
+        }
+        HorizontalLayout {
+            vertical-stretch: 1;
+            ListView {
+                horizontal-stretch: 1;
+                for s in App.sources: Rectangle {
+                    height: 70px;
+                    HorizontalLayout {
+                        padding-left: 24px;
+                        padding-right: 24px;
+                        spacing: 14px;
+                        Check {
+                            y: (parent.height - self.height) / 2;
+                            checked: s.enabled;
+                            label: s.name;
+                            toggled(v) => { App.source-toggle(s.id, v); }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 3px;
+                            horizontal-stretch: 1;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: s.name;
+                                    font-size: 14px;
+                                    font-weight: 500;
+                                    color: s.enabled ? Theme.text : Theme.mute;
+                                }
+                                if s.builtin: Tag {
+                                    y: (parent.height - self.height) / 2;
+                                    text: @tr("BUILT IN");
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                            }
+                            Text {
+                                text: s.info;
+                                font-size: 12px;
+                                color: Theme.mute;
+                                overflow: elide;
+                            }
+                        }
+                        if s.status != "": HorizontalLayout {
+                            spacing: 6px;
+                            Dot {
+                                y: (parent.height - self.height) / 2;
+                                tint: s.ok ? Theme.ok : Theme.err;
+                            }
+                            Mono {
+                                text: s.status;
+                                font-size: 11.5px;
+                                color: s.ok ? Theme.mute : Theme.err;
+                            }
+                        }
+                        if !s.builtin && s.id != "torbox": IconBtn {
+                            y: (parent.height - self.height) / 2;
+                            icon: Icons.trash;
+                            label: @tr("Remove");
+                            clicked => { App.source-remove(s.id); }
+                        }
+                    }
+                    HRule { y: parent.height - 1px; }
+                }
+            }
+            Rectangle {
+                width: 1px;
+                background: Theme.line;
+            }
+            VerticalLayout {
+                width: 380px;
+                padding: 24px;
+                spacing: 12px;
+                alignment: start;
+                Cap { text: @tr("ADD A TORZNAB SOURCE"); }
+                Text {
+                    text: @tr("Jackett and Prowlarr give every site you use a Torznab address. Copy it from their dashboard (with its API key) and paste it here.");
+                    color: Theme.mute;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                Field {
+                    placeholder: @tr("Name (optional), e.g. Prowlarr");
+                    label: @tr("Source name");
+                    text <=> App.tz-name;
+                }
+                Field {
+                    mono: true;
+                    placeholder: "http://127.0.0.1:9696/1/api";
+                    label: @tr("Torznab address");
+                    text <=> App.tz-url;
+                }
+                Field {
+                    mono: true;
+                    password: true;
+                    placeholder: @tr("API key");
+                    label: @tr("API key");
+                    text <=> App.tz-key;
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    Btn {
+                        primary: true;
+                        enabled: App.tz-url != "";
+                        icon: Icons.plus;
+                        text: @tr("Add source");
+                        clicked => { App.source-add(); }
+                    }
+                }
+                Rectangle { height: 8px; }
+                Text {
+                    text: @tr("Clepsidra doesn't come with torrent sites built in. Internet Archive is included because everything there is free to share. Torbox Search is used only when you connect Torbox.");
+                    color: Theme.mute;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}

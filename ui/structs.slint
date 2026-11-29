@@ -71,3 +71,112 @@ export struct AddRow {
     archive: bool,
     renamed: bool,
 }
+
+// ---- Nascente
+
+export struct Chip {
+    k: string,
+    v: string,
+}
+
+export struct SourceRun {
+    name: string,
+    info: string,
+    ok: bool,
+}
+
+// One line of the results list: a work header or one of its versions.
+export struct ResultRow {
+    is-work: bool,
+    key: string,
+    work: int,
+    expanded: bool,
+    // work
+    title: string,
+    year: string,
+    meta: string,
+    summary: string,
+    // version
+    quality: string,
+    tags: [string],
+    best: bool,
+    note: string,
+    size: string,
+    seen: string,
+    seen-n: int,
+    seeds: string,
+    trust: int,
+    instant: bool,
+    time: string,
+}
+
+export struct Reason {
+    sev: string,
+    text: string,
+}
+
+export struct InsideFile {
+    name: string,
+    tag: string,
+    size: string,
+    risky: bool,
+}
+
+export struct WaitRow {
+    id: int,
+    query: string,
+    mode: int,
+    every: string,
+    last: string,
+    fresh: int,
+    error: string,
+}
+
+export struct SourceRow {
+    id: string,
+    name: string,
+    info: string,
+    enabled: bool,
+    builtin: bool,
+    status: string,
+    ok: bool,
+}
+
+// ---- Afluente
+
+export struct InboxRow {
+    uid: int,
+    thumb: string,
+    dur: string,
+    title: string,
+    site: string,
+    from: string,
+    format: string,
+    format-note: string,
+    size: string,
+    phase: string,
+    error: string,
+    media: bool,
+}
+
+export struct FormatOpt {
+    label: string,
+    size: string,
+    height: int,
+}
+
+export struct RecentRow {
+    key: string,
+    name: string,
+    from: string,
+    pct: string,
+    progress: float,
+    speed: string,
+}
+
+export struct BrowserRow {
+    name: string,
+    status: string,
+    action: string,
+    page: string,
+}

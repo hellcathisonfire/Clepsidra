@@ -1,0 +1,622 @@
+import { ListView } from "std-widgets.slint";
+import { Theme, Icons } from "theme.slint";
+import { Icon, Cap, Mono, Dot, Btn, IconBtn, Field, Segmented, Spinner, Reveal, Bar } from "widgets.slint";
+import { App } from "state.slint";
+import { InboxRow, FormatOpt, RecentRow } from "structs.slint";
+
+component HRule inherits Rectangle {
+    height: 1px;
+    background: Theme.line;
+}
+
+component Thumb inherits Rectangle {
+    in property <string> label;
+    in property <string> dur;
+    in property <bool> failed;
+    in property <bool> busy;
+    width: 88px;
+    height: 52px;
+    background: failed ? Theme.err.transparentize(0.88) : Theme.sel;
+    border-width: 1px;
+    border-color: Theme.line;
+    if root.busy: Spinner { size: 14px; }
+    if !root.busy: Text {
+        text: root.label;
+        font-family: Theme.mono;
+        font-size: 10px;
+        letter-spacing: 0.8px;
+        color: root.failed ? Theme.err : Theme.mute;
+    }
+    if root.dur != "": Rectangle {
+        x: parent.width - self.width - 4px;
+        y: parent.height - self.height - 4px;
+        height: 14px;
+        width: dt.preferred-width + 8px;
+        background: #000000aa;
+        dt := Text {
+            text: root.dur;
+            font-family: Theme.mono;
+            font-size: 9.5px;
+            color: #fff;
+        }
+    }
+}
+
+component InboxLine inherits Rectangle {
+    in property <InboxRow> it;
+    in property <int> index;
+    property <bool> sel: App.inbox-sel == index;
+    height: 76px;
+    background: sel ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    animate background { duration: 150ms; easing: ease-out; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { App.inbox-select(root.index); }
+    }
+    if root.sel: Rectangle {
+        x: 0;
+        width: 2px;
+        background: Theme.text;
+    }
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        spacing: 14px;
+        Thumb {
+            y: (parent.height - self.height) / 2;
+            label: root.it.thumb;
+            dur: root.it.dur;
+            failed: root.it.phase == "failed";
+            busy: root.it.phase == "checking";
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.it.title;
+                font-size: 13.5px;
+                font-weight: 500;
+                color: Theme.text;
+                overflow: elide;
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                Text {
+                    text: root.it.site;
+                    font-size: 12px;
+                    color: Theme.text;
+                }
+                Text {
+                    text: "· " + root.it.from;
+                    font-size: 12px;
+                    color: Theme.mute;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+            if root.it.error != "": Text {
+                text: root.it.error;
+                font-size: 11.5px;
+                color: Theme.err;
+                overflow: elide;
+            }
+        }
+        VerticalLayout {
+            width: 150px;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.it.format;
+                font-size: 12.5px;
+                color: Theme.text;
+                overflow: elide;
+            }
+            Text {
+                text: root.it.format-note;
+                font-size: 11.5px;
+                color: Theme.mute;
+                overflow: elide;
+            }
+        }
+        Mono {
+            width: 70px;
+            text: root.it.size;
+            horizontal-alignment: right;
+            font-size: 12px;
+            color: Theme.text;
+        }
+        Btn {
+            y: (parent.height - self.height) / 2;
+            h: 28px;
+            font-size: 12px;
+            enabled: root.it.phase != "checking";
+            primary: root.sel && root.it.phase == "ready";
+            icon: root.it.phase == "failed" ? Icons.refresh : Icons.play;
+            text: root.it.phase == "failed" ? @tr("Retry") : @tr("Start");
+            clicked => { App.inbox-start(root.it.uid); }
+        }
+    }
+    HRule { y: parent.height - 1px; }
+}
+
+component FormatLine inherits Rectangle {
+    in property <FormatOpt> f;
+    in property <bool> on;
+    height: 34px;
+    border-radius: Theme.radius;
+    background: on ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    animate background { duration: 140ms; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { App.inbox-height(root.f.height); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 12px;
+            height: 12px;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: root.on ? Theme.text : Theme.line2;
+            animate border-color { duration: 160ms; }
+            Rectangle {
+                width: root.on ? 6px : 0px;
+                height: self.width;
+                border-radius: self.width / 2;
+                background: Theme.text;
+                animate width { duration: 220ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.f.label;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+        Mono {
+            text: root.f.size;
+            font-size: 11.5px;
+            color: Theme.mute;
+        }
+    }
+}
+
+component OptionsPanel inherits Rectangle {
+    width: 360px;
+    background: Theme.panel;
+    Rectangle {
+        x: 0;
+        width: 1px;
+        background: Theme.line;
+    }
+    if App.inbox-sel < 0: VerticalLayout {
+        alignment: center;
+        padding: 30px;
+        Text {
+            horizontal-alignment: center;
+            text: @tr("Pick something on the left to choose how it's saved.");
+            color: Theme.mute;
+            wrap: word-wrap;
+        }
+    }
+    if App.inbox-sel >= 0: Reveal {
+        VerticalLayout {
+            padding: 22px;
+            spacing: 14px;
+            Rectangle {
+                height: 168px;
+                background: Theme.sel;
+                border-width: 1px;
+                border-color: Theme.line;
+                Text {
+                    text: App.o-thumb;
+                    font-family: Theme.mono;
+                    font-size: 11px;
+                    letter-spacing: 1px;
+                    color: Theme.mute;
+                }
+                if App.o-dur != "": Rectangle {
+                    x: parent.width - self.width - 8px;
+                    y: parent.height - self.height - 8px;
+                    height: 18px;
+                    width: od.preferred-width + 10px;
+                    background: #000000aa;
+                    od := Text {
+                        text: App.o-dur;
+                        font-family: Theme.mono;
+                        font-size: 11px;
+                        color: #fff;
+                    }
+                }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: App.o-title;
+                    font-family: Theme.serif;
+                    font-weight: 600;
+                    font-size: 24px;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: App.o-sub;
+                    font-size: 12px;
+                    color: Theme.mute;
+                    wrap: word-wrap;
+                }
+                if App.o-error != "": Text {
+                    text: App.o-error;
+                    font-size: 12px;
+                    color: Theme.err;
+                    wrap: word-wrap;
+                }
+            }
+            if App.o-media: VerticalLayout {
+                spacing: 8px;
+                Cap { text: @tr("SAVE AS"); }
+                Segmented {
+                    w: 316px;
+                    a: @tr("Video");
+                    b: @tr("Audio only");
+                    first: !App.o-audio;
+                    changed(v) => { App.inbox-audio(!v); }
+                }
+            }
+            if App.o-media && !App.o-audio: VerticalLayout {
+                spacing: 2px;
+                for f in App.o-formats: FormatLine {
+                    f: f;
+                    on: f.height == App.o-height;
+                }
+            }
+            if App.o-subs != "": Text {
+                text: App.o-subs;
+                font-size: 12px;
+                color: Theme.mute;
+                wrap: word-wrap;
+            }
+            VerticalLayout {
+                spacing: 8px;
+                Cap { text: @tr("SAVE TO"); }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Field {
+                        horizontal-stretch: 1;
+                        mono: true;
+                        read-only: true;
+                        text: App.o-dir;
+                        label: @tr("Save to");
+                    }
+                    Btn {
+                        font-size: 12px;
+                        text: @tr("Browse");
+                        clicked => { App.inbox-browse(); }
+                    }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+            HorizontalLayout {
+                spacing: 8px;
+                Btn {
+                    text: @tr("Remove");
+                    clicked => { App.inbox-remove(App.inbox[App.inbox-sel].uid); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Btn {
+                    primary: true;
+                    enabled: App.o-phase == "ready" || App.o-phase == "failed";
+                    icon: Icons.down;
+                    text: App.o-phase == "failed" ? @tr("Retry") : @tr("Start download");
+                    clicked => { App.inbox-start(App.inbox[App.inbox-sel].uid); }
+                }
+            }
+        }
+    }
+}
+
+export component InboxView inherits Reveal {
+    background: Theme.bg;
+    HorizontalLayout {
+        VerticalLayout {
+            horizontal-stretch: 1;
+            Rectangle {
+                height: 72px;
+                background: Theme.panel;
+                HorizontalLayout {
+                    padding-left: 24px;
+                    padding-right: 20px;
+                    spacing: 16px;
+                    Text {
+                        text: @tr("Ready to start");
+                        font-family: Theme.serif;
+                        font-weight: 600;
+                        font-size: 32px;
+                        color: Theme.text;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: @tr("Links you copied wait here. Nothing starts until you say so.");
+                        color: Theme.mute;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                    Btn {
+                        y: (parent.height - self.height) / 2;
+                        font-size: 12px;
+                        ghost: true;
+                        enabled: App.inbox.length > 0;
+                        text: @tr("Clear all");
+                        clicked => { App.inbox-clear(); }
+                    }
+                    Btn {
+                        y: (parent.height - self.height) / 2;
+                        primary: true;
+                        enabled: App.inbox.length > 0;
+                        icon: Icons.play;
+                        text: @tr("Start all");
+                        clicked => { App.inbox-start-all(); }
+                    }
+                }
+                HRule { y: parent.height - 1px; }
+            }
+            if App.inbox.length == 0: Rectangle {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 10px;
+                    padding: 40px;
+                    Text {
+                        horizontal-alignment: center;
+                        text: @tr("Copy a link, and it shows up here");
+                        font-family: Theme.serif;
+                        font-weight: 600;
+                        font-size: 28px;
+                        color: Theme.text;
+                    }
+                    Text {
+                        horizontal-alignment: center;
+                        text: App.clip-on ? @tr("A YouTube, X or Reddit post, or a direct link to a file. You can also press Ctrl V here.")
+                            : @tr("Watching copied links is off. Turn it on in Settings › Afluente, or press Ctrl V here.");
+                        color: Theme.mute;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if App.inbox.length > 0: ListView {
+                vertical-stretch: 1;
+                for it[i] in App.inbox: InboxLine {
+                    it: it;
+                    index: i;
+                }
+            }
+            if App.recent.length > 0: VerticalLayout {
+                HRule { }
+                HorizontalLayout {
+                    padding-left: 20px;
+                    height: 34px;
+                    Cap { text: @tr("RECENTLY FROM THE BROWSER · STARTED AUTOMATICALLY"); }
+                }
+                for b in App.recent: Rectangle {
+                    height: 34px;
+                    HorizontalLayout {
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        spacing: 14px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: b.name;
+                            font-size: 12.5px;
+                            color: Theme.text;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            width: 180px;
+                            text: b.from;
+                            font-size: 12px;
+                            color: Theme.mute;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Bar {
+                            y: (parent.height - self.height) / 2;
+                            width: 120px;
+                            value: b.progress;
+                        }
+                        Mono {
+                            width: 44px;
+                            text: b.pct;
+                            horizontal-alignment: right;
+                            font-size: 11.5px;
+                            color: Theme.mute;
+                        }
+                        Mono {
+                            width: 80px;
+                            text: b.speed;
+                            horizontal-alignment: right;
+                            font-size: 11.5px;
+                            color: Theme.text;
+                        }
+                    }
+                }
+                Rectangle { height: 6px; }
+            }
+        }
+        OptionsPanel { }
+    }
+}
+
+// ------------------------------------------------------------------ toasts
+
+// One notification, bottom-right, above other windows.
+export component ToastWindow inherits Window {
+    title: "Clepsidra";
+    icon: @image-url("../assets/icon-256.png");
+    no-frame: true;
+    always-on-top: true;
+    width: 400px;
+    height: 164px;
+    background: Theme.raised;
+    default-font-family: Theme.ui;
+    default-font-size: 13px;
+
+    in property <bool> dark: true;
+    in property <string> accent: "ok";
+    in property <string> thumb;
+    in property <string> cap;
+    in property <string> ttl;
+    in property <string> body;
+    in property <string> primary;
+    in property <string> secondary;
+    in property <bool> has-bar;
+    in property <float> bar;
+    in property <string> bar-text;
+    in property <bool> sticky;
+    in-out property <float> left: 1;
+    property <bool> shown;
+    property <bool> hovering: hover.has-hover;
+    callback act(bool);
+    callback dismiss();
+
+    changed dark => { Theme.dark = dark; }
+    init => {
+        Theme.dark = dark;
+        shown = true;
+    }
+
+    property <color> tint: accent == "ok" ? Theme.ok : accent == "info" ? Theme.info : accent == "err" ? Theme.err : accent == "warn" ? Theme.warn : accent == "mute" ? Theme.mute : Theme.text;
+
+    // 8 seconds, paused while the mouse is over it.
+    Timer {
+        interval: 50ms;
+        running: !root.hovering && !root.sticky && root.left > 0;
+        triggered => {
+            root.left -= 50 / 8000;
+            if root.left <= 0 {
+                root.left = 0;
+                root.dismiss();
+            }
+        }
+    }
+
+    hover := TouchArea { }
+    Rectangle {
+        border-width: 1px;
+        border-color: Theme.line2;
+        Rectangle {
+            x: 0;
+            width: 2px;
+            background: root.tint;
+        }
+        Rectangle {
+            x: 2px;
+            y: 0;
+            height: 2px;
+            width: (parent.width - 2px) * root.left;
+            background: root.tint.transparentize(0.5);
+            animate width { duration: 50ms; }
+        }
+        content := VerticalLayout {
+            padding: 16px;
+            padding-left: 18px;
+            spacing: 10px;
+            opacity: root.shown ? 1 : 0;
+            animate opacity { duration: 260ms; delay: 60ms; easing: ease-out; }
+            HorizontalLayout {
+                spacing: 14px;
+                Rectangle {
+                    width: 62px;
+                    height: 62px;
+                    background: root.accent == "err" ? Theme.err.transparentize(0.88) : Theme.sel;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    if root.accent == "mute": Spinner { size: 14px; }
+                    if root.accent != "mute": Text {
+                        text: root.thumb;
+                        font-family: Theme.mono;
+                        font-size: 9.5px;
+                        letter-spacing: 0.8px;
+                        color: root.accent == "err" ? Theme.err : Theme.mute;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 3px;
+                    horizontal-stretch: 1;
+                    HorizontalLayout {
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.cap;
+                            font-family: Theme.mono;
+                            font-size: 10.5px;
+                            letter-spacing: 0.6px;
+                            color: root.tint;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+                        IconBtn {
+                            w: 22px;
+                            h: 20px;
+                            icon: Icons.close;
+                            label: @tr("Close");
+                            fg: Theme.mute;
+                            clicked => { root.dismiss(); }
+                        }
+                    }
+                    Text {
+                        text: root.ttl;
+                        font-size: 14px;
+                        font-weight: 500;
+                        color: Theme.text;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.body;
+                        font-size: 12px;
+                        color: Theme.mute;
+                        wrap: word-wrap;
+                        overflow: elide;
+                        vertical-stretch: 1;
+                    }
+                }
+            }
+            if root.has-bar: HorizontalLayout {
+                spacing: 10px;
+                Bar {
+                    y: (parent.height - self.height) / 2;
+                    horizontal-stretch: 1;
+                    value: root.bar;
+                    tint: root.tint;
+                }
+                Mono {
+                    text: root.bar-text;
+                    font-size: 11px;
+                    color: Theme.text;
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+                if root.secondary != "": Btn {
+                    h: 28px;
+                    font-size: 12px;
+                    ghost: true;
+                    text: root.secondary;
+                    clicked => { root.act(false); }
+                }
+                Btn {
+                    h: 28px;
+                    font-size: 12px;
+                    primary: root.accent != "mute";
+                    text: root.primary;
+                    clicked => { root.act(true); }
+                }
+            }
+        }
+    }
+}

@@ -20,6 +20,8 @@
 <p align="center">
   <a href="#download">Download</a> ·
   <a href="#recursos">Recursos</a> ·
+  <a href="#nascente--busque-em-tudo">Nascente</a> ·
+  <a href="#afluente--navegador-vídeos-e-links-copiados">Afluente</a> ·
   <a href="#torbox">Torbox</a> ·
   <a href="#capturas-de-tela">Capturas</a> ·
   <a href="#compilar">Compilar</a> ·
@@ -37,10 +39,14 @@
 > **Clepsidra** é o antigo relógio de água, que media o tempo por um fluxo constante e exato.
 > A ideia é essa: dados chegando, medidos com precisão, sem complicação.
 
+**Versão atual: 1.0.0 · “Hydrogen”.**
+
 O Clepsidra é um substituto para o qBittorrent: nativo, escrito em Rust puro, sem nenhum navegador embutido.
 Abre na hora, usa cerca de 40 MB de memória e parece um instrumento de precisão, não um painel genérico.
 Se você usa o **Torbox**, ele já vem integrado: torrents em cache baixam via HTTP na velocidade máxima da sua
 conexão, e os que não estão em cache esperam no Torbox e começam sozinhos assim que ficam prontos.
+Desde a 1.0 ele também **busca** (Nascente) e funciona como seu **gerenciador de downloads** para o navegador,
+para vídeos e para links que você copia (Afluente).
 
 ## Download
 
@@ -49,6 +55,7 @@ conexão, e os que não estão em cache esperam no Torbox e começam sozinhos as
 1. Coloque o `Clepsidra.exe` onde quiser, por exemplo em `C:\Program Files\Clepsidra\`.
 2. Abra uma vez. Ele se registra para abrir **links magnet** e arquivos **.torrent**.
 3. Opcional: vá em **Configurações → Torbox**, cole sua chave da API e clique em **Conectar**.
+4. Opcional: vá em **Configurações → Afluente** e clique em **Adicionar extensão** ao lado do seu navegador (Helium, Chrome, Edge, Brave, Vivaldi, Opera, Firefox).
 
 > Na primeira vez, o SmartScreen do Windows pode avisar que o app não é assinado. Clique em **Mais informações → Executar assim mesmo**.
 > Toda versão é compilada a partir deste repositório pelo GitHub Actions, e o log da compilação é público.
@@ -89,7 +96,91 @@ conexão, e os que não estão em cache esperam no Torbox e começam sozinhos as
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+**Nascente · busca**
+- Uma caixa só para todas as suas fontes, escrita do seu jeito
+- Entende *ano, qualidade, temporada, dublado / legendado* em PT, EN e ES
+- Cópias juntadas entre sites, agrupadas em obras → versões
+- **Nota de confiança** para cada versão e **Ver por dentro** sem baixar nada
+- **⚡ Instantâneo** quando o Torbox já tem · **listas de espera**
+
+</td>
+<td width="50%" valign="top">
+
+**Afluente · gerenciador de downloads**
+- Extensão do navegador: os downloads vão para o Clepsidra em velocidade máxima
+- Links `.torrent` abrem direto na janela de adicionar
+- Vídeos e áudio do YouTube, X, Reddit e mais de 1.000 sites
+- Links copiados esperam em **Prontos para iniciar** e nunca começam sozinhos
+- Notificações discretas do que ele encontra, e do que falha
+
+</td>
+</tr>
 </table>
+
+## Nascente · busque em tudo
+
+Aperte **Ctrl K** em qualquer lugar, ou abra **Buscar**. Escreva do jeito que você falaria,
+*“nosferatu 1922 1080p legendado”*, e a Nascente pergunta a todas as fontes ao mesmo tempo, junta as cópias do
+mesmo lançamento, agrupa em obras e versões e coloca a melhor opção primeiro.
+
+<p align="center">
+  <img src="docs/screenshots/pt/search.png" alt="Resultados da Nascente agrupados em obras e versões" width="100%">
+</p>
+
+Cada versão ganha uma **nota de confiança**: quantas fontes a listam, quantas pessoas compartilham, se o tamanho
+bate com a qualidade anunciada e se o nome parece um programa. **Ver por dentro** lê a lista real de arquivos
+pelos peers (ou pelo `.torrent`) sem baixar nada, e aponta as armadilhas clássicas: um `.exe` disfarçado de
+filme, um vídeo dentro de um `.rar` com senha.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/pt/look-inside.png" alt="Ver por dentro de um lançamento suspeito"><p align="center"><sub>Ver por dentro: um falso pego antes de chegar ao seu disco</sub></p></td>
+<td width="50%"><img src="docs/screenshots/pt/palette.png" alt="Paleta Ctrl K"><p align="center"><sub>Ctrl K: busque de qualquer lugar, Tab baixa a melhor</sub></p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/pt/waiting-lists.png" alt="Listas de espera"><p align="center"><sub>Listas de espera: buscas que rodam de novo sozinhas</sub></p></td>
+<td width="50%"><img src="docs/screenshots/pt/search-light.png" alt="Busca, tema claro"><p align="center"><sub>Tema claro</sub></p></td>
+</tr>
+</table>
+
+**Onde ela busca.** O Clepsidra não vem com sites de torrent. Já vem incluído o
+[Internet Archive](https://archive.org), onde tudo é livre para compartilhar. Adicione seus próprios endereços
+do **Jackett** ou **Prowlarr** (Torznab) em **Fontes** para buscar nos sites que você usa; a **Busca do Torbox**
+entra quando o Torbox está conectado e marca o que é ⚡ Instantâneo. As buscas rodam só do seu PC:
+não existe servidor do Clepsidra.
+
+## Afluente · navegador, vídeos e links copiados
+
+**A extensão do navegador** entrega seus downloads ao Clepsidra, que baixa por 16 conexões em vez de uma.
+Links `.torrent` abrem direto na janela de adicionar. Segure **Alt** ao clicar para deixar um download no navegador,
+exclua os sites que você não quer que ele toque e, se o Clepsidra não estiver aberto, nada muda: o navegador baixa normalmente.
+
+<p align="center">
+  <img src="docs/screenshots/pt/extension.png" alt="A extensão do Clepsidra: conectada, e quando o Clepsidra não está aberto" width="720">
+</p>
+
+**Links copiados.** Copie um link do YouTube, X ou Reddit, ou um link direto para um arquivo, e ele fica pronto em
+**Prontos para iniciar** com os formatos encontrados: vídeo até 4K, só áudio, legendas. *Nada começa até você
+apertar Iniciar.* O Clepsidra só olha links; qualquer outro texto copiado é ignorado e nunca é guardado.
+
+<p align="center">
+  <img src="docs/screenshots/pt/ready-to-start.png" alt="Prontos para iniciar: links copiados esperando por você" width="100%">
+</p>
+
+<table>
+<tr>
+<td width="38%" valign="top"><img src="docs/screenshots/pt/toasts.png" alt="Notificações"><p align="center"><sub>Notificações: encontrado, assumido, falhou</sub></p></td>
+<td width="62%" valign="top"><img src="docs/screenshots/pt/settings-afluente.png" alt="Configurações do Afluente"><p align="center"><sub>Configurações → Afluente</sub></p></td>
+</tr>
+</table>
+
+Os vídeos usam o motor embutido, o [yt-dlp](https://github.com/yt-dlp/yt-dlp), baixado na primeira vez que você
+precisar (o FFmpeg também, quando um vídeo precisa ser juntado). Se você hospeda seu próprio servidor
+[cobalt](https://github.com/imputnet/cobalt), o Clepsidra pode usá-lo primeiro; os servidores públicos do
+cobalt.tools são só para o próprio site.
 
 ## Torbox
 
@@ -124,7 +215,7 @@ Sua chave da API fica guardada no **Gerenciador de Credenciais do Windows**, nun
 <td width="50%"><img src="docs/screenshots/pt/main-light.png" alt="Janela principal, tema claro"><p align="center"><sub>Tema claro</sub></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/pt/settings.png" alt="Configurações"><p align="center"><sub>Configurações: só o que importa</sub></p></td>
+<td width="50%"><img src="docs/screenshots/pt/settings.png" alt="Configurações"><p align="center"><sub>Configurações: Geral · Torbox · Afluente · Nascente · Sobre</sub></p></td>
 <td width="50%"><img src="docs/screenshots/pt/credits.png" alt="Créditos"><p align="center"><sub>Créditos</sub></p></td>
 </tr>
 </table>
@@ -175,7 +266,9 @@ src/
   torbox.rs          cliente da API do Torbox
   httpdl.rs          downloader HTTP segmentado e retomável
   extract.rs         extração de zip / 7z / rar
-  ui.rs              ligação entre Slint e o manager
+  nascente/          busca: leitura da consulta, fontes (IA, Torznab, Torbox), confiança, listas de espera
+  afluente/          ponte com o navegador, links copiados, yt-dlp / cobalt, downloads web
+  ui.rs · ui_more.rs ligação entre Slint e o manager
   platform.rs        registro do Windows: links magnet, .torrent, iniciar com o Windows
   config.rs          configurações (TOML)   ·   secrets.rs   chave da API no Gerenciador de Credenciais
   i18n.rs            idioma da interface (EN / PT / ES)
@@ -184,8 +277,11 @@ ui/
   app.slint          janela, aviso do Torbox, bandeja
   main_view.slint    barra de título, menu lateral, tabela, detalhes, barra de status
   add.slint          janela de adicionar   ·   settings.slint   ·   overlays.slint
+  nascente.slint     busca, Ver por dentro, Ctrl K, listas de espera, fontes
+  afluente.slint     Prontos para iniciar, notificações
   theme.slint        cores, fontes, ícones
   fonts/             Geist, Geist Mono, Cormorant Garamond (OFL)
+extension/           a extensão do navegador (manifestos Chromium + Firefox), embutida no app
 ```
 
 </details>
@@ -201,9 +297,29 @@ ui/
 | Chave da API do Torbox | Gerenciador de Credenciais do Windows → `Clepsidra` |
 | Dados de retomada | `%LOCALAPPDATA%\Hellcath\Clepsidra\data\session\` |
 | Jobs do Torbox | `%LOCALAPPDATA%\Hellcath\Clepsidra\data\state.json` |
+| Fontes, listas de espera | `%LOCALAPPDATA%\Hellcath\Clepsidra\data\nascente.json` |
+| Downloads do Afluente | `%LOCALAPPDATA%\Hellcath\Clepsidra\data\afluente.json` |
+| yt-dlp, FFmpeg | `%LOCALAPPDATA%\Hellcath\Clepsidra\data\tools\` |
 | Log | `%LOCALAPPDATA%\Hellcath\Clepsidra\data\logs\clepsidra.log` |
 
 Defina `CLEPSIDRA_LOG=debug` para um log mais detalhado.
+</details>
+
+<details>
+<summary><b>Como adiciono a extensão do navegador?</b></summary>
+
+**Configurações → Afluente → Adicionar extensão** ao lado do seu navegador. O Clepsidra salva a extensão numa pasta e
+abre a página de extensões do navegador (`helium://extensions`, `chrome://extensions`…). Ligue o **Modo do
+desenvolvedor**, clique em **Carregar sem compactação** e escolha essa pasta. As mesmas pastas vão anexadas a cada
+release como `clepsidra-extension-chromium.zip` e `clepsidra-extension-firefox.zip`. A extensão só conversa com
+`127.0.0.1`, e o app só responde a extensões, nunca a páginas da web.
+</details>
+
+<details>
+<summary><b>A Nascente vem com sites de torrent?</b></summary>
+
+Não. Ela busca no Internet Archive de fábrica, mais o que você adicionar: seu próprio Jackett ou Prowlarr, e a
+Busca do Torbox se você usa o Torbox. O que você busca e baixa é por sua conta.
 </details>
 
 <details>
@@ -240,11 +356,12 @@ um pacote para Linux pode vir depois.
 Criado e desenvolvido por **[Hellcath](https://github.com/hellcathisonfire)**.
 
 Feito sobre os ombros do
-[librqbit](https://github.com/ikatson/rqbit) (Apache-2.0) e do
-[Slint](https://slint.dev) (licença royalty-free, com crédito dentro do app).
+[librqbit](https://github.com/ikatson/rqbit) (Apache-2.0), do
+[Slint](https://slint.dev) (licença royalty-free, com crédito dentro do app) e do
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense, baixado no primeiro uso).
 Fontes: [Geist e Geist Mono](https://vercel.com/font) e
 [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant), sob a SIL Open Font License.
-Sem vínculo com o Torbox.
+Sem vínculo com o Torbox, o cobalt ou o Helium.
 
 ## Licença
 

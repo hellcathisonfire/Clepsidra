@@ -1,6 +1,6 @@
 [package]
 name = "clepsidra"
-version = "0.2.0"
+version = "1.0.0"
 edition = "2024"
 authors = ["Hellcath"]
 description = "A fast, quiet BitTorrent client with Torbox integration."
@@ -44,6 +44,8 @@ rfd = "0.15"
 open = "5"
 fs4 = "1"
 arboard = { version = "3", default-features = false }
+quick-xml = "0.37"
+regex = "1"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"

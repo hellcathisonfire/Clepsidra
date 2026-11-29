@@ -5,18 +5,28 @@ import { App } from "state.slint";
 component Modal inherits Rectangle {
     in property <length> w: 440px;
     callback dismiss;
-    background: Theme.scrim;
+    property <bool> shown;
+    init => { shown = true; }
+    background: shown ? Theme.scrim : Theme.scrim.transparentize(1);
+    animate background { duration: 220ms; easing: ease-out; }
     TouchArea {
         clicked => { root.dismiss(); }
     }
-    Rectangle {
+    card := Rectangle {
         width: root.w;
         height: inner.preferred-height;
+        y: (parent.height - self.height) / 2 + (root.shown ? 0 : 14px);
         background: Theme.bg;
         border-width: 1px;
         border-color: Theme.line2;
-        drop-shadow-blur: 30px;
-        drop-shadow-color: #00000066;
+        drop-shadow-blur: 40px;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-color: #00000070;
+        opacity: root.shown ? 1 : 0;
+        transform-scale: root.shown ? 1 : 0.965;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        animate opacity { duration: 220ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        animate y, transform-scale { duration: 420ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
         TouchArea { }
         inner := VerticalLayout {
             @children
@@ -53,7 +63,7 @@ export component CreditsOverlay inherits Modal {
                 horizontal-alignment: center;
             }
             Mono {
-                text: @tr("version {} · Windows", App.version);
+                text: App.version + " · Windows";
                 font-size: 11.5px;
                 color: Theme.mute;
                 horizontal-alignment: center;
@@ -190,6 +200,16 @@ export component Notice inherits Rectangle {
     height: 40px;
     background: Theme.text;
     border-radius: Theme.radius;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-color: #00000055;
+    property <bool> shown;
+    init => { shown = true; }
+    opacity: shown ? 1 : 0;
+    transform-scale: shown ? 1 : 0.94;
+    transform-origin: { x: self.width / 2, y: self.height };
+    animate opacity { duration: 200ms; easing: ease-out; }
+    animate transform-scale { duration: 360ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
     HorizontalLayout {
         padding-left: 16px;
         padding-right: 6px;

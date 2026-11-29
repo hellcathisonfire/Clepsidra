@@ -53,10 +53,10 @@ export component TitleBar inherits Rectangle {
                 Btn {
                     y: (parent.height - self.height) / 2;
                     h: 28px;
-                    icon: Icons.magnet;
-                    text: @tr("Paste magnet");
+                    icon: Icons.link;
+                    text: @tr("Paste link");
                     hint: "Ctrl V";
-                    clicked => { App.paste-magnet(); }
+                    clicked => { App.paste-link(); }
                 }
             }
             Rectangle { horizontal-stretch: 1; }
@@ -86,16 +86,51 @@ export component TitleBar inherits Rectangle {
     }
     // Centered in the window, independent of the buttons on either side.
     property <length> search-min-x: 16px + 192px + btns.preferred-width + 24px;
-    Field {
+    // "Search everywhere": opens the Nascente palette.
+    sb := Rectangle {
         x: max((parent.width - self.width) / 2, root.search-min-x);
         y: (parent.height - self.height) / 2;
         width: min(380px, parent.width - root.search-min-x - 160px);
         height: 28px;
-        fill: Theme.bg;
-        placeholder: @tr("Filter by name or path");
-        label: @tr("Filter torrents");
-        text <=> App.search;
-        edited => { App.filter-changed(); }
+        border-radius: Theme.radius;
+        border-width: 1px;
+        border-color: sba.has-hover ? Theme.text.transparentize(0.6) : Theme.line2;
+        background: Theme.bg;
+        animate border-color { duration: 160ms; }
+        accessible-role: button;
+        accessible-label: @tr("Search everywhere");
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 8px;
+            spacing: 8px;
+            Icon {
+                y: (parent.height - self.height) / 2;
+                d: Icons.search;
+                size: 12px;
+                color: Theme.mute;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: @tr("Search everywhere");
+                color: Theme.mute;
+                font-size: 12px;
+                vertical-alignment: center;
+            }
+            Text {
+                text: "Ctrl K";
+                font-family: Theme.mono;
+                font-size: 11px;
+                color: Theme.mute;
+                vertical-alignment: center;
+            }
+        }
+        sba := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                App.palette-q = "";
+                App.palette-open = true;
+            }
+        }
     }
     Rectangle {
         y: parent.height - 1px;
@@ -116,6 +151,7 @@ component NavButton inherits Rectangle {
     height: 30px;
     border-radius: Theme.radius;
     background: active ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    animate background { duration: 160ms; easing: ease-out; }
     accessible-role: button;
     accessible-label: label;
     HorizontalLayout {
@@ -153,45 +189,121 @@ export component Sidebar inherits Rectangle {
         padding: 10px;
         padding-top: 18px;
         spacing: 1px;
-        HorizontalLayout {
-            padding-left: 8px;
-            height: 24px;
-            Cap { text: @tr("TRANSFERS"); }
-        }
-        for n in App.nav: NavButton {
-            label: n.label;
-            count: n.count;
-            dot: n.kind == "all" ? Theme.text : Theme.kind-color(n.kind);
-            active: App.view == "list" && App.nav-filter == n.id && App.place-filter == "";
-            clicked => {
-                App.view = "list";
-                App.nav-filter = n.id;
-                App.place-filter = "";
-                App.filter-changed();
+        Flickable {
+            vertical-stretch: 1;
+            content-height: navs.preferred-height;
+            navs := VerticalLayout {
+                spacing: 1px;
+                alignment: start;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    height: 24px;
+                    Cap { text: @tr("TRANSFERS"); }
+                }
+                for n in App.nav: NavButton {
+                    label: n.label;
+                    count: n.count;
+                    dot: n.kind == "all" ? Theme.text : Theme.kind-color(n.kind);
+                    active: App.view == "list" && App.nav-filter == n.id && App.place-filter == "";
+                    clicked => {
+                        App.view = "list";
+                        App.nav-filter = n.id;
+                        App.place-filter = "";
+                        App.filter-changed();
+                    }
+                }
+                if App.places.length > 0: HorizontalLayout {
+                    padding-left: 8px;
+                    height: 34px;
+                    Cap {
+                        text: @tr("SAVE LOCATIONS");
+                        vertical-alignment: bottom;
+                    }
+                }
+                if App.places.length > 0: Rectangle { height: 6px; }
+                for p in App.places: NavButton {
+                    label: p.path;
+                    count: p.count;
+                    dot: Theme.idle;
+                    mono-label: true;
+                    active: App.view == "list" && App.place-filter == p.path;
+                    clicked => {
+                        App.view = "list";
+                        App.place-filter = p.path;
+                        App.filter-changed();
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 8px;
+                    height: 34px;
+                    Cap {
+                        text: @tr("AFLUENTE");
+                        vertical-alignment: bottom;
+                    }
+                }
+                Rectangle { height: 6px; }
+                NavButton {
+                    label: @tr("Ready to start");
+                    count: App.n-inbox > 0 ? App.n-inbox : "";
+                    dot: App.n-inbox > 0 ? Theme.ok : Theme.idle;
+                    active: App.view == "inbox";
+                    clicked => { App.view = "inbox"; }
+                }
+                NavButton {
+                    label: @tr("From the browser");
+                    count: App.n-browser > 0 ? App.n-browser : "";
+                    dot: Theme.info;
+                    active: App.view == "list" && App.nav-filter == "browser";
+                    clicked => {
+                        App.view = "list";
+                        App.nav-filter = "browser";
+                        App.place-filter = "";
+                        App.filter-changed();
+                    }
+                }
+                NavButton {
+                    label: @tr("Videos & audio");
+                    count: App.n-media > 0 ? App.n-media : "";
+                    dot: Theme.warn;
+                    active: App.view == "list" && App.nav-filter == "media";
+                    clicked => {
+                        App.view = "list";
+                        App.nav-filter = "media";
+                        App.place-filter = "";
+                        App.filter-changed();
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 8px;
+                    height: 34px;
+                    Cap {
+                        text: @tr("NASCENTE");
+                        vertical-alignment: bottom;
+                    }
+                }
+                Rectangle { height: 6px; }
+                NavButton {
+                    label: @tr("Search");
+                    dot: Theme.text;
+                    active: App.view == "search";
+                    clicked => { App.view = "search"; }
+                }
+                NavButton {
+                    label: @tr("Waiting lists");
+                    count: App.n-waiting > 0 ? App.n-waiting : "";
+                    dot: Theme.idle;
+                    active: App.view == "waiting";
+                    clicked => { App.view = "waiting"; }
+                }
+                NavButton {
+                    label: @tr("Sources");
+                    count: App.n-sources;
+                    dot: Theme.idle;
+                    active: App.view == "sources";
+                    clicked => { App.view = "sources"; }
+                }
             }
         }
-        if App.places.length > 0: HorizontalLayout {
-            padding-left: 8px;
-            height: 40px;
-            Cap {
-                text: @tr("SAVE LOCATIONS");
-                vertical-alignment: bottom;
-            }
-        }
-        if App.places.length > 0: Rectangle { height: 6px; }
-        for p in App.places: NavButton {
-            label: p.path;
-            count: p.count;
-            dot: Theme.idle;
-            mono-label: true;
-            active: App.view == "list" && App.place-filter == p.path;
-            clicked => {
-                App.view = "list";
-                App.place-filter = p.path;
-                App.filter-changed();
-            }
-        }
-        Rectangle { vertical-stretch: 1; }
         Rectangle {
             height: 1px;
             background: Theme.line;
@@ -288,6 +400,17 @@ export component Toolbar inherits Rectangle {
             clicked => { App.tab = 4; }
         }
         Rectangle { horizontal-stretch: 1; }
+        Field {
+            y: (parent.height - self.height) / 2;
+            width: 220px;
+            height: 26px;
+            fill: Theme.bg;
+            placeholder: @tr("Filter by name or path");
+            label: @tr("Filter torrents");
+            text <=> App.search;
+            edited => { App.filter-changed(); }
+        }
+        Rectangle { width: 14px; }
         Mono {
             text: App.summary;
             font-size: 11.5px;
@@ -335,6 +458,7 @@ export component TableRow inherits Rectangle {
     in property <bool> selected;
     height: 34px;
     background: selected ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
+    animate background { duration: 140ms; easing: ease-out; }
     property <color> fg: item.kind == "paused" ? Theme.mute : Theme.text;
     ta := TouchArea {
         clicked => { App.select(root.item.key); }

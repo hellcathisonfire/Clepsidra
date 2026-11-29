@@ -13,9 +13,11 @@ import { TitleBar, Sidebar, Toolbar, Table, Details, StatusBar } from "main_view
 import { AddDialog } from "add.slint";
 import { SettingsView } from "settings.slint";
 import { CreditsOverlay, RemoveOverlay, MagnetOverlay, Notice } from "overlays.slint";
-import { Mono, Cap, Btn } from "widgets.slint";
+import { Mono, Cap, Btn, Reveal } from "widgets.slint";
+import { SearchView, LookInside, CommandPalette, WaitingView, SourcesView, TrustColor } from "nascente.slint";
+import { InboxView, ToastWindow } from "afluente.slint";
 
-export { App, Theme }
+export { App, Theme, ToastWindow }
 
 component ResizeEdge inherits TouchArea {
     in property <int> dir;
@@ -54,7 +56,12 @@ export component AppWindow inherits Window {
                 return accept;
             }
             if e.modifiers.control && (e.text == "v" || e.text == "V") {
-                App.paste-magnet();
+                App.paste-link();
+                return accept;
+            }
+            if e.modifiers.control && (e.text == "k" || e.text == "K") {
+                App.palette-q = "";
+                App.palette-open = true;
                 return accept;
             }
             if e.text == Key.Delete && App.selected != "" && !App.add-open {
@@ -63,6 +70,8 @@ export component AppWindow inherits Window {
             }
             if e.text == Key.Escape {
                 if App.add-open { App.add-cancel(); return accept; }
+                if App.palette-open { App.palette-open = false; return accept; }
+                if App.inside-open { App.inside-open = false; return accept; }
                 if App.show-credits { App.show-credits = false; return accept; }
                 if App.show-magnet { App.show-magnet = false; return accept; }
                 if App.confirm-remove { App.confirm-remove = false; return accept; }
@@ -80,18 +89,26 @@ export component AppWindow inherits Window {
                 HorizontalLayout {
                     vertical-stretch: 1;
                     Sidebar { }
-                    if App.view == "list": VerticalLayout {
+                    if App.view == "list": Reveal {
                         horizontal-stretch: 1;
-                        Toolbar { }
-                        Table { vertical-stretch: 1; }
-                        Details { }
+                        VerticalLayout {
+                            Toolbar { }
+                            Table { vertical-stretch: 1; }
+                            Details { }
+                        }
                     }
                     if App.view == "settings": SettingsView { horizontal-stretch: 1; }
+                    if App.view == "search": SearchView { horizontal-stretch: 1; }
+                    if App.view == "waiting": WaitingView { horizontal-stretch: 1; }
+                    if App.view == "sources": SourcesView { horizontal-stretch: 1; }
+                    if App.view == "inbox": InboxView { horizontal-stretch: 1; }
                 }
                 StatusBar { }
             }
         }
 
+        if App.inside-open: LookInside { }
+        if App.palette-open: CommandPalette { }
         if App.add-open: AddDialog { }
         if App.show-credits: CreditsOverlay { }
         if App.confirm-remove: RemoveOverlay { }

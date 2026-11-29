@@ -49,6 +49,37 @@ pub struct Config {
     /// TCP/uTP listen port for incoming peers.
     pub listen_port: u16,
     pub upnp: bool,
+
+    // ---- Afluente
+    /// Take over downloads clicked in the browser (needs the extension).
+    pub browser_takeover: bool,
+    /// Files smaller than this stay in the browser.
+    pub browser_min_mb: f64,
+    /// Browser downloads wait in Ready to start instead of starting.
+    pub browser_wait: bool,
+    /// Sites where the browser keeps its downloads.
+    pub browser_excluded: Vec<String>,
+    /// Watch copied links. Copied links always wait in Ready to start.
+    pub clipboard_watch: bool,
+    pub notify_found: bool,
+    pub notify_failed: bool,
+    /// Connections per file for web downloads.
+    pub web_streams: u32,
+    pub media_dir: PathBuf,
+    /// Highest video height by default (0 = best available).
+    pub media_max_height: u32,
+    /// "mp4" or "mkv" / "webm"
+    pub media_container: String,
+    /// "mp3", "m4a", "opus", "flac"
+    pub media_audio_format: String,
+    /// Subtitle languages to fetch ("en,pt").
+    pub media_subs: String,
+    /// Optional self-hosted cobalt server; its key lives in the credential store.
+    pub cobalt_url: String,
+
+    // ---- Nascente
+    /// Hours between waiting-list checks.
+    pub nascente_every_hours: u32,
 }
 
 impl Default for Config {
@@ -75,6 +106,21 @@ impl Default for Config {
             language: "auto".into(),
             listen_port: 51413,
             upnp: true,
+            browser_takeover: true,
+            browser_min_mb: 1.0,
+            browser_wait: false,
+            browser_excluded: vec![],
+            clipboard_watch: true,
+            notify_found: true,
+            notify_failed: true,
+            web_streams: 16,
+            media_dir: default_media_dir(),
+            media_max_height: 1080,
+            media_container: "mp4".into(),
+            media_audio_format: "mp3".into(),
+            media_subs: String::new(),
+            cobalt_url: String::new(),
+            nascente_every_hours: 6,
         }
     }
 }
@@ -86,6 +132,12 @@ fn default_download_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("Downloads"))
 }
 
+fn default_media_dir() -> PathBuf {
+    directories::UserDirs::new()
+        .and_then(|u| u.video_dir().map(Path::to_path_buf))
+        .unwrap_or_else(default_download_dir)
+}
+
 pub struct Paths {
     pub config_file: PathBuf,
     /// librqbit session persistence + fastresume
@@ -93,6 +145,10 @@ pub struct Paths {
     /// Our own state (Torbox jobs, per-torrent extras)
     pub state_file: PathBuf,
     pub log_dir: PathBuf,
+    /// yt-dlp, FFmpeg
+    pub tools_dir: PathBuf,
+    pub nascente_file: PathBuf,
+    pub afluente_file: PathBuf,
 }
 
 impl Paths {
@@ -108,6 +164,9 @@ impl Paths {
             session_dir: data.join("session"),
             state_file: data.join("state.json"),
             log_dir: data.join("logs"),
+            tools_dir: data.join("tools"),
+            nascente_file: data.join("nascente.json"),
+            afluente_file: data.join("afluente.json"),
         })
     }
 }

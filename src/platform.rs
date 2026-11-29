@@ -36,6 +36,36 @@ mod win {
         set_command(&c, "magnet", exe)
     }
 
+    fn register_protocol(exe: &str) -> std::io::Result<()> {
+        let c = classes()?;
+        let (k, _) = c.create_subkey("clepsidra")?;
+        k.set_value("", &"URL:Clepsidra")?;
+        k.set_value("URL Protocol", &"")?;
+        set_command(&c, "clepsidra", exe)
+    }
+
+    /// Chromium browsers installed for this user, by name and extensions page.
+    pub fn browsers() -> Vec<(String, String, String)> {
+        let local = std::env::var("LOCALAPPDATA").unwrap_or_default();
+        let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
+        let pf86 = std::env::var("ProgramFiles(x86)").unwrap_or_else(|_| r"C:\Program Files (x86)".into());
+        let cands: [(&str, &str, Vec<String>); 7] = [
+            ("Helium", "helium://extensions", vec![format!(r"{pf}\imput\Helium\Application\chrome.exe"), format!(r"{local}\imput\Helium\Application\chrome.exe")]),
+            ("Chrome", "chrome://extensions", vec![format!(r"{pf}\Google\Chrome\Application\chrome.exe"), format!(r"{local}\Google\Chrome\Application\chrome.exe")]),
+            ("Edge", "edge://extensions", vec![format!(r"{pf86}\Microsoft\Edge\Application\msedge.exe"), format!(r"{pf}\Microsoft\Edge\Application\msedge.exe")]),
+            ("Brave", "brave://extensions", vec![format!(r"{pf}\BraveSoftware\Brave-Browser\Application\brave.exe"), format!(r"{local}\BraveSoftware\Brave-Browser\Application\brave.exe")]),
+            ("Vivaldi", "vivaldi://extensions", vec![format!(r"{local}\Vivaldi\Application\vivaldi.exe"), format!(r"{pf}\Vivaldi\Application\vivaldi.exe")]),
+            ("Opera", "opera://extensions", vec![format!(r"{local}\Programs\Opera\opera.exe")]),
+            ("Firefox", "about:debugging#/runtime/this-firefox", vec![format!(r"{pf}\Mozilla Firefox\firefox.exe")]),
+        ];
+        cands
+            .into_iter()
+            .filter_map(|(n, u, paths)| {
+                paths.iter().find(|p| std::path::Path::new(p).exists()).map(|p| (n.to_string(), u.to_string(), p.clone()))
+            })
+            .collect()
+    }
+
     fn unregister_magnet(exe: &str) {
         // Only remove it if it points at us.
         if let Ok(c) = classes() {
@@ -107,6 +137,9 @@ mod win {
         if let Err(e) = r {
             tracing::warn!(".torrent handler: {e}");
         }
+        if let Err(e) = register_protocol(&exe) {
+            tracing::warn!("clepsidra:// handler: {e}");
+        }
         if let Err(e) = set_autostart(cfg.start_with_windows, &exe) {
             tracing::warn!("autostart: {e}");
         }
@@ -141,7 +174,32 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{apply_integration, utc_offset_secs};
+pub use win::{apply_integration, browsers, utc_offset_secs};
 
 #[cfg(not(windows))]
 pub fn apply_integration(_cfg: &Config) {}
+
+#[cfg(not(windows))]
+pub fn browsers() -> Vec<(String, String, String)> {
+    if crate::demo::enabled() {
+        return vec![
+            ("Helium".into(), "helium://extensions".into(), String::new()),
+            ("Chrome".into(), "chrome://extensions".into(), String::new()),
+            ("Firefox".into(), "about:debugging".into(), String::new()),
+        ];
+    }
+    vec![]
+}
+
+/// Show a file selected in Explorer (or open its folder elsewhere).
+pub fn reveal(path: &std::path::Path) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("explorer.exe").raw_arg(format!("/select,\"{}\"", path.display())).spawn();
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = open::that_detached(path.parent().unwrap_or(path));
+    }
+}
