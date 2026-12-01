@@ -513,6 +513,8 @@ pub fn lookup(lang: u8, s: &str) -> Option<&'static str> {
             "Browser · {}" => Some("Navegador · {}"),
             "Copied link" => Some("Link copiado"),
             "Pasted link" => Some("Link colado"),
+            "Show your downloads in HellDeck?" => Some("Mostrar seus downloads no HellDeck?"),
+            "HellDeck will only read the download list (names, sizes, progress). Allow it if you use HellDeck." => Some("O HellDeck só vai ler a lista de downloads (nomes, tamanhos, progresso). Permita se você usa o HellDeck."),
             _ => None,
         },
         2 => match s {
@@ -1025,6 +1027,8 @@ pub fn lookup(lang: u8, s: &str) -> Option<&'static str> {
             "Pasted link" => Some("Enlace pegado"),
             "Site" => Some("Sitio"),
             "Status" => Some("Estado"),
+            "Show your downloads in HellDeck?" => Some("¿Mostrar tus descargas en HellDeck?"),
+            "HellDeck will only read the download list (names, sizes, progress). Allow it if you use HellDeck." => Some("HellDeck solo leerá la lista de descargas (nombres, tamaños, progreso). Permítelo si usas HellDeck."),
             _ => None,
         },
         _ => None,

@@ -124,6 +124,33 @@ fn s(v: &Value, k: &str) -> Option<String> {
 async fn handle(m: &Arc<Manager>, method: &str, path: &str, v: Value) -> (&'static str, Value) {
     let cfg = m.config();
     let browser = s(&v, "browser").unwrap_or_else(|| "browser".into());
+    // Read-only list of every transfer (torrents, Torbox, web), for desktop widgets such as
+    // HellDeck. Paired clients only, like everything else here; it changes nothing.
+    if method == "GET" && path.starts_with("/v1/transfers") {
+        let snap = m.snapshot();
+        let items: Vec<Value> = snap
+            .items
+            .iter()
+            .map(|i| {
+                json!({
+                    "key": i.key,
+                    "name": i.name,
+                    "size": i.size,
+                    "downloaded": i.downloaded,
+                    "progress": i.progress,
+                    "progress_label": i.progress_label,
+                    "state": i.kind.code(),
+                    "status": i.status,
+                    "down": i.down,
+                    "up": i.up,
+                    "eta": i.eta,
+                    "torbox": i.torbox,
+                    "added_at": i.added_at,
+                })
+            })
+            .collect();
+        return ("200 OK", json!({"app": "clepsidra", "version": env!("CARGO_PKG_VERSION"), "down": snap.down, "up": snap.up, "items": items}));
+    }
     if method == "GET" || path == "/v1/ping" {
         if path.starts_with("/v1/ping") || path.starts_with("/v1/state") {
             if let Some(b) = s(&v, "browser").or_else(|| path.split("browser=").nth(1).map(|b| b.replace("%20", " "))) {

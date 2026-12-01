@@ -1010,6 +1010,17 @@ impl Manager {
             }
             asked.insert(id.to_string(), Instant::now());
         }
+        if browser == "HellDeck" {
+            self.toast(
+                ToastKind::Pair,
+                None,
+                id,
+                "HellDeck".to_string(),
+                t("Show your downloads in HellDeck?"),
+                t("HellDeck will only read the download list (names, sizes, progress). Allow it if you use HellDeck."),
+            );
+            return;
+        }
         self.toast(
             ToastKind::Pair,
             None,
