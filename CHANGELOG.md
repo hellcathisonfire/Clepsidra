@@ -2,6 +2,21 @@
 
 All notable changes to Clepsidra. Each version's section becomes its GitHub release notes.
 
+## v1.0.3
+
+**Hydrogen** · fixes.
+
+- **No more crawling at the end of web downloads.** When a download sent from the browser got close to 100%, the last pieces could be stuck on one or two slow connections and trickle in at a few KB/s. Now idle connections split the remaining work between them, and a connection that's far slower than the rest is dropped and reopened. In a test with throttled connections, the same 40 MB file went from 2 min 8 s to 8 s.
+- **The window no longer shrinks or leaves an empty area** after selecting a download from the browser (it happened most when maximizing or restoring). The details panel was limiting how wide the whole window could get.
+- **The list adapts to narrow windows**: Upload, Activity, Seeds and Ratio hide when there's no room, so names stay readable instead of turning into "…".
+- Web downloads now show proper details: size, speed, connections, site, where it came from, a speed graph.
+
+### 🇧🇷 Em português
+
+- **Downloads do navegador não ficam mais lentos no final**: as conexões livres dividem o que falta e conexões muito lentas são trocadas. No teste, de 2 min 8 s para 8 s.
+- **A janela não encolhe mais** nem deixa área vazia ao selecionar um download do navegador e maximizar/restaurar.
+- A lista se adapta a janelas estreitas, e os downloads web mostram detalhes completos.
+
 ## v1.0.2
 
 **Hydrogen** · more places to search.

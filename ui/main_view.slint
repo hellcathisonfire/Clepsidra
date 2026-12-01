@@ -432,19 +432,27 @@ component Cols inherits HorizontalLayout {
     spacing: 14px;
 }
 
+// How many columns fit: 0 = all, 1 = without seeds/ratio, 2 = also without
+// activity and upload. Keeps the name readable on narrow windows.
 export component TableHeader inherits Rectangle {
+    in property <int> level;
     height: 30px;
+    // Placed explicitly so the columns never set the table's minimum width.
     Cols {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
         Cap { text: @tr("NAME"); horizontal-stretch: 1; }
         Cap { text: @tr("SIZE"); width: 78px; horizontal-alignment: right; }
         Cap { text: @tr("PROGRESS"); width: 140px; }
         Cap { text: @tr("STATUS"); width: 190px; }
         Cap { text: @tr("DOWN"); width: 84px; horizontal-alignment: right; }
-        Cap { text: @tr("UP"); width: 78px; horizontal-alignment: right; }
-        Cap { text: @tr("ACTIVITY"); width: 84px; }
+        if root.level < 2: Cap { text: @tr("UP"); width: 78px; horizontal-alignment: right; }
+        if root.level < 2: Cap { text: @tr("ACTIVITY"); width: 84px; }
         Cap { text: @tr("ETA"); width: 52px; horizontal-alignment: right; }
-        Cap { text: @tr("SEED/PEER"); width: 70px; horizontal-alignment: right; }
-        Cap { text: @tr("RATIO"); width: 44px; horizontal-alignment: right; }
+        if root.level < 1: Cap { text: @tr("SEED/PEER"); width: 70px; horizontal-alignment: right; }
+        if root.level < 1: Cap { text: @tr("RATIO"); width: 44px; horizontal-alignment: right; }
     }
     Rectangle {
         y: parent.height - 1px;
@@ -455,6 +463,7 @@ export component TableHeader inherits Rectangle {
 
 export component TableRow inherits Rectangle {
     in property <TorrentRow> item;
+    in property <int> level;
     in property <bool> selected;
     height: 34px;
     background: selected ? Theme.sel : (ta.has-hover ? Theme.hover : transparent);
@@ -468,6 +477,10 @@ export component TableRow inherits Rectangle {
         }
     }
     Cols {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
         HorizontalLayout {
             horizontal-stretch: 1;
             spacing: 10px;
@@ -529,13 +542,13 @@ export component TableRow inherits Rectangle {
             horizontal-alignment: right;
             color: fg;
         }
-        Mono {
+        if root.level < 2: Mono {
             width: 78px;
             text: item.up;
             color: Theme.mute;
             horizontal-alignment: right;
         }
-        Rectangle {
+        if root.level < 2: Rectangle {
             width: 84px;
             Path {
                 width: 84px;
@@ -554,13 +567,13 @@ export component TableRow inherits Rectangle {
             horizontal-alignment: right;
             color: fg;
         }
-        Mono {
+        if root.level < 1: Mono {
             width: 70px;
             text: item.sp;
             color: Theme.mute;
             horizontal-alignment: right;
         }
-        Mono {
+        if root.level < 1: Mono {
             width: 44px;
             text: item.ratio;
             color: Theme.mute;
@@ -595,11 +608,13 @@ export component EmptyState inherits Rectangle {
 }
 
 export component Table inherits Rectangle {
+    property <int> level: root.width >= 1200px ? 0 : (root.width >= 1060px ? 1 : 2);
     VerticalLayout {
-        TableHeader { }
+        TableHeader { level: root.level; }
         if App.rows.length > 0: ListView {
             vertical-stretch: 1;
             for r in App.rows: TableRow {
+                level: root.level;
                 item: r;
                 selected: r.key == App.selected;
             }
@@ -663,6 +678,13 @@ component GeneralTab inherits HorizontalLayout {
             HorizontalLayout {
                 horizontal-stretch: 1;
                 spacing: 1px;
+                // Never let an empty strip cap the width of the whole window.
+                if App.d-segments.length == 0: Rectangle {
+                    horizontal-stretch: 1;
+                    height: 12px;
+                    y: 1px;
+                    background: Theme.track;
+                }
                 for s in App.d-segments: Rectangle {
                     horizontal-stretch: max(s.weight, 0.003);
                     min-width: 1px;
@@ -686,7 +708,7 @@ component GeneralTab inherits HorizontalLayout {
             height: 1px;
             background: Theme.line;
         }
-        GridLayout {
+        if App.d-stats.length > 0: GridLayout {
             spacing-horizontal: 24px;
             spacing-vertical: 7px;
             for s[i] in App.d-stats: KV {

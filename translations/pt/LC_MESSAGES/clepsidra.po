@@ -1644,3 +1644,18 @@ msgstr "Esse endereço não é válido."
 msgid "the addon didn't answer"
 msgstr "o addon não respondeu"
 
+msgid "Browser · {}"
+msgstr "Navegador · {}"
+
+msgid "Copied link"
+msgstr "Link copiado"
+
+msgid "Pasted link"
+msgstr "Link colado"
+
+msgid "Site"
+msgstr "Site"
+
+msgid "Status"
+msgstr "Status"
+

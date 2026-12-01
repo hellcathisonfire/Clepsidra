@@ -104,6 +104,8 @@ pub struct WebState {
     /// URLs the user handed back to the browser.
     pub given_back: Mutex<HashSet<String>>,
     pub browser_seen: Mutex<Option<(String, Instant)>>,
+    /// Recent speed samples per web download (for the details graph).
+    pub hist: Mutex<HashMap<u64, std::collections::VecDeque<f32>>>,
     pub pair_asked: Mutex<HashMap<String, Instant>>,
     pub ytdlp_version: Mutex<Option<String>>,
 }
@@ -127,6 +129,7 @@ impl WebState {
             toasts: Default::default(),
             given_back: Default::default(),
             browser_seen: Default::default(),
+            hist: Default::default(),
             pair_asked: Default::default(),
             ytdlp_version: Default::default(),
         }
@@ -715,6 +718,8 @@ impl Manager {
                     Err(DlError::Cancelled) => anyhow::bail!("cancelled"),
                     Err(DlError::LinkExpired) => anyhow::bail!("{}", t("The link expired or needs you to be signed in. Copy it again from the browser.")),
                     Err(DlError::Other(e)) => Err(e),
+                    Err(DlError::Slow) => anyhow::bail!("slow connection"),
+                    
                 }
             }
             WebKind::Media => {
@@ -808,6 +813,14 @@ impl Manager {
                 0
             };
             total += speed;
+            {
+                let mut h = self.web().hist.lock();
+                let q = h.entry(it.uid).or_default();
+                if q.len() >= 300 {
+                    q.pop_front();
+                }
+                q.push_back(speed as f32);
+            }
             let progress = if size > 0 { (done as f64 / size as f64) as f32 } else { 0.0 };
             let via = match (&it.kind, &it.origin) {
                 (WebKind::Media, _) => t("Video & audio"),
@@ -912,6 +925,36 @@ impl Manager {
                 (i.uid, i.name.clone(), format!("{} · {}", i.site, from), p, if running { rt.speed.load(Ordering::Relaxed) } else { 0 })
             })
             .collect()
+    }
+
+    /// The details panel for a web download.
+    pub(crate) fn web_details(&self, uid: u64, view: &ItemView, d: &mut crate::model::Details) {
+        use crate::fmt::{bytes as fb, date, speed};
+        let Some(it) = self.web().item(uid) else { return };
+        let streams = if it.kind == WebKind::File { self.config().web_streams.to_string() } else { "—".into() };
+        let origin = match &it.origin {
+            Origin::Browser(b) => tf("Browser · {}", &[b]),
+            Origin::Clipboard => t("Copied link"),
+            Origin::Pasted => t("Pasted link"),
+        };
+        d.stats = vec![
+            (t("Downloaded"), fb(view.downloaded)),
+            (t("Total size"), if view.size > 0 { fb(view.size) } else { "—".into() }),
+            (t("Down speed"), speed(view.down)),
+            (t("Connections"), streams),
+            (t("Site"), it.site.clone()),
+            (t("Source"), origin),
+            (t("Save path"), it.dir.to_string_lossy().into_owned()),
+            (t("Added"), date(it.added_at)),
+            (t("Status"), view.status.clone()),
+        ];
+        d.segments = vec![(1.0, view.progress)];
+        d.files = vec![crate::model::FileView { index: 0, path: it.name.clone(), size: view.size, progress: view.progress, wanted: true }];
+        d.hist_down = self.web_hist(uid);
+    }
+
+    fn web_hist(&self, uid: u64) -> Vec<f32> {
+        self.web().hist.lock().get(&uid).map(|q| q.iter().copied().collect()).unwrap_or_default()
     }
 
     pub fn inbox_count(&self) -> usize {

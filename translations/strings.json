@@ -2186,5 +2186,25 @@
  "the addon didn't answer": [
   "o addon não respondeu",
   "el addon no respondió"
+ ],
+ "Browser · {}": [
+  "Navegador · {}",
+  "Navegador · {}"
+ ],
+ "Copied link": [
+  "Link copiado",
+  "Enlace copiado"
+ ],
+ "Pasted link": [
+  "Link colado",
+  "Enlace pegado"
+ ],
+ "Site": [
+  "Site",
+  "Sitio"
+ ],
+ "Status": [
+  "Status",
+  "Estado"
  ]
 }

@@ -726,6 +726,10 @@ impl Manager {
             d.hist_up = hist.up_items.get(key).map(|q| q.iter().copied().collect()).unwrap_or_default();
         }
         use crate::fmt::{bytes as fb, date, speed};
+        if let Some(uid) = key.strip_prefix("w:").and_then(|u| u.parse::<u64>().ok()) {
+            self.web_details(uid, item, &mut d);
+            return d;
+        }
         if let Some(hash) = key.strip_prefix("p:") {
             let Some(h) = self.engine.by_hash(hash) else { return d };
             let stats = h.stats();
