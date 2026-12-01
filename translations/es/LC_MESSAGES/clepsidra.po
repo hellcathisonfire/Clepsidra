@@ -1659,3 +1659,9 @@ msgstr "Sitio"
 msgid "Status"
 msgstr "Estado"
 
+msgid "Show your downloads in HellDeck?"
+msgstr "¿Mostrar tus descargas en HellDeck?"
+
+msgid "HellDeck will only read the download list (names, sizes, progress). Allow it if you use HellDeck."
+msgstr "HellDeck solo leerá la lista de descargas (nombres, tamaños, progreso). Permítelo si usas HellDeck."
+

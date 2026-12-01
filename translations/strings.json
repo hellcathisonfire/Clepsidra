@@ -2206,5 +2206,13 @@
  "Status": [
   "Status",
   "Estado"
+ ],
+ "Show your downloads in HellDeck?": [
+  "Mostrar seus downloads no HellDeck?",
+  "¿Mostrar tus descargas en HellDeck?"
+ ],
+ "HellDeck will only read the download list (names, sizes, progress). Allow it if you use HellDeck.": [
+  "O HellDeck só vai ler a lista de downloads (nomes, tamanhos, progresso). Permita se você usa o HellDeck.",
+  "HellDeck solo leerá la lista de descargas (nombres, tamaños, progreso). Permítelo si usas HellDeck."
  ]
 }
